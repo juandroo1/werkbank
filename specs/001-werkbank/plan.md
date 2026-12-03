@@ -101,7 +101,7 @@ Varianten für Ablationen (über Konfiguration, fest für eine ganze Session):
   - `server`: serverseitige Kompaktierung der API (Beta `compact-2026-01-12`) mit `prompts/compact.md` als Instruktion. Nur als Vergleichsarm der Kontext-Ablation.
   - `off`: keine Kompaktierung; über dem Schwellwert bricht die Session mit Status «Abbruch wegen Kontext» ab.
 - **Prompt Caching:** expliziter Breakpoint auf dem letzten System-Block (cacht Tools und System-Prompt), automatischer Breakpoint (`cache_control` auf Ebene der Anfrage) für den Verlauf. TTL 5 Minuten. Treffer werden über `CacheReadInputTokens` geprüft. Die Details bestätigt Task 3.1 anhand der aktuellen Doku.
-- **Kosten:** Preise pro Modell eingebaut (Listenpreise von Sonnet 5.5, Opus 5.5, Haiku 5.5) und über `WERKBANK_MODEL_PRICES` überschreibbar, inklusive Cache-Lesen und Cache-Schreiben (5 min: 1.25 × Input).
+- **Kosten:** Preise pro Modell eingebaut (Listenpreise von Sonnet 5.5, Opus 5.5, Haiku 5.5; bei Haiku der höhere Preis für Prompts über 100K Tokens) und über `WERKBANK_MODEL_PRICES` überschreibbar, inklusive Cache-Lesen und Cache-Schreiben (5 min: 1.25 × Input). Bei einem Refusal-Fallback wird jeder Versuch zum Preis seines Modells gerechnet (`usage.iterations`). Modelle ohne Preis haben Kosten «unbekannt».
 
 ## 6. Sandbox und Bedrohungsmodell
 
@@ -257,3 +257,10 @@ BENCH_WORK_DIR=
 | 2026-12-03 | GitHub Actions per Commit-SHA und Images per Digest gepinnt, `persist-credentials: false` | Öffentliches Repo mit Sicherheitsfokus: verschobene Tags können keinen fremden Code in die CI bringen |
 | 2026-12-03 | gitleaks über das offizielle Image `ghcr.io/gitleaks/gitleaks` statt `gitleaks-action` | Gleiches Werkzeug, ohne Token und ohne zusätzliche Action |
 | 2026-12-03 | Pflicht-Checks `build-test`, `sandbox`, `gitleaks` für `main`, Branch muss aktuell sein (`strict`) | `main` ist jederzeit lauffähig |
+| 2026-12-03 | SDK `Anthropic` 13.17.0, immer über den Beta-Endpunkt (`client.Beta.Messages.CreateStreaming`); Anfrage als Wire-JSON (`MessageCreateParams.FromRawUnchecked`), Accumulator auf den rohen Stream-Events | Refusal-Fallback und Server-Kompaktierung brauchen den Beta-Endpunkt; Wire-JSON schickt frühere Blöcke byte-genau zurück und hängt nicht an den Union-Typen des SDK |
+| 2026-12-03 | Eigenes Nachrichtenmodell (`ContentBlock` usw.) für Verlauf, Transkripte und Replays; unbekannte Blöcke (z. B. `fallback`) bleiben als `OpaqueBlock` roh erhalten | Ein Format für Transkript und Replay, unabhängig von SDK-Versionen |
+| 2026-12-03 | Thinking mit `display: "summarized"` | Ohne Zusammenfassung liefern Sonnet 5.5 und Opus 5.5 leere Thinking-Blöcke; das Terminal soll zeigen, woran das Modell ist |
+| 2026-12-03 | Refusal-Fallback mit `fallbacks: "default"` (Beta `server-side-fallback-2026-07-01`); Thinking- und Tool-Blöcke vor dem letzten `fallback`-Block werden schon beim Empfang verworfen | Der Server wählt das Ersatzmodell; der gespeicherte Verlauf entspricht so genau dem, was zurückgeschickt wird (append-only) |
+| 2026-12-03 | Basis-URL fest `https://api.anthropic.com`, API-Key nur aus den Werkbank-Settings | `ANTHROPIC_BASE_URL` oder andere Credentials aus der Umgebung können Anfragen mit dem Key nicht umleiten |
+| 2026-12-03 | Tool-Eingaben werden am Blockende streng als JSON-Objekt geparst; ungültig, unvollständig oder bei `max_tokens` abgeschnitten heisst: nicht ausführbar, `InputError` gesetzt | `eager_input_streaming` schaltet die Prüfung der API ab; abgeschnittene Eingaben können sonst gültig aussehen |
+| 2026-12-03 | Cache-Preise von Haiku 5.5 aus den Faktoren 0.1 × und 1.25 × abgeleitet | Nicht separat belegt; über `WERKBANK_MODEL_PRICES` korrigierbar |
