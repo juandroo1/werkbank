@@ -84,7 +84,7 @@ public class AnthropicModelClientTests
 
         var call = Assert.Single(response.ToolUses);
         Assert.False(call.HasValidInput);
-        Assert.StartsWith("Die Tool-Argumente sind kein gültiges JSON", call.InputError, StringComparison.Ordinal);
+        Assert.StartsWith("The tool input is not valid JSON", call.InputError, StringComparison.Ordinal);
         Assert.Equal("{}", call.Input.GetRawText());
     }
 
