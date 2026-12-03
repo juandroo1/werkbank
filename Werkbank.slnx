@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Werkbank.Bench/Werkbank.Bench.csproj" />
+    <Project Path="src/Werkbank.Cli/Werkbank.Cli.csproj" />
+    <Project Path="src/Werkbank.Core/Werkbank.Core.csproj" />
+    <Project Path="src/Werkbank.Permissions/Werkbank.Permissions.csproj" />
+    <Project Path="src/Werkbank.Sandbox/Werkbank.Sandbox.csproj" />
+    <Project Path="src/Werkbank.Tools/Werkbank.Tools.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Werkbank.Architecture.Tests/Werkbank.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

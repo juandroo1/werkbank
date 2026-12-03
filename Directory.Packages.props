@@ -1,0 +1,17 @@
+<Project>
+
+  <!--
+    All package versions live here (central package management), pinned to exact stable versions.
+    Projects reference packages without a version. A package is only added once a task uses it.
+    `Anthropic` is pinned exactly (plan.md, section 2): the SDK may break compatibility in minor versions.
+  -->
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+</Project>
