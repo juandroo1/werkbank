@@ -1,3 +1,5 @@
+using Werkbank.Core.Llm.Costs;
+
 namespace Werkbank.Core.Configuration;
 
 /// <summary>Model backend (spec AK-5.5).</summary>
@@ -64,7 +66,7 @@ public sealed record WerkbankSettings
 
     public required int WorkspaceMaxMb { get; init; }
 
-    /// <summary>Raw price overrides; parsed with the cost calculation (task 1.1).</summary>
+    /// <summary>Raw price overrides, validated when loading; see <see cref="Pricing"/>.</summary>
     public string? ModelPrices { get; init; }
 
     public required int BenchRepeats { get; init; }
@@ -72,4 +74,7 @@ public sealed record WerkbankSettings
     public string? BenchWorkDir { get; init; }
 
     public bool HasApiKey => !string.IsNullOrWhiteSpace(ApiKey);
+
+    /// <summary>Built-in model prices with the overrides of <c>WERKBANK_MODEL_PRICES</c>.</summary>
+    public ModelPricing Pricing() => ModelPricing.WithOverrides(ModelPricing.ParseOverrides(ModelPrices).Prices);
 }
