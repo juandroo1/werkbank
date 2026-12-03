@@ -1,6 +1,10 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
 using Werkbank.Core.Configuration;
 using Werkbank.Core.Llm;
 using Werkbank.Core.Llm.Costs;
+using Werkbank.Core.Sessions;
 
 namespace Werkbank.Core.Agent;
 
@@ -131,14 +135,31 @@ public sealed class AgentLoop
 {
     public const string CancelledResult = "Cancelled by the user before completion.";
     public const string BudgetResult = "Not executed: the cost budget of this session is used up.";
+    public const string InterruptedResult = "Interrupted: the session ended before this call finished. Its effects are unknown.";
+    public const string ResumeNotice =
+        "This session was resumed in a new sandbox container. Files in the workspace are kept, but everything else in the sandbox "
+        + "(installed packages, files outside the workspace, running processes) is lost. Files may have changed since; read them again before editing.";
 
     private readonly IModelClient model;
     private readonly ToolDispatcher tools;
     private readonly AgentOptions options;
     private readonly ModelPricing pricing;
     private readonly TimeProvider time;
+    private readonly TranscriptWriter? transcript;
 
-    public AgentLoop(IModelClient model, ToolDispatcher tools, AgentOptions options, ModelPricing pricing, TimeProvider? time = null)
+    /// <param name="model">Model backend.</param>
+    /// <param name="tools">Tools of the session, fixed from the start.</param>
+    /// <param name="options">Session settings.</param>
+    /// <param name="pricing">Prices for cost and budget.</param>
+    /// <param name="transcript">Receives every event of the session (spec AK-7.4); the caller disposes it.</param>
+    /// <param name="time">Clock; tests pass a fake one.</param>
+    public AgentLoop(
+        IModelClient model,
+        ToolDispatcher tools,
+        AgentOptions options,
+        ModelPricing pricing,
+        TranscriptWriter? transcript = null,
+        TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(tools);
@@ -158,6 +179,64 @@ public sealed class AgentLoop
         this.options = options;
         this.pricing = pricing;
         this.time = time ?? TimeProvider.System;
+        this.transcript = transcript;
+    }
+
+    /// <summary>
+    /// Continues a session from its transcript (spec AK-7.4): same system prompt, model and tools, the history as it
+    /// was sent, and the cost so far counting towards the budget. Tool calls without a result (the session ended while
+    /// they ran) get «interrupted»; then a system message tells the model that the sandbox is new.
+    /// </summary>
+    /// <exception cref="SessionException">The tools differ from those of the session.</exception>
+    public static AgentLoop Resume(
+        Transcript saved,
+        TranscriptWriter transcript,
+        IModelClient model,
+        ToolDispatcher tools,
+        ModelPricing pricing,
+        int maxTurns,
+        decimal? maxCostUsd,
+        TimeProvider? time = null)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        ArgumentNullException.ThrowIfNull(transcript);
+        ArgumentNullException.ThrowIfNull(tools);
+
+        if (!SameTools(saved.Header.Tools, tools.Definitions))
+        {
+            throw new SessionException(
+                $"Session {saved.Header.SessionId} wurde mit anderen Tool-Definitionen begonnen; sie lässt sich mit dieser Werkbank-Version nicht fortsetzen.");
+        }
+
+        var options = new AgentOptions
+        {
+            Model = saved.Header.Model,
+            SystemPrompt = saved.Header.SystemPrompt,
+            Effort = saved.Header.Effort,
+            RefusalFallback = saved.Header.RefusalFallback,
+            MaxTurns = maxTurns,
+            MaxCostUsd = maxCostUsd,
+        };
+        var loop = new AgentLoop(model, tools, options, pricing, transcript, time);
+        foreach (var message in saved.Messages)
+        {
+            loop.Conversation.Append(message);
+        }
+
+        foreach (var response in saved.Responses)
+        {
+            loop.Usage.Add(response.Response, response.CostUsd);
+        }
+
+        if (saved.Messages.Count > 0 && saved.Messages[^1] is { Role: ChatRole.Assistant } last && last.Content.OfType<ToolUseBlock>().Any())
+        {
+            loop.Append(new ChatMessage(
+                ChatRole.User,
+                [.. last.Content.OfType<ToolUseBlock>().Select(call => new ToolResultBlock(call.Id, InterruptedResult, IsError: true))]));
+        }
+
+        loop.Append(ChatMessage.System(ResumeNotice));
+        return loop;
     }
 
     public Conversation Conversation { get; } = new();
@@ -173,7 +252,7 @@ public sealed class AgentLoop
         ArgumentException.ThrowIfNullOrWhiteSpace(userText);
 
         var run = new RunState(time.GetTimestamp());
-        Conversation.Append(ChatMessage.User(userText));
+        Append(ChatMessage.User(userText));
 
         while (true)
         {
@@ -200,6 +279,7 @@ public sealed class AgentLoop
             var cost = pricing.Cost(response);
             run.Add(response, cost);
             Usage.Add(response, cost);
+            transcript?.Write(new ModelResponseEvent(response, cost, Appended: response.StopReason != StopReason.Refusal));
             observer?.OnTurnCompleted(response, cost);
 
             if (response.StopReason == StopReason.Refusal)
@@ -220,7 +300,7 @@ public sealed class AgentLoop
 
             if (Usage.CostUsd >= options.MaxCostUsd)
             {
-                AppendResults(calls.Select(call => Finished(call, ToolOutcome.Error(BudgetResult), observer)));
+                AppendResults(calls.Select(call => Finished(call, ToolOutcome.Error(BudgetResult), observer, executed: false, started: null)));
                 return Finish(run, AgentRunStatus.Budget, response);
             }
 
@@ -245,6 +325,7 @@ public sealed class AgentLoop
         foreach (var call in calls)
         {
             ToolOutcome outcome;
+            long? started = null;
             if (cancelled || cancellationToken.IsCancellationRequested)
             {
                 cancelled = true;
@@ -252,6 +333,7 @@ public sealed class AgentLoop
             }
             else
             {
+                started = time.GetTimestamp();
                 observer?.OnToolCallStarted(call);
                 run.ToolCalls++;
                 try
@@ -265,7 +347,7 @@ public sealed class AgentLoop
                 }
             }
 
-            results.Add(Finished(call, outcome, observer));
+            results.Add(Finished(call, outcome, observer, executed: started is not null, started));
         }
 
         AppendResults(results);
@@ -274,14 +356,28 @@ public sealed class AgentLoop
 
     /// <summary>All results of one model response go back together, one per call (plan.md, section 3).</summary>
     private void AppendResults(IEnumerable<ToolResultBlock> results) =>
-        Conversation.Append(new ChatMessage(ChatRole.User, [.. results]));
+        Append(new ChatMessage(ChatRole.User, [.. results]));
 
-    private static ToolResultBlock Finished(ToolUseBlock call, ToolOutcome outcome, IAgentObserver? observer)
+    /// <summary>Appends a user or system message to the history and the transcript.</summary>
+    private void Append(ChatMessage message)
+    {
+        Conversation.Append(message);
+        transcript?.Write(new MessageEvent(message));
+    }
+
+    private ToolResultBlock Finished(ToolUseBlock call, ToolOutcome outcome, IAgentObserver? observer, bool executed, long? started)
     {
         var result = new ToolResultBlock(call.Id, outcome.Content, outcome.IsError);
+        var duration = started is { } start ? (long)time.GetElapsedTime(start).TotalMilliseconds : 0;
+        transcript?.Write(new ToolCallEvent(call.Id, call.Name, executed, outcome.IsError, duration));
         observer?.OnToolCallFinished(call, result);
         return result;
     }
+
+    private static bool SameTools(IReadOnlyList<ToolDefinition> saved, IReadOnlyList<ToolDefinition> current) =>
+        JsonNode.DeepEquals(
+            JsonSerializer.SerializeToNode(saved, ModelJson.Options),
+            JsonSerializer.SerializeToNode(current, ModelJson.Options));
 
     private ModelRequest Request() => new()
     {
@@ -301,7 +397,9 @@ public sealed class AgentLoop
         ModelResponse? last = null,
         bool truncated = false,
         StopDetails? stopDetails = null,
-        string? error = null) => new()
+        string? error = null)
+    {
+        var result = new AgentRunResult
         {
             Status = status,
             FinalText = last is null ? "" : string.Concat(last.Content.OfType<TextBlock>().Select(block => block.Text)),
@@ -314,6 +412,20 @@ public sealed class AgentLoop
             CostUsd = run.Cost,
             Duration = time.GetElapsedTime(run.Started),
         };
+        transcript?.Write(new RunEndEvent
+        {
+            Status = result.Status,
+            Turns = result.Turns,
+            ToolCalls = result.ToolCalls,
+            Usage = result.Usage,
+            CostUsd = result.CostUsd,
+            DurationMs = (long)result.Duration.TotalMilliseconds,
+            Truncated = result.Truncated,
+            StopDetails = result.StopDetails,
+            Error = result.Error,
+        });
+        return result;
+    }
 
     private sealed class RunState(long started)
     {
