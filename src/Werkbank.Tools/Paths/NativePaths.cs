@@ -44,10 +44,43 @@ internal static partial class NativePaths
         return length is 0 or >= MaxPath ? path : new string(buffer, 0, (int)length);
     }
 
+    /// <summary>
+    /// Opens an existing file. On Linux without blocking: opening a FIFO waits for the other side, and a FIFO created
+    /// in the sandbox would hang the session; .NET reports it like an empty file. The caller refuses anything that is
+    /// not a regular file (<see cref="FileStream.CanSeek"/> false). Returns null if Linux refuses at once because the
+    /// file is a FIFO without a reader (only when writing).
+    /// </summary>
+    public static FileStream? OpenExisting(string path, FileAccess access)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return new FileStream(path, FileMode.Open, access, access == FileAccess.Read ? FileShare.ReadWrite : FileShare.Read);
+        }
+
+        const int ReadOnly = 0, WriteOnly = 1, NonBlocking = 0x800, CloseOnExec = 0x80000;
+        const int NoEntry = 2, NoDeviceOrAddress = 6;
+        var descriptor = Open(path, (access == FileAccess.Read ? ReadOnly : WriteOnly) | NonBlocking | CloseOnExec);
+        if (descriptor < 0)
+        {
+            var error = Marshal.GetLastPInvokeError();
+            return error switch
+            {
+                NoEntry => throw new FileNotFoundException($"Could not find file '{path}'.", path),
+                NoDeviceOrAddress => null,
+                _ => throw new IOException($"open {path}: errno {error}"),
+            };
+        }
+
+        return new FileStream(new SafeFileHandle(descriptor, ownsHandle: true), access, bufferSize: 4096);
+    }
+
     internal static string StripWindowsPrefix(string path) =>
         path.StartsWith(@"\\?\UNC\", StringComparison.Ordinal) ? @"\\" + path[8..]
         : path.StartsWith(@"\\?\", StringComparison.Ordinal) ? path[4..]
         : path;
+
+    [LibraryImport("libc", EntryPoint = "open", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial int Open(string path, int flags);
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     private static partial uint GetFinalPathNameByHandle(SafeFileHandle file, ref char buffer, uint length, uint flags);

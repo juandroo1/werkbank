@@ -46,4 +46,30 @@ public sealed class SandboxLinkTests : IDisposable
         Assert.Contains(expected, throughDirectory.Message, StringComparison.Ordinal);
         Assert.Contains(expected, throughFile.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task A_fifo_created_in_the_sandbox_does_not_hang_file_tools()
+    {
+        var result = await new ProcessRunner().RunAsync(
+            HostExecutable.Docker,
+            [
+                "run", "--rm", "--network", "none", "--user", "0:0",
+                "--mount", $"type=bind,source={workspace.FullName},target=/workspace",
+                SandboxImages.Python,
+                "mkfifo", "/workspace/pipe",
+            ],
+            TimeSpan.FromMinutes(1),
+            cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(0, result.ExitCode);
+        var guard = new PathGuard(workspace.FullName);
+
+        var read = await Task.Run(() => Assert.Throws<PathGuardException>(() => guard.OpenRead("pipe")), TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        var write = await Task.Run(() => Assert.Throws<PathGuardException>(() => guard.OpenWrite("pipe")), TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        var expected = OperatingSystem.IsWindows() ? "whose target cannot be determined" : "is not a regular file";
+        Assert.Contains(expected, read.Message, StringComparison.Ordinal);
+        Assert.Contains(expected, write.Message, StringComparison.Ordinal);
+    }
 }

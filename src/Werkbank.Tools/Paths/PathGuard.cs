@@ -110,7 +110,7 @@ public sealed class PathGuard
         RefuseDirectory(path, resolved);
         BeforeOpen?.Invoke(resolved.FullPath);
 
-        var stream = new FileStream(resolved.FullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        var stream = NativePaths.OpenExisting(resolved.FullPath, FileAccess.Read) ?? throw NotRegular(path);
         Verify(path, stream, PathAccess.Read, created: false);
         return new GuardedFile(resolved, stream);
     }
@@ -136,7 +136,7 @@ public sealed class PathGuard
         }
         catch (IOException) when (File.Exists(resolved.FullPath))
         {
-            stream = new FileStream(resolved.FullPath, FileMode.Open, FileAccess.Write, FileShare.Read);
+            stream = NativePaths.OpenExisting(resolved.FullPath, FileAccess.Write) ?? throw NotRegular(path);
         }
 
         Verify(path, stream, PathAccess.Write, created);
@@ -295,6 +295,12 @@ public sealed class PathGuard
     /// <summary>Checks the path the open handle really has; a file created for a refused path is deleted again.</summary>
     private void Verify(string input, FileStream stream, PathAccess access, bool created)
     {
+        if (!stream.CanSeek)
+        {
+            stream.Dispose();
+            throw NotRegular(input);
+        }
+
         var actual = NativePaths.PathOfHandle(stream.SafeFileHandle);
         var allowed = actual is not null && IsInside(actual) && (access == PathAccess.Read || !IsProtected(Relative(actual).RelativePath));
         if (allowed)
@@ -334,6 +340,8 @@ public sealed class PathGuard
         relative.Split('/').Any(component => ProtectedNames.Contains(component, StringComparer.OrdinalIgnoreCase));
 
     private static PathGuardException Denied(string path, string reason) => new($"Access denied: \"{path}\" {reason}");
+
+    private static PathGuardException NotRegular(string path) => Denied(path, "is not a regular file.");
 
     private static PathGuardException Invalid(string path, string reason) => new($"Invalid path \"{path}\": {reason}.");
 }

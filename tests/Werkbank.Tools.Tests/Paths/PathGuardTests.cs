@@ -311,6 +311,20 @@ public sealed class PathGuardTests : IDisposable
     }
 
     [Fact]
+    public async Task A_fifo_is_refused_without_hanging()
+    {
+        Links.Fifo(Path.Combine(Workspace, "pipe"));
+
+        var read = await Task.Run(() => Assert.Throws<PathGuardException>(() => Guard.OpenRead("pipe")), TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        var write = await Task.Run(() => Assert.Throws<PathGuardException>(() => Guard.OpenWrite("pipe")), TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Equal("Access denied: \"pipe\" is not a regular file.", read.Message);
+        Assert.Equal("Access denied: \"pipe\" is not a regular file.", write.Message);
+    }
+
+    [Fact]
     public void A_directory_swapped_for_a_link_after_the_check_is_caught_when_writing()
     {
         var swapped = Path.Combine(Workspace, "dir");
