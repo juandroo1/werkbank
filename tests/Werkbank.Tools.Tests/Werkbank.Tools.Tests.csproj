@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Source-generated P/Invoke in the test helper that creates junctions and reads 8.3 names. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Werkbank.Tools\Werkbank.Tools.csproj" />
+  </ItemGroup>
+
+</Project>

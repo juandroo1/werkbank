@@ -12,5 +12,6 @@
     <Project Path="tests/Werkbank.Cli.Tests/Werkbank.Cli.Tests.csproj" />
     <Project Path="tests/Werkbank.Core.Tests/Werkbank.Core.Tests.csproj" />
     <Project Path="tests/Werkbank.Sandbox.Tests/Werkbank.Sandbox.Tests.csproj" />
+    <Project Path="tests/Werkbank.Tools.Tests/Werkbank.Tools.Tests.csproj" />
   </Folder>
 </Solution>
