@@ -5,7 +5,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 ## Phase 0 – Setup
 
 - [x] 0.1 Repo-Grundgerüst: Solution mit den Projekten gemäss CLAUDE.md, `global.json`, `Directory.Build.props` (Nullable, TreatWarningsAsErrors), `Directory.Packages.props`, `.editorconfig`, `.gitattributes` (LF), `.gitignore`, `.env.example` (plan.md, Abschnitt 9), README-Skelett, MIT-Lizenz. Öffentliches GitHub-Repo anlegen, ersten Stand auf `main` pushen (Ausnahme vom Branch-Prinzip, da `main` noch nicht existiert), Branch-Protection für `main` einrichten
-- [ ] 0.2 Sandbox-Images (`sandbox/dotnet`, `python`, `node`) mit vorinstallierten Paketen für die Bench-Aufgaben und `docker-compose.yml` mit Profil `sandbox`, `.dockerignore`. Befehl `werkbank doctor` (Docker erreichbar, Images vorhanden, Backend bereit: API-Key gesetzt bzw. Claude-Code-CLI vorhanden mit Version)
+- [x] 0.2 Sandbox-Images (`sandbox/dotnet`, `python`, `node`) mit vorinstallierten Paketen für die Bench-Aufgaben und `docker-compose.yml` mit Profil `sandbox`, `.dockerignore`. Befehl `werkbank doctor` (Docker erreichbar, Images vorhanden, Backend bereit: API-Key gesetzt bzw. Claude-Code-CLI vorhanden mit Version)
 - [ ] 0.3 GitHub Actions: Build, Format, Image-Builds, Tests ohne Docker (Docker-Tests folgen ab Phase 2), Secret-Scan mit gitleaks
 
 ## Phase 1 – Kern
@@ -13,7 +13,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [ ] 1.1 `IModelClient` mit Anthropic-Implementierung (Tool Use, Streaming mit eigenem Accumulator, Thinking-Blöcke mit Signatur, `eager_input_streaming`, Usage inkl. Cache, Stop-Gründe `max_tokens` und `refusal`, Retry bei Stream-Abbruch) und Replay-Implementierung; Kostenberechnung pro Modell (AK-5.2, AK-5.6, AK-8.1)
 - [ ] 1.2 Agent-Loop mit Stop-Bedingungen (`max_turns`, Budget, Abbruch, Ctrl+C mit «abgebrochen»-Ergebnissen), Tool-Dispatcher mit einem Dummy-Tool, Tests mit Replay (AK-7.5)
 - [ ] 1.3 Transkripte als JSONL (inkl. System-Prompt), `werkbank resume`, `werkbank record` aus Transkripten (AK-7.4, AK-8.2)
-- [ ] 1.4 Backend `claude-code` wie in Weibel (nachgebildete Tool-Aufrufe, Kostenschätzung, bereinigte Umgebung); Architekturtest für Prozessstarts (nur `docker` und `claude`) (AK-5.5)
+- [ ] 1.4 Backend `claude-code` wie in Weibel (nachgebildete Tool-Aufrufe, Kostenschätzung, bereinigte Umgebung); der Architekturtest für Prozessstarts (nur `docker` und `claude`) besteht seit 0.2 und muss grün bleiben (AK-5.5)
 
 ## Phase 2 – Tools, Sandbox, Berechtigungen
 

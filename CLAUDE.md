@@ -97,9 +97,10 @@ src/
   Werkbank.Cli/         Terminal-UI, Slash-Befehle, Headless-Modus, doctor
   Werkbank.Bench/       Task-Runner, versteckte Tests, Sicherheits-Suite, Report
 prompts/                System-Prompt und Tool-Beschreibungen
-sandbox/                Dockerfiles der Sandbox-Images
+sandbox/<sprache>/      Dockerfile und smoke/ (Smoke-Projekt, Vorlage für Bench-Repos)
 tests/
   Werkbank.*.Tests/
+  Shared/               gemeinsame Test-Hilfen (z. B. FakeProcessRunner)
   replays/              aufgezeichnete Modellantworten für deterministische Tests
 bench/
   tasks/<id>/           repo/, task.md, hidden_tests/, meta.json

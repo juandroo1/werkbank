@@ -1,0 +1,75 @@
+namespace Werkbank.Core.Configuration;
+
+/// <summary>Model backend (spec AK-5.5).</summary>
+public enum LlmBackend
+{
+    /// <summary>Own Claude subscription via the local Claude Code CLI; only for trying things out locally.</summary>
+    ClaudeCode,
+
+    /// <summary>Anthropic API with an API key; required for bench, ablations and all measurements.</summary>
+    Api,
+
+    /// <summary>Recorded model responses (tests).</summary>
+    Replay,
+}
+
+public enum Effort
+{
+    Low,
+    Medium,
+    High,
+    XHigh,
+    Max,
+}
+
+public enum CompactionMode
+{
+    Client,
+    Server,
+    Off,
+}
+
+/// <summary>Permission mode a session starts in (spec AK-4.1).</summary>
+public enum SessionMode
+{
+    Plan,
+    Default,
+    AutoEdit,
+    Auto,
+}
+
+/// <summary>All settings of plan.md, section 9, validated. Built by <see cref="WerkbankConfiguration"/>.</summary>
+public sealed record WerkbankSettings
+{
+    public required LlmBackend Backend { get; init; }
+
+    /// <summary>Only used with <see cref="LlmBackend.Api"/>. Never logged or printed.</summary>
+    public string? ApiKey { get; init; }
+
+    public required string ClaudeExecutable { get; init; }
+
+    public required string Model { get; init; }
+
+    public required string CompactModel { get; init; }
+
+    public required Effort Effort { get; init; }
+
+    public required CompactionMode Compaction { get; init; }
+
+    public required int CompactThresholdTokens { get; init; }
+
+    public required SessionMode DefaultMode { get; init; }
+
+    public required bool RefusalFallback { get; init; }
+
+    public required int WorkspaceMaxMb { get; init; }
+
+    /// <summary>Raw price overrides; parsed with the cost calculation (task 1.1).</summary>
+    public string? ModelPrices { get; init; }
+
+    public required int BenchRepeats { get; init; }
+
+    public string? BenchWorkDir { get; init; }
+
+    public bool HasApiKey => !string.IsNullOrWhiteSpace(ApiKey);
+}

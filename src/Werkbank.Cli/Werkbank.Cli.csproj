@@ -6,4 +6,13 @@
     <RootNamespace>Werkbank.Cli</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Werkbank.Core\Werkbank.Core.csproj" />
+    <ProjectReference Include="..\Werkbank.Sandbox\Werkbank.Sandbox.csproj" />
+  </ItemGroup>
+
 </Project>

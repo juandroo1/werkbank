@@ -106,7 +106,10 @@ Varianten für Ablationen (über Konfiguration, fest für eine ganze Session):
 ## 6. Sandbox und Bedrohungsmodell
 
 ### Sandbox
-- Images `werkbank/sandbox-dotnet`, `-python`, `-node` mit fixierten Basis-Images, git, ripgrep, User `agent` (UID 1000) und vorinstallierten Paketen für die Bench-Aufgaben (NuGet-Cache mit xUnit und Test-SDK, pytest, Testframework und TypeScript für Node). Bench-Repos verwenden nur diese Pakete; `bench validate` läuft ohne Netzwerk und prüft das.
+- Images `werkbank/sandbox-dotnet`, `-python`, `-node` (Tag `:1`, erhöht bei jeder Änderung an einem Dockerfile) mit fixierten Basis-Images, git, ripgrep, User `agent` (UID 1000) und vorinstallierten Paketen für die Bench-Aufgaben. Bench-Repos verwenden nur diese Pakete; `bench validate` läuft ohne Netzwerk und prüft das. Jedes Image hat ein Smoke-Projekt (`sandbox/<sprache>/smoke/`), das zugleich Vorlage für Bench-Repos ist:
+  - .NET: SDK 10.0.404, xunit.v3 im NuGet-Cache `/opt/nuget/packages` (ausserhalb von `HOME`), Tests über Microsoft.Testing.Platform (`global.json`), Testbefehl `dotnet test`.
+  - Python: 3.14, pytest in `/opt/venv`, Testbefehl `pytest`.
+  - TypeScript: Node 26 mit eingebautem Type-Stripping, Tests mit `node --test`, keine npm-Pakete im Repo; `tsc` und `@types/node` global unter `/opt/node` (tsconfig: `typeRoots` auf `/opt/node/lib/node_modules/@types`).
 - Container pro Session: `--network none` (Standard), `--cap-drop ALL`, `--security-opt no-new-privileges`, `--pids-limit 256`, `--memory 2g`, `--cpus 2`, Read-only-Root-Dateisystem. `/tmp` und `HOME` als tmpfs mit Grössenlimit (je 512 MB); ob `noexec` mit allen Toolchains geht, klärt der Spike in Task 2.4.
 - Workspace als Bind-Mount unter `/workspace`. Keine weiteren Mounts, keine Umgebungsvariablen vom Host. Auf Linux-Hosts läuft der Container mit UID/GID des aufrufenden Users, damit die Dateien im Workspace ihm gehören; auf Docker Desktop mit UID 1000.
 - Befehle laufen über `docker exec` als `timeout -s KILL <n> sh -c '<befehl>'` in einer eigenen Prozessgruppe; nach dem Timeout beendet Werkbank zusätzlich alle übrigen Prozesse des Befehls im Container. Die Ausgabe wird beim Lesen begrenzt (Ringpuffer für das Ende). Nach jedem Befehl prüft Werkbank die Grösse des Workspace.
@@ -245,3 +248,8 @@ BENCH_WORK_DIR=
 | 2026-12-03 | Refusal-Fallback interaktiv wählbar, im Bench aus | Jeder Bench-Lauf soll mit demselben Modell gemessen werden |
 | 2026-12-03 | Qualitätsziele mit Konfidenzintervall; Lösungsquote und Kontext-Ziel sind Ziele, keine harten Kriterien | 10 Test-Aufgaben erlauben nur grobe Aussagen; Verfehlung wird begründet |
 | 2026-12-03 | Repo öffentlich, gitleaks in der CI, keine Secrets in der CI | Portfolio; die CI braucht nur Replay |
+| 2026-12-03 | TypeScript-Aufgaben testen mit `node --test` und Type-Stripping von Node 26, ohne npm-Pakete; `tsc` und `@types/node` global im Image | Offline lassen sich vitest oder jest nur mit Tricks nutzen (kein `node_modules` im Workspace, ESM-Auflösung); so braucht ein Repo gar keine Pakete |
+| 2026-12-03 | .NET-Aufgaben testen über Microsoft.Testing.Platform mit xunit.v3 (ohne VSTest-Adapter) | Das .NET-10-SDK unterstützt `dotnet test` mit xunit.v3 4.x nur noch so; gleich wie dieses Repo |
+| 2026-12-03 | `.env` nur aus dem Werkbank-Repo und aus `~/.werkbank/.env`, nie aus dem aktuellen Verzeichnis oder dem Workspace; Umgebungsvariablen haben Vorrang | Ein fremdes Repo könnte sonst Modus, Backend oder Key setzen |
+| 2026-12-03 | Alle Prozessstarts auf dem Host über `ProcessRunner` mit `HostExecutable` (nur `docker` und `claude`); Architekturtest schon in Task 0.2 statt 1.4 | `doctor` startet als erstes Prozesse; die Regel soll von Anfang an geprüft sein |
+| 2026-12-03 | Image-Tag `:1`, erhöht bei jeder Änderung an einem Dockerfile | Bench-Läufe lassen sich einem Image-Stand zuordnen |
