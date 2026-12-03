@@ -1,0 +1,45 @@
+# Werkbank
+
+Ein Coding-Agent für das Terminal, geschrieben in .NET und von Grund auf selbst gebaut: Agent-Loop, Tools, Docker-Sandbox, Berechtigungssystem und Kontextverwaltung, direkt auf dem offiziellen Anthropic C#-SDK und ohne Agent-Framework. Ziel ist zu zeigen, wie ein Coding-Agent-Harness innen funktioniert und welche Design-Entscheide wie viel bringen.
+
+> **Status:** im Aufbau. Umsetzung nach [`specs/001-werkbank/tasks.md`](specs/001-werkbank/tasks.md).
+
+## Leitfragen
+
+- Wie viele Aufgaben löst ein selbst gebauter Harness, und was kostet eine gelöste Aufgabe?
+- Was bringen einzelne Design-Entscheide: Edit-Tool (`str_replace` vs. ganze Datei), Kontextverwaltung (eigene vs. serverseitige Kompaktierung), Planungs-Tool, Prompt Caching?
+- Halten Sandbox und Berechtigungen gegen typische Angriffe wie Prompt Injection, Pfad-Ausbruch und Exfiltration?
+
+Gemessen wird mit **Werkbank Bench** (kleine Repos mit versteckten Tests, getrennte `dev`- und `test`-Sets, Wiederholungen, gepaarte Ablationen) und einer **Sicherheits-Suite** mit Bedrohungsmodell. Antworten und Ergebnistabellen folgen, sobald die Läufe gemacht sind.
+
+## Architektur
+
+Folgt mit Phase 1. Überblick und Begründungen stehen bis dahin in [`plan.md`](specs/001-werkbank/plan.md).
+
+## Sicherheit
+
+Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Docker-Container pro Session: ohne Netzwerk, mit Ressourcenlimits, ohne Capabilities, als Non-Root-User, nur mit dem Workspace gemountet. Bedrohungsmodell und Restrisiken: [`plan.md`, Abschnitt 6](specs/001-werkbank/plan.md). Ergebnisse der Sicherheits-Suite folgen mit Phase 4.
+
+## Ergebnisse
+
+Folgen mit Phase 5.
+
+## Schnellstart
+
+Voraussetzungen: .NET 10 SDK, Docker (Desktop oder Engine), für das Abo-Backend die angemeldete Claude-Code-CLI, für Messungen ein Anthropic-API-Key.
+
+```bash
+cp .env.example .env                                   # Werte eintragen
+dotnet build
+dotnet test
+```
+
+Interaktive Sessions, `werkbank doctor`, Bench und Sicherheits-Suite folgen mit den Tasks in Phase 0 bis 4.
+
+## Arbeitsweise
+
+Das Projekt entsteht spec-driven mit Claude Code: [`spec.md`](specs/001-werkbank/spec.md) (Was und Warum), [`plan.md`](specs/001-werkbank/plan.md) (Wie, inkl. Entscheidungsprotokoll), [`tasks.md`](specs/001-werkbank/tasks.md) (Umsetzungsschritte). Die Regeln für die Zusammenarbeit stehen in [`CLAUDE.md`](CLAUDE.md), der Ablauf pro Task in [`.claude/commands/next-task.md`](.claude/commands/next-task.md).
+
+## Lizenz
+
+[MIT](LICENSE)
