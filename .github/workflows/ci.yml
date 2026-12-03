@@ -83,7 +83,7 @@ jobs:
         run: docker compose --profile sandbox build
 
       - name: Test (Docker)
-        run: dotnet test --filter "Category=Docker"
+        run: dotnet test --project tests/Werkbank.Sandbox.Tests --filter "Category=Docker"
 
   # Secret scan over the whole history: the repository is public.
   gitleaks:

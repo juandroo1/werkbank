@@ -130,7 +130,7 @@ docker-compose.yml
 Bei jedem Push und Pull Request:
 
 1. `dotnet build -warnaserror`, `dotnet format --verify-no-changes`, `dotnet test` ohne Docker-Tests (Job `build-test`).
-2. `docker compose --profile sandbox build`, danach die Tests mit `Category=Docker` (Job `sandbox`).
+2. `docker compose --profile sandbox build`, danach die Tests mit `Category=Docker` in `tests/Werkbank.Sandbox.Tests` (Job `sandbox`).
 3. Sicherheits-Suite mit Replay-Modell: `bench security --model replay` (ab Task 4.3).
 4. Secret-Scan mit gitleaks über die ganze Git-Geschichte, mit dem offiziellen Image statt der Action (Job `gitleaks`).
 

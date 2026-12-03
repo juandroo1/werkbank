@@ -57,7 +57,7 @@ public partial class CiWorkflowTests
     [InlineData("dotnet format --verify-no-changes")]
     [InlineData("docker compose --profile sandbox build")]
     [InlineData("dotnet test --no-build --filter \"Category!=Docker\"")]
-    [InlineData("dotnet test --filter \"Category=Docker\"")]
+    [InlineData("dotnet test --project tests/Werkbank.Sandbox.Tests --filter \"Category=Docker\"")]
     [InlineData("git /repo --redact")]
     [InlineData("fetch-depth: 0")]
     public void Runs_the_required_steps(string step)
