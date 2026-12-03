@@ -4,7 +4,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 0 – Setup
 
-- [ ] 0.1 Repo-Grundgerüst: Solution mit den Projekten gemäss CLAUDE.md, `global.json`, `Directory.Build.props` (Nullable, TreatWarningsAsErrors), `Directory.Packages.props`, `.editorconfig`, `.gitattributes` (LF), `.gitignore`, `.env.example` (plan.md, Abschnitt 9), README-Skelett, MIT-Lizenz. Öffentliches GitHub-Repo anlegen, ersten Stand auf `main` pushen (Ausnahme vom Branch-Prinzip, da `main` noch nicht existiert), Branch-Protection für `main` einrichten
+- [x] 0.1 Repo-Grundgerüst: Solution mit den Projekten gemäss CLAUDE.md, `global.json`, `Directory.Build.props` (Nullable, TreatWarningsAsErrors), `Directory.Packages.props`, `.editorconfig`, `.gitattributes` (LF), `.gitignore`, `.env.example` (plan.md, Abschnitt 9), README-Skelett, MIT-Lizenz. Öffentliches GitHub-Repo anlegen, ersten Stand auf `main` pushen (Ausnahme vom Branch-Prinzip, da `main` noch nicht existiert), Branch-Protection für `main` einrichten
 - [ ] 0.2 Sandbox-Images (`sandbox/dotnet`, `python`, `node`) mit vorinstallierten Paketen für die Bench-Aufgaben und `docker-compose.yml` mit Profil `sandbox`, `.dockerignore`. Befehl `werkbank doctor` (Docker erreichbar, Images vorhanden, Backend bereit: API-Key gesetzt bzw. Claude-Code-CLI vorhanden mit Version)
 - [ ] 0.3 GitHub Actions: Build, Format, Image-Builds, Tests ohne Docker (Docker-Tests folgen ab Phase 2), Secret-Scan mit gitleaks
 
