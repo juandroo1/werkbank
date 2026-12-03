@@ -10,6 +10,10 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
+  <ItemGroup Label="Model">
+    <PackageVersion Include="Anthropic" Version="[13.17.0]" />
+  </ItemGroup>
+
   <ItemGroup Label="CLI">
     <PackageVersion Include="System.CommandLine" Version="3.0.0" />
   </ItemGroup>
