@@ -1,0 +1,20 @@
+# Werkbank – Docker Compose (CLAUDE.md, «Docker»).
+# Only builds the sandbox images; CLI and bench run on the host and start sandboxes themselves.
+#   docker compose --profile sandbox build
+# The tag is bumped with every change to a Dockerfile (plan.md, section 11).
+
+services:
+  sandbox-dotnet:
+    profiles: [sandbox]
+    build: ./sandbox/dotnet
+    image: werkbank/sandbox-dotnet:1
+
+  sandbox-python:
+    profiles: [sandbox]
+    build: ./sandbox/python
+    image: werkbank/sandbox-python:1
+
+  sandbox-node:
+    profiles: [sandbox]
+    build: ./sandbox/node
+    image: werkbank/sandbox-node:1

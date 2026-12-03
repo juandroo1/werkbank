@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Smoke project of the sandbox image and template for bench tasks: its packages are the ones bench tasks may use
+    offline. Tests run on Microsoft.Testing.Platform (global.json), as required by dotnet test on the .NET 10 SDK.
+    Built in the image (stage 1) and run offline by the Docker tests (tests/Werkbank.Sandbox.Tests).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+</Project>
