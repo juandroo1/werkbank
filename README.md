@@ -1,5 +1,7 @@
 # Werkbank
 
+[![CI](https://github.com/juandroo1/werkbank/actions/workflows/ci.yml/badge.svg)](https://github.com/juandroo1/werkbank/actions/workflows/ci.yml)
+
 Ein Coding-Agent für das Terminal, geschrieben in .NET und von Grund auf selbst gebaut: Agent-Loop, Tools, Docker-Sandbox, Berechtigungssystem und Kontextverwaltung, direkt auf dem offiziellen Anthropic C#-SDK und ohne Agent-Framework. Ziel ist zu zeigen, wie ein Coding-Agent-Harness innen funktioniert und welche Design-Entscheide wie viel bringen.
 
 > **Status:** im Aufbau. Umsetzung nach [`specs/001-werkbank/tasks.md`](specs/001-werkbank/tasks.md).
