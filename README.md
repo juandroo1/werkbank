@@ -49,7 +49,17 @@ API-Key       –       nicht gesetzt (nur für Backend api nötig)
 Backend       ok      claude-code: 2.1.335 (Claude Code)
 ```
 
-Interaktive Sessions, Bench und Sicherheits-Suite folgen mit den Tasks in Phase 1 bis 4.
+### Transkripte und Replays
+
+Jede Session wird als JSONL-Transkript in `~/.werkbank/sessions/<session-id>.jsonl` gespeichert: System-Prompt und Tool-Definitionen wörtlich, jede Nachricht, jede Modellantwort mit Usage und Kosten, jeder Tool-Aufruf und das Ende jedes Laufs. Die Transkripte liegen bewusst ausserhalb des Workspace, weil der Workspace in die Sandbox gemountet ist. Der API-Key steht nie darin.
+
+```bash
+dotnet run --project src/Werkbank.Cli -- record 20261203-142501-a1b2c3 -o tests/replays/meine-session.json
+```
+
+`werkbank record` macht aus einem Transkript eine Replay-Datei für Tests. Vor dem Commit auf persönliche Daten prüfen (lokale Pfade, Inhalte eigener Repos). `werkbank resume <session-id>` kommt mit der interaktiven Session (Task 3.2).
+
+Interaktive Sessions, Bench und Sicherheits-Suite folgen mit den Tasks in Phase 2 bis 4.
 
 ## Arbeitsweise
 
