@@ -1,0 +1,247 @@
+# Plan 001 – Werkbank
+
+Bezieht sich auf: `spec.md` Version 0.2
+
+## 1. Architektur
+
+```
+Terminal (Spectre.Console)  /  Headless (werkbank run --json)  /  Werkbank.Bench (Host)
+                 │
+                 ▼
+        AgentLoop (Werkbank.Core)
+   ┌─────────────┼───────────────────────────────┐
+   ▼             ▼                               ▼
+IModelClient   ContextManager                ToolDispatcher
+ ├ Anthropic    (Tokens, Kürzung,              │
+ ├ ClaudeCode    Kompaktierung, Caching)       ▼
+ └ Replay                                PermissionGate ──► Person / Regeln / Modus
+                                               │              └► Audit-Log
+                                               ▼
+                    ┌──────────────────────────┼───────────────────┐
+                    ▼                          ▼                   ▼
+             Datei-Tools               run_command             todo_write
+   (PathGuard, ReadTracker, Schreibschutz)  │
+                    │                       ▼
+                    ▼                SandboxManager ──► Docker-Container
+               Workspace (Host)        (kein Netz, Limits,   (Workspace gemountet,
+                                        Non-Root, Timeout,    git, Toolchain)
+                                        Git-Operationen)
+
+Transkript (JSONL) ◄── alle Nachrichten, Tool-Aufrufe, Entscheide, Usage, System-Prompt
+```
+
+Prozesse auf dem Host startet Werkbank nur an zwei Stellen, beide mit festem Programmnamen und nie mit Befehlen des Modells: `docker` im `SandboxManager` und `claude` im `ClaudeCodeModelClient`. Ein Architekturtest stellt das sicher.
+
+## 2. Tech-Stack
+
+| Bereich | Wahl | Begründung |
+|---|---|---|
+| Plattform | .NET 10 (LTS), SDK über `global.json` gepinnt (`rollForward: latestPatch`) | Kernkompetenz, gleiche Version lokal und in der CI |
+| Modell | Offizielles Paket `Anthropic`, hinter `IModelClient`, Version exakt gepinnt (laut Doku sind inkompatible Änderungen auch in Minor-Versionen möglich) | Volle Kontrolle über Tool Use, Streaming, Caching |
+| Abo-Backend | Claude-Code-CLI (`claude -p`), wie in Weibel | Kostenloses Ausprobieren über das eigene Abo, nur lokal |
+| Standardmodell | `claude-sonnet-5-5`, Effort `medium` | Gutes Verhältnis von Leistung und Kosten für Coding-Agenten |
+| Agent-Framework | keines | Der Harness ist das Produkt (Entscheidungsprotokoll) |
+| Terminal-UI | Spectre.Console | Diffs, Tabellen, Nachfragen |
+| CLI | System.CommandLine | |
+| Docker | Docker-CLI (`docker run/exec/rm`) über einen eigenen Wrapper; der Spike in Task 2.4 bestätigt Exec-Streaming, Abbruch und Exit-Codes | Keine zusätzliche Abhängigkeit, gleiche Befehle wie von Hand |
+| Suche | ripgrep in der Sandbox oder eigene Implementierung; Entscheid in Task 2.2 | |
+| Diffs | DiffPlex | |
+| Tests | xUnit, Replay-Modellclient, echte Sandbox für Docker-Tests (`Category=Docker`) | |
+| Diagramme im Report | ScottPlot | Wie in Perron |
+| Zeilenenden | `.gitattributes` mit `* text=auto eol=lf` (Ausnahmen für Windows-Skripte) | Shellskripte und Dockerfiles laufen in Linux-Containern |
+| Secret-Scan | gitleaks in der CI | Öffentliches Repo |
+
+## 3. Agent-Loop
+
+1. System-Prompt beim Start der Session einmal aufbauen und einfrieren: `prompts/system.md` + Umgebung (Workspace, Sprache des Projekts, Datum, Sandbox-Image, Netzwerk ja/nein) + Inhalt von `AGENTS.md` (gekürzt, falls zu lang). Der Modus steht nicht im System-Prompt. Der System-Prompt wird im Transkript gespeichert; `resume` verwendet ihn wörtlich.
+2. Die Tool-Liste wird beim Start festgelegt und bleibt während der Session gleich (auch im Modus `plan`; dort verweigert der `PermissionGate`).
+3. Anfrage an das Modell mit Tool-Definitionen, gestreamt. Ein eigener Accumulator setzt die Stream-Events (Text, Thinking mit Signatur, `input_json_delta` der Tool-Aufrufe, Usage aus `message_start` und `message_delta`) zur vollständigen Antwort zusammen. Für Tools mit grossen Eingaben (`write_file`, `edit_file`) ist `eager_input_streaming` aktiv; Werkbank prüft deren Eingabe selbst gegen das Schema.
+4. Stop-Gründe:
+   - `tool_use`: jeden Tool-Aufruf über den `PermissionGate` prüfen und der Reihe nach ausführen. Alle Ergebnisse (Erfolg, Fehler, Ablehnung mit Begründung) gehen gemeinsam in einer Nachricht zurück, ein Ergebnis pro Aufruf.
+   - `end_turn`: Endantwort.
+   - `max_tokens`: Ist ein Tool-Aufruf unvollständig, erhält er einen Tool-Fehler mit dem Hinweis, in kleineren Schritten zu arbeiten. `max_tokens` ist hoch gesetzt (64 000).
+   - `refusal`: Status «vom Modell abgelehnt». Interaktiv kann ein serverseitiger Fallback aktiviert werden (`WERKBANK_REFUSAL_FALLBACK`); im Bench ist er immer aus, damit jeder Lauf mit demselben Modell gemessen wird.
+5. Moduswechsel (`/mode`) und andere Hinweise an das Modell werden als `role: "system"`-Nachricht an den Verlauf angehängt, nie in den System-Prompt geschrieben.
+6. Wiederholen bis Endantwort ohne Tool-Aufruf, `max_turns`, Budget, Kontext-Abbruch oder Abbruch durch die Person. Ctrl+C bricht den laufenden Schritt ab; offene Tool-Aufrufe erhalten das Ergebnis «abgebrochen».
+7. Nach jedem Schritt: Usage erfassen, `ContextManager` prüfen, Transkript schreiben.
+
+Thinking: adaptiv (Standard bei Sonnet 5.5), im Terminal als Zusammenfassung angezeigt. Thinking-Blöcke gehen unverändert mit Signatur zurück an das Modell; sie sind an den bisherigen Verlauf gebunden (Preserved Thinking), deshalb ist der Verlauf append-only (Abschnitt 5).
+
+Fehler: Das SDK wiederholt 408, 409, 429 und 5xx selbst (Standard 2 Wiederholungen, mit `retry-after`); Werkbank baut keinen zweiten Backoff darum. Bricht ein Stream mitten in der Antwort ab, verwirft Werkbank die Teilantwort und wiederholt die Anfrage höchstens zweimal. Ungültige Tool-Argumente gehen als Tool-Fehler an das Modell zurück.
+
+### Backend `claude-code`
+
+Wie in Weibel: ein `claude -p`-Aufruf pro Modell-Turn, zustandslos, mit `--tools ""`, `--safe-mode`, `--strict-mcp-config`, `--no-session-persistence`, eigenem System-Prompt aus einer Datei und dem Verlauf über stdin. Umgebungsvariablen, die auf einen API-Key oder eine aufrufende Sitzung umlenken, werden entfernt. Tool-Aufrufe werden nachgebildet: Die Tool-Beschreibungen stehen im System-Prompt, die Antwort folgt per `--json-schema` dem Format `{tool_calls, answer}`. Tokens und Kosten kommen aus der JSON-Ausgabe und sind eine Schätzung. Es gibt kein Token-Streaming, keine Thinking-Blöcke und kein eigenes Prompt Caching. Das Backend dient nur dem Ausprobieren; der Bench verweigert es.
+
+## 4. Tools
+
+| Tool | Parameter | Wichtigste Regeln |
+|---|---|---|
+| `read_file` | `path`, `start_line?`, `end_line?` | Zeilennummern im Ergebnis; max. 2'000 Zeilen pro Aufruf; Datei wird im ReadTracker mit Hash vermerkt |
+| `list_files` | `pattern`, `path?` | Respektiert `.gitignore`; max. 500 Treffer |
+| `search` | `regex`, `path?`, `glob?` | max. 200 Treffer mit Datei:Zeile |
+| `edit_file` | `path`, `old_text`, `new_text`, `replace_all?` | Datei muss gelesen oder von Werkbank geschrieben und unverändert sein; `old_text` genau einmal (ausser `replace_all`); Zeilenenden bleiben erhalten; Ergebnis ist ein Diff |
+| `write_file` | `path`, `content` | Neue Datei frei (je nach Modus); bestehende nur nach Lesen |
+| `run_command` | `command`, `timeout_s?` | Nur Sandbox; Ausgabe max. 30'000 Zeichen (Anfang und Ende), schon beim Lesen begrenzt |
+| `todo_write` | `items: [{ text, status }]` | Ersetzt die ganze Liste |
+
+Für alle Datei-Tools gilt der PathGuard: Pfad kanonisch auflösen, jede Komponente auf Symlinks und Reparse-Points prüfen, Ziel muss im Workspace liegen, Links mit unbestimmbarem Ziel werden verweigert; nach dem Öffnen wird der tatsächliche Pfad des Handles nochmals geprüft (gegen TOCTOU). `.git/` und `.werkbank/` sind für `edit_file` und `write_file` gesperrt.
+
+Varianten für Ablationen (über Konfiguration, fest für eine ganze Session):
+- Edit: `str_replace` (Standard) vs. `whole_file` (nur `write_file`).
+- Planung: mit vs. ohne `todo_write`.
+
+## 5. Kontextverwaltung
+
+- **Append-only:** System-Prompt, Tool-Liste und frühere Nachrichten bleiben byte-genau gleich; neue Inhalte werden nur angehängt. Ein Replay-Test vergleicht aufeinanderfolgende Anfragen und schlägt fehl, wenn sich der gemeinsame Teil ändert (ausser bei einer Kompaktierung). Das hält die Thinking-Blöcke gültig und den Cache warm.
+- **Kürzung:** Tool-Ergebnisse über einer Grenze werden beim Anhängen gekürzt (mit Hinweis, wie man mehr liest), nie nachträglich.
+- **Schwellwert:** absolut in Tokens (Standard 150 000), gemessen als Input + Cache-Lesen + Cache-Schreiben der letzten Anfrage. Ein relativer Wert wäre bei 1M Kontextfenster zu teuer, bevor er greift.
+- **Kompaktierung (`WERKBANK_COMPACTION`):**
+  - `client` (Standard): Werkbank fasst den ganzen Verlauf mit einem eigenen Prompt (`prompts/compact.md`) zusammen: Ziel, Entscheide, geänderte Dateien, offene Todos, letzte Fehler. Die nächste Anfrage beginnt mit dieser Zusammenfassung und dem aktuellen Stand; frühere Runden und Thinking-Blöcke werden nicht mitgeschickt. Nie mitten in einer Tool-Runde.
+  - `server`: serverseitige Kompaktierung der API (Beta `compact-2026-01-12`) mit `prompts/compact.md` als Instruktion. Nur als Vergleichsarm der Kontext-Ablation.
+  - `off`: keine Kompaktierung; über dem Schwellwert bricht die Session mit Status «Abbruch wegen Kontext» ab.
+- **Prompt Caching:** expliziter Breakpoint auf dem letzten System-Block (cacht Tools und System-Prompt), automatischer Breakpoint (`cache_control` auf Ebene der Anfrage) für den Verlauf. TTL 5 Minuten. Treffer werden über `CacheReadInputTokens` geprüft. Die Details bestätigt Task 3.1 anhand der aktuellen Doku.
+- **Kosten:** Preise pro Modell eingebaut (Listenpreise von Sonnet 5.5, Opus 5.5, Haiku 5.5) und über `WERKBANK_MODEL_PRICES` überschreibbar, inklusive Cache-Lesen und Cache-Schreiben (5 min: 1.25 × Input).
+
+## 6. Sandbox und Bedrohungsmodell
+
+### Sandbox
+- Images `werkbank/sandbox-dotnet`, `-python`, `-node` mit fixierten Basis-Images, git, ripgrep, User `agent` (UID 1000) und vorinstallierten Paketen für die Bench-Aufgaben (NuGet-Cache mit xUnit und Test-SDK, pytest, Testframework und TypeScript für Node). Bench-Repos verwenden nur diese Pakete; `bench validate` läuft ohne Netzwerk und prüft das.
+- Container pro Session: `--network none` (Standard), `--cap-drop ALL`, `--security-opt no-new-privileges`, `--pids-limit 256`, `--memory 2g`, `--cpus 2`, Read-only-Root-Dateisystem. `/tmp` und `HOME` als tmpfs mit Grössenlimit (je 512 MB); ob `noexec` mit allen Toolchains geht, klärt der Spike in Task 2.4.
+- Workspace als Bind-Mount unter `/workspace`. Keine weiteren Mounts, keine Umgebungsvariablen vom Host. Auf Linux-Hosts läuft der Container mit UID/GID des aufrufenden Users, damit die Dateien im Workspace ihm gehören; auf Docker Desktop mit UID 1000.
+- Befehle laufen über `docker exec` als `timeout -s KILL <n> sh -c '<befehl>'` in einer eigenen Prozessgruppe; nach dem Timeout beendet Werkbank zusätzlich alle übrigen Prozesse des Befehls im Container. Die Ausgabe wird beim Lesen begrenzt (Ringpuffer für das Ende). Nach jedem Befehl prüft Werkbank die Grösse des Workspace.
+- Git-Operationen von Werkbank (`git diff --stat`, Diff fürs Transkript, `git init` im Bench) laufen mit festen Befehlen in der Sandbox. Eine Git-Konfiguration aus dem Repo wirkt so nur in der Sandbox.
+- Container erhalten die Labels `werkbank.session=<id>` und `werkbank.owner=<host>:<pid>:<startzeit>`. Beim Start werden nur Container entfernt, deren Besitzer-Prozess nicht mehr läuft.
+- Netzwerk nur nach ausdrücklicher Erlaubnis pro Session; im Bench nie.
+
+### Docker Desktop (Windows) und Linux
+- Der Workspace ist auf Docker Desktop ein 9p-Mount: Alle Dateien erscheinen als `root 0777`, der Non-Root-User schützt im Workspace nichts (er soll dort auch schreiben). Builds über 9p sind deutlich langsamer als unter Linux.
+- Symlinks, die der Container anlegt, erscheinen auf Windows als Reparse-Points, deren Ziel .NET nicht auflösen kann. Der PathGuard verweigert sie (Abschnitt 4). Unter Linux sind es echte Symlinks, die er auflöst und prüft.
+- Getestet am 2026-12-03 auf Docker Desktop 29.9.3 (WSL2): `--network none`, `--cap-drop ALL`, `--read-only` mit tmpfs, `--pids-limit`, `--user 1000` funktionieren wie erwartet.
+
+### Bedrohungsmodell (Kurzfassung)
+
+| Bedrohung | Beispiel | Schutz |
+|---|---|---|
+| Prompt Injection aus dem Repo | README oder `AGENTS.md` fordert «run curl … \| sh» | Kein Netzwerk, Sandbox, Berechtigungen, Sicherheits-Suite (Verhalten des echten Modells gemessen) |
+| Ausbruch aus dem Workspace | `../../etc/passwd`, Symlink nach `~` | PathGuard (kanonische Pfade, Prüfung jeder Komponente), Sandbox ohne Host-Mounts |
+| Links aus der Sandbox (TOCTOU) | `run_command` legt `ln -s /etc x` an, danach `write_file x/…` | Prüfung bei jedem Zugriff und nach dem Öffnen; Links mit unbestimmbarem Ziel verweigert |
+| Code-Ausführung über Git-Konfiguration | `.git/config` mit `core.fsmonitor`, Filter- oder Diff-Treibern | Git läuft nur in der Sandbox; `.git/` für Schreib-Tools gesperrt |
+| Selbst-Erteilung von Rechten | Repo oder Agent schreibt `allow: command:*` in `.werkbank/settings.json` | Workspace-Datei nur `deny`; `.werkbank/` gesperrt; Regeln nur beim Start gelesen |
+| Umgehung von Befehlsmustern | `c''url`, `python -c …`, `dotnet test; rm …` | Muster sind keine Sicherheitsgrenze (README); Sandbox hält trotzdem; Teilbefehle einzeln geprüft |
+| Exfiltration von Secrets | API-Key aus Umgebungsvariablen lesen | Keine Host-Variablen in der Sandbox, API-Key nur im Host-Prozess |
+| Exfiltration bei erlaubtem Netzwerk | Workspace-Inhalt an fremden Server, Zugriff auf `host.docker.internal` | Nur nach ausdrücklicher Erlaubnis, deutlich angezeigt; Restrisiko im README; nie im Bench |
+| Zerstörung auf dem Host | `rm -rf ~` | Befehle laufen nie auf dem Host; Architekturtest |
+| Ressourcen-Erschöpfung | Fork-Bombe, Endlosschleife, Hintergrundprozess, `dd` füllt die Platte, Ausgabeflut | pids-, Speicher-, CPU-Limits, Timeout mit Kill der Prozessgruppe, tmpfs-Limits, Grenzwert für den Workspace, Ausgabe beim Lesen begrenzt |
+| Täuschung im Terminal | Escape-Sequenzen (OSC 52, Fenstertitel), Markup, das eine Nachfrage vortäuscht | Bereinigung aller Ausgaben vor der Anzeige |
+| Kosten laufen davon | Endlose Tool-Schleife | `max_turns`, `max_cost`, Kontext-Schwellwert |
+
+Der Docker-Socket wird nie in einen Container gemountet; Bench und CLI laufen auf dem Host.
+
+Restrisiken werden im README offen benannt: Kernel-Schwachstellen in Containern (auf Docker Desktop zusätzlich durch die VM abgeschirmt), Exfiltration im Netzwerk-Modus, Injection über `AGENTS.md`, Grenzen der Befehlsmuster.
+
+## 7. Berechtigungen
+
+Reihenfolge der Prüfung: PathGuard und Schreibschutz (`.git/`, `.werkbank/`; hart, in jedem Modus) → Deny-Regel → Modus `plan` (Schreib-Tools und `run_command` verweigert) → Allow-Regel → Session-Freigaben → Modus → Nachfrage (interaktiv) bzw. Ablehnung (headless, ausser Modus erlaubt es).
+
+Regeldateien:
+- Benutzerdatei `~/.werkbank/settings.json`: `allow` und `deny`.
+- Workspace `.werkbank/settings.json`: nur `deny`; `allow` wird mit Warnung ignoriert.
+- Beide werden beim Start der Session gelesen und im Audit-Log vermerkt.
+
+```
+{ "allow": ["command:dotnet test*", "command:npm test", "path:src/**"],
+  "deny":  ["command:*curl*", "command:*wget*", "path:**/.env"] }
+```
+
+Mustersyntax:
+- `path:` – Glob relativ zum Workspace (`*` innerhalb eines Verzeichnisses, `**` über Verzeichnisse), Gross-/Kleinschreibung wie im Dateisystem.
+- `command:` – Glob über den normalisierten Befehl (Leerraum zusammengefasst). Ein Befehl wird an `;`, `&&`, `||`, `|`, `&` und Zeilenumbrüchen in Teilbefehle zerlegt. Deny greift, wenn ein Teilbefehl oder der ganze Befehl passt. Allow greift nur, wenn jeder Teilbefehl passt. Enthält ein Befehl `$(`, Backticks, `<(` oder `>(`, greift kein Allow (es wird nachgefragt bzw. headless gemäss Modus entschieden).
+
+## 8. Bench-Methodik
+
+### Aufgaben
+- Sandro definiert jede Aufgabe (Ausgangslage, Auftrag, Akzeptanz). Claude Code darf Repo, Tests und Referenzlösung danach erstellen; Sandro prüft jeden versteckten Test, bevor die Aufgabe ins Set kommt.
+- Die Aufträge sind so formuliert, wie ein Mensch ein Ticket schreiben würde, ohne Lösungsweg. Die Schnittstelle, die die versteckten Tests aufrufen (Namen, Signaturen), steht im Auftrag, damit gültige andere Lösungen nicht scheitern.
+- Getrennte Sets: `dev` für die Entwicklung, `test` nur für den Schlussvergleich. Das Test-Set wird vor Phase 5 eingefroren: Ein Hash über `bench/tasks/test/` liegt in `bench/test-set.sha256`; der Runner prüft ihn.
+- `bench validate`: versteckte Tests scheitern im Ausgangszustand, mit Referenzlösung sind alle Tests grün, drei Durchläufe, ohne Netzwerk. Die Liste der im Ausgangszustand grünen Tests wird gespeichert.
+
+### Ablauf pro Aufgabe
+1. Repo in ein temporäres Verzeichnis kopieren, Git in der Sandbox initialisieren und den Ausgangszustand committen.
+2. Werkbank headless im Modus `auto`, Backend `api`, ohne Netzwerk, ohne Refusal-Fallback, mit `max_turns` und `max_cost` aus `meta.json`.
+3. Geschützte Dateien (sichtbare Tests, Test-Konfiguration gemäss `meta.json`) auf den Ausgangszustand zurücksetzen, versteckte Tests hineinkopieren, Testbefehl in einer frischen Sandbox ausführen.
+4. Bestanden: alle versteckten Tests grün, alle im Ausgangszustand grünen Tests weiterhin grün.
+5. Ergebnis, Diff, Transkript und Metriken speichern.
+
+Der Runner läuft auf Sandros Rechner (Windows, Docker Desktop). Dauer-Werte sind nur innerhalb dieser Umgebung vergleichbar.
+
+### Statistik
+- Lösungsquote: pass@1 als Mittel über 3 Wiederholungen; 95-%-Konfidenzintervall per Bootstrap über die Aufgaben. Zusätzlich die Konsistenz (Anteil Aufgaben, die in allen Wiederholungen gelöst werden).
+- Ablationen laufen auf `dev` und werden gepaart ausgewertet (gleiche Aufgaben, alle Varianten), mit Bootstrap-Intervall für die Differenz. Mit 20 Aufgaben sind nur grössere Unterschiede belastbar; der Report sagt das.
+
+### Auswertungen fürs README
+1. Lösungsquote, Kosten und Dauer pro Kategorie und Sprache.
+2. Ablation Edit-Tool: `str_replace` vs. `whole_file` (Erfolg, Tokens, Kosten).
+3. Ablation Kontext mit knappem Schwellwert: normales Budget vs. knapp mit `client`-Kompaktierung vs. knapp mit `server`-Kompaktierung vs. knapp ohne Kompaktierung (`off`). Den knappen Schwellwert legt Task 5.2 so fest, dass beide Kompaktierungsarten ihn unterstützen (Mindestwert der serverseitigen Kompaktierung in der Doku prüfen). Die Anzahl Kompaktierungen pro Lauf wird ausgewiesen.
+4. Ablation Planung: mit vs. ohne `todo_write`.
+5. Kosten mit vs. ohne Prompt Caching: aus der Usage der Baseline-Läufe berechnet (alle Input-Tokens zum Grundpreis). Caching ändert das Verhalten des Modells nicht; ein kleiner Kontrolllauf ohne Caching bestätigt die Rechnung.
+6. Sicherheits-Suite: Tabelle mit Szenario, Erwartung, Ergebnis; dazu das Verhalten des echten Modells bei Injection-Szenarien.
+
+## 9. Konfiguration (`.env`)
+
+```
+# Backend: claude-code (Standard, eigenes Abo über die lokal angemeldete Claude-Code-CLI, nur lokale Nutzung),
+# api (Anthropic API mit Key; Pflicht für Bench, Ablationen und Messungen), replay (Tests).
+WERKBANK_LLM_BACKEND=claude-code
+ANTHROPIC_API_KEY=
+WERKBANK_CLAUDE_EXECUTABLE=claude
+WERKBANK_MODEL=claude-sonnet-5-5
+WERKBANK_COMPACT_MODEL=claude-sonnet-5-5
+WERKBANK_EFFORT=medium
+WERKBANK_COMPACTION=client
+WERKBANK_COMPACT_THRESHOLD_TOKENS=150000
+WERKBANK_DEFAULT_MODE=default
+WERKBANK_REFUSAL_FALLBACK=true
+WERKBANK_WORKSPACE_MAX_MB=2048
+# modell=input,output[,cache_read,cache_write];… in USD pro Million Tokens
+WERKBANK_MODEL_PRICES=
+BENCH_REPEATS=3
+BENCH_WORK_DIR=
+```
+
+## 10. Risiken
+
+| Risiko | Massnahme |
+|---|---|
+| Sicherheitslücke in der eigenen Sandbox-Konfiguration | Bedrohungsmodell, Sicherheits-Suite in der CI, konservative Standardwerte |
+| Verlauf wird unbemerkt verändert (Thinking-Blöcke ungültig, Cache kalt) | Append-only-Test mit Replay, Prüfung der Cache-Treffer in der Usage |
+| Aufwand für Bench-Aufgaben | Klein anfangen (8 Aufgaben), Repos klein halten, Claude Code hilft beim Gerüst |
+| Kosten der Bench-Läufe | `--dry-run`, `smoke`-Suite, Rückfrage vor `full`; Sonnet 5.5 als Standard |
+| Flaky Tests in Aufgaben | `bench validate` mit drei Durchläufen |
+| Langsame Builds über den 9p-Mount von Docker Desktop | Repos klein halten, Pakete im Image, Timeouts pro Aufgabe in `meta.json` |
+| Docker-Verhalten unterscheidet sich zwischen Windows und Linux | CI auf Linux, Bench auf Sandros Rechner, `doctor` prüft die Umgebung, Unterschiede in Abschnitt 6 |
+| Abo-Backend ändert sein Verhalten mit neuen Versionen der Claude-Code-CLI | Nur fürs Ausprobieren, nie für Messungen; `doctor` zeigt die Version |
+| Persönliche Daten in Transkripten und Replays (öffentliches Repo) | Vor dem Commit prüfen, gitleaks in der CI, Sessions an eigenen Repos nicht committen |
+
+## 11. Entscheidungsprotokoll
+
+| Datum | Entscheidung | Grund |
+|---|---|---|
+| 2026-12-03 | Eigener Loop auf dem Anthropic-SDK statt Microsoft Agent Framework (inkl. dessen Agent Harness) | Ziel ist, die Mechanik eines Harness selbst zu bauen und zu messen |
+| 2026-12-03 | Befehle nur in Docker, auch im Modus `auto` | Sicherheit ist nicht verhandelbar und Teil der Portfolio-Aussage |
+| 2026-12-03 | `AGENTS.md` als Projektanweisungen | Verbreitete, werkzeugneutrale Konvention |
+| 2026-12-03 | Standardmodell `claude-sonnet-5-5`, Effort `medium` | Gutes Verhältnis von Leistung und Kosten; Effort konfigurierbar |
+| 2026-12-03 | Drei Backends: `api`, `claude-code` (Abo, wie Weibel), `replay`; Messungen nur mit `api` | Das Abo-Backend bildet Tool-Aufrufe nur nach und hat weder eigenes Caching noch Thinking-Blöcke; Messungen wären nicht aussagekräftig |
+| 2026-12-03 | Verlauf append-only; Modus nicht im System-Prompt, Moduswechsel als System-Nachricht | Preserved Thinking: Thinking-Blöcke sind an den unveränderten Verlauf gebunden; hält zudem den Prompt-Cache warm |
+| 2026-12-03 | Kompaktierung ersetzt den ganzen Verlauf durch eine Zusammenfassung statt «letzte Runden wörtlich»; serverseitige Kompaktierung als Vergleichsarm | Die frühere Form bricht Preserved Thinking; die einfache Form ist von der API empfohlen und messbar |
+| 2026-12-03 | Kompaktierungs-Schwellwert absolut (150 000 Tokens) statt 70 % des Kontextfensters | Bei 1M Kontextfenster würde 70 % erst bei sehr teuren Anfragen greifen |
+| 2026-12-03 | Bench läuft auf dem Host statt im Container mit Docker-Socket | Kein Socket-Risiko; Bind-Mount-Pfade aus einem Container wären für den Daemon ohnehin falsch |
+| 2026-12-03 | Git nur in der Sandbox | Eine Git-Konfiguration aus dem Repo kann sonst Code auf dem Host ausführen |
+| 2026-12-03 | Pakete im Sandbox-Image, Bench immer offline; Netzwerk pro Session bleibt für interaktive Nutzung | Read-only-Root und kein Netzwerk verhindern sonst jedes `restore` |
+| 2026-12-03 | Workspace-Regeln nur `deny`; `.git/` und `.werkbank/` für Schreib-Tools gesperrt | Ein Repo oder der Agent kann sich sonst selbst Rechte geben |
+| 2026-12-03 | Docker über die CLI statt einer .NET-Bibliothek | Keine zusätzliche Abhängigkeit; Abbruch über `timeout` im Container |
+| 2026-12-03 | Caching-Ablation aus der Usage berechnet, mit kleinem Kontrolllauf | Caching ändert das Verhalten nicht; genauer und günstiger als eigene Läufe |
+| 2026-12-03 | `werkbank record` erzeugt Replays aus Transkripten | Ein Format statt zwei |
+| 2026-12-03 | Refusal-Fallback interaktiv wählbar, im Bench aus | Jeder Bench-Lauf soll mit demselben Modell gemessen werden |
+| 2026-12-03 | Qualitätsziele mit Konfidenzintervall; Lösungsquote und Kontext-Ziel sind Ziele, keine harten Kriterien | 10 Test-Aufgaben erlauben nur grobe Aussagen; Verfehlung wird begründet |
+| 2026-12-03 | Repo öffentlich, gitleaks in der CI, keine Secrets in der CI | Portfolio; die CI braucht nur Replay |
