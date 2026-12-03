@@ -3,8 +3,8 @@ using Werkbank.Core.Processes;
 namespace Werkbank.Core.Llm.ClaudeCode;
 
 /// <summary>
-/// Access to the local Claude Code CLI for the subscription backend. So far only the version check for
-/// <c>werkbank doctor</c>; the model client follows in task 1.4.
+/// Version check of the local Claude Code CLI for
+/// <c>werkbank doctor</c>; the model client is <see cref="ClaudeCodeModelClient"/>.
 /// </summary>
 public sealed class ClaudeCodeCli(IProcessRunner runner, string executablePath)
 {
@@ -15,7 +15,7 @@ public sealed class ClaudeCodeCli(IProcessRunner runner, string executablePath)
     /// <exception cref="InvalidOperationException">The CLI exits with an error.</exception>
     public async Task<string> GetVersionAsync(CancellationToken cancellationToken = default)
     {
-        var result = await runner.RunAsync(HostExecutable.Claude(executablePath), ["--version"], VersionTimeout, cancellationToken);
+        var result = await runner.RunAsync(HostExecutable.Claude(executablePath), ["--version"], VersionTimeout, cancellationToken: cancellationToken);
         if (!result.Succeeded)
         {
             var detail = string.IsNullOrWhiteSpace(result.Stderr) ? $"Exit-Code {result.ExitCode}" : result.Stderr.Trim();

@@ -49,6 +49,16 @@ API-Key       –       nicht gesetzt (nur für Backend api nötig)
 Backend       ok      claude-code: 2.1.335 (Claude Code)
 ```
 
+### Modell-Backends
+
+`WERKBANK_LLM_BACKEND` wählt das Backend:
+
+| Backend | Wofür | Eigenschaften |
+|---|---|---|
+| `api` | Bench, Ablationen, alle Messungen | Anthropic API mit Key, Token-Streaming, Thinking, Prompt Caching, exakte Usage |
+| `claude-code` | Ausprobieren über das eigene Claude-Abo, nur lokal | Ein `claude -p`-Aufruf pro Turn ohne eigene Tools der CLI, in einem leeren temporären Ordner, ohne Variablen, die auf einen API-Key umlenken; Tool-Aufrufe nachgebildet, Antwort am Stück, Kosten als Schätzung gekennzeichnet |
+| `replay` | Tests | Spielt aufgezeichnete Antworten ab, ohne Kosten |
+
 ### Transkripte und Replays
 
 Jede Session wird als JSONL-Transkript in `~/.werkbank/sessions/<session-id>.jsonl` gespeichert: System-Prompt und Tool-Definitionen wörtlich, jede Nachricht, jede Modellantwort mit Usage und Kosten, jeder Tool-Aufruf und das Ende jedes Laufs. Die Transkripte liegen bewusst ausserhalb des Workspace, weil der Workspace in die Sandbox gemountet ist. Der API-Key steht nie darin.
