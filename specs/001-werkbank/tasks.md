@@ -12,7 +12,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 - [x] 1.1 `IModelClient` mit Anthropic-Implementierung (Tool Use, Streaming mit eigenem Accumulator, Thinking-Blöcke mit Signatur, `eager_input_streaming`, Usage inkl. Cache, Stop-Gründe `max_tokens` und `refusal`, Retry bei Stream-Abbruch) und Replay-Implementierung; Kostenberechnung pro Modell (AK-5.2, AK-5.6, AK-8.1)
 - [x] 1.2 Agent-Loop mit Stop-Bedingungen (`max_turns`, Budget, Abbruch, Ctrl+C mit «abgebrochen»-Ergebnissen), Tool-Dispatcher mit einem Dummy-Tool, Tests mit Replay (AK-7.5)
-- [ ] 1.3 Transkripte als JSONL (inkl. System-Prompt), `werkbank resume`, `werkbank record` aus Transkripten (AK-7.4, AK-8.2)
+- [x] 1.3 Transkripte als JSONL (inkl. System-Prompt), `werkbank resume`, `werkbank record` aus Transkripten (AK-7.4, AK-8.2)
 - [ ] 1.4 Backend `claude-code` wie in Weibel (nachgebildete Tool-Aufrufe, Kostenschätzung, bereinigte Umgebung); der Architekturtest für Prozessstarts (nur `docker` und `claude`) besteht seit 0.2 und muss grün bleiben (AK-5.5)
 
 ## Phase 2 – Tools, Sandbox, Berechtigungen
@@ -28,7 +28,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 ## Phase 3 – Kontext und Bedienung
 
 - [ ] 3.1 Kürzung beim Anhängen, Kompaktierung (`client`, `server`, `off`) mit absolutem Schwellwert, Prompt Caching; Append-only-Test und Tests mit Replay für lange Sessions (AK-5.3, AK-5.4)
-- [ ] 3.2 Terminal-UI: Streaming, Diffs, Nachfragen, Slash-Befehle, Zusammenfassung am Ende, Bereinigung aller Ausgaben (AK-1.1 bis AK-1.5)
+- [ ] 3.2 Terminal-UI: Streaming, Diffs, Nachfragen, Slash-Befehle, Zusammenfassung am Ende, Bereinigung aller Ausgaben; CLI-Befehl `werkbank resume <session-id>` auf Basis von `AgentLoop.Resume` aus 1.3 (AK-1.1 bis AK-1.5, AK-7.4)
 - [ ] 3.3 Headless-Modus mit JSON-Ausgabe, Status «vom Modell abgelehnt» und Exit-Codes (AK-7.1 bis AK-7.3)
 - [ ] 3.4 Erste echte Sessions an einer Kopie eines eigenen Repos (z. B. Bern Tram Roulette); Auffälligkeiten notieren und als Aufgaben in `spec.md` unter «Offene Fragen» oder als Bugs festhalten. Transkripte dieser Sessions nicht committen
 
