@@ -58,7 +58,7 @@ internal static partial class NativePaths
         }
 
         const int ReadOnly = 0, WriteOnly = 1, NonBlocking = 0x800, CloseOnExec = 0x80000;
-        const int NoEntry = 2, NoDeviceOrAddress = 6;
+        const int NoEntry = 2, NoDeviceOrAddress = 6, PermissionDenied = 13;
         var descriptor = Open(path, (access == FileAccess.Read ? ReadOnly : WriteOnly) | NonBlocking | CloseOnExec);
         if (descriptor < 0)
         {
@@ -67,6 +67,7 @@ internal static partial class NativePaths
             {
                 NoEntry => throw new FileNotFoundException($"Could not find file '{path}'.", path),
                 NoDeviceOrAddress => null,
+                PermissionDenied => throw new UnauthorizedAccessException($"Access to the path '{path}' is denied."),
                 _ => throw new IOException($"open {path}: errno {error}"),
             };
         }

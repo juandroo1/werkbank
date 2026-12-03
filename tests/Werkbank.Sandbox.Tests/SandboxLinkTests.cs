@@ -56,7 +56,7 @@ public sealed class SandboxLinkTests : IDisposable
                 "run", "--rm", "--network", "none", "--user", "0:0",
                 "--mount", $"type=bind,source={workspace.FullName},target=/workspace",
                 SandboxImages.Python,
-                "mkfifo", "/workspace/pipe",
+                "mkfifo", "-m", "666", "/workspace/pipe",
             ],
             TimeSpan.FromMinutes(1),
             cancellationToken: TestContext.Current.CancellationToken);
