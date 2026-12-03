@@ -10,7 +10,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 1 – Kern
 
-- [ ] 1.1 `IModelClient` mit Anthropic-Implementierung (Tool Use, Streaming mit eigenem Accumulator, Thinking-Blöcke mit Signatur, `eager_input_streaming`, Usage inkl. Cache, Stop-Gründe `max_tokens` und `refusal`, Retry bei Stream-Abbruch) und Replay-Implementierung; Kostenberechnung pro Modell (AK-5.2, AK-5.6, AK-8.1)
+- [x] 1.1 `IModelClient` mit Anthropic-Implementierung (Tool Use, Streaming mit eigenem Accumulator, Thinking-Blöcke mit Signatur, `eager_input_streaming`, Usage inkl. Cache, Stop-Gründe `max_tokens` und `refusal`, Retry bei Stream-Abbruch) und Replay-Implementierung; Kostenberechnung pro Modell (AK-5.2, AK-5.6, AK-8.1)
 - [ ] 1.2 Agent-Loop mit Stop-Bedingungen (`max_turns`, Budget, Abbruch, Ctrl+C mit «abgebrochen»-Ergebnissen), Tool-Dispatcher mit einem Dummy-Tool, Tests mit Replay (AK-7.5)
 - [ ] 1.3 Transkripte als JSONL (inkl. System-Prompt), `werkbank resume`, `werkbank record` aus Transkripten (AK-7.4, AK-8.2)
 - [ ] 1.4 Backend `claude-code` wie in Weibel (nachgebildete Tool-Aufrufe, Kostenschätzung, bereinigte Umgebung); der Architekturtest für Prozessstarts (nur `docker` und `claude`) besteht seit 0.2 und muss grün bleiben (AK-5.5)

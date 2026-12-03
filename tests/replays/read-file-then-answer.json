@@ -1,0 +1,26 @@
+{
+  "responses": [
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        { "type": "thinking", "thinking": "Ich lese zuerst die Datei.", "signature": "c2lnLTE=" },
+        { "type": "text", "text": "Ich schaue mir die Datei an." },
+        { "type": "tool_use", "id": "toolu_01", "name": "read_file", "input": { "path": "src/Program.cs" } }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        { "model": "claude-sonnet-5-5", "usage": { "input_tokens": 1200, "output_tokens": 80, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 3000 } }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        { "type": "text", "text": "Die Datei gibt «Hallo» aus." }
+      ],
+      "stop_reason": "end_turn",
+      "usage": [
+        { "model": "claude-sonnet-5-5", "usage": { "input_tokens": 150, "output_tokens": 20, "cache_read_input_tokens": 3000, "cache_creation_input_tokens": 1300 } }
+      ]
+    }
+  ]
+}

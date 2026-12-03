@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Globalization;
 
+using Werkbank.Core.Llm.Costs;
+
 namespace Werkbank.Core.Configuration;
 
 /// <summary>Result of loading the configuration: settings or the list of errors, and the .env files that were read.</summary>
@@ -87,6 +89,8 @@ public static class WerkbankConfiguration
             BenchRepeats = reader.PositiveInt("BENCH_REPEATS", 3),
             BenchWorkDir = reader.Value("BENCH_WORK_DIR"),
         };
+
+        reader.Errors.AddRange(ModelPricing.ParseOverrides(settings.ModelPrices).Errors);
 
         return reader.Errors.Count == 0
             ? new ConfigurationResult(settings, [], loadedFiles)
