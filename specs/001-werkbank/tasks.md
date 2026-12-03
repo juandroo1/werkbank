@@ -6,7 +6,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 - [x] 0.1 Repo-Grundgerüst: Solution mit den Projekten gemäss CLAUDE.md, `global.json`, `Directory.Build.props` (Nullable, TreatWarningsAsErrors), `Directory.Packages.props`, `.editorconfig`, `.gitattributes` (LF), `.gitignore`, `.env.example` (plan.md, Abschnitt 9), README-Skelett, MIT-Lizenz. Öffentliches GitHub-Repo anlegen, ersten Stand auf `main` pushen (Ausnahme vom Branch-Prinzip, da `main` noch nicht existiert), Branch-Protection für `main` einrichten
 - [x] 0.2 Sandbox-Images (`sandbox/dotnet`, `python`, `node`) mit vorinstallierten Paketen für die Bench-Aufgaben und `docker-compose.yml` mit Profil `sandbox`, `.dockerignore`. Befehl `werkbank doctor` (Docker erreichbar, Images vorhanden, Backend bereit: API-Key gesetzt bzw. Claude-Code-CLI vorhanden mit Version)
-- [ ] 0.3 GitHub Actions: Build, Format, Image-Builds, Tests ohne Docker (Docker-Tests folgen ab Phase 2), Secret-Scan mit gitleaks
+- [x] 0.3 GitHub Actions: Build, Format, Image-Builds, Tests inkl. der Docker-Tests der Images, Secret-Scan mit gitleaks; Jobs als Pflicht-Checks in der Branch-Protection
 
 ## Phase 1 – Kern
 
@@ -20,7 +20,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [ ] 2.1 PathGuard: kanonische Pfade, Prüfung jeder Komponente auf Symlinks und Reparse-Points, Prüfung nach dem Öffnen, Schreibschutz für `.git/` und `.werkbank/`, Tests mit Angriffsfällen (AK-2.5, AK-2.6)
 - [ ] 2.2 `read_file`, `list_files`, `search` mit Kürzung und Grenzen (AK-2.1, AK-2.2)
 - [ ] 2.3 `edit_file` und `write_file` mit ReadTracker, Zeilenenden und Diffs (AK-2.3, AK-2.4)
-- [ ] 2.4 Spike Docker-CLI (Exec-Streaming, Abbruch, tmpfs mit `noexec`), dann `SandboxManager` und `run_command` mit allen Einschränkungen gemäss plan.md, Abschnitt 6: Timeout mit Kill der Prozessgruppe, Ausgabe beim Lesen begrenzt, Grenzwert für den Workspace, Owner-Labels und Aufräumen verwaister Container, UID auf Linux, Git-Operationen in der Sandbox. Docker-Tests in der CI aktivieren (AK-3.1 bis AK-3.5)
+- [ ] 2.4 Spike Docker-CLI (Exec-Streaming, Abbruch, tmpfs mit `noexec`), dann `SandboxManager` und `run_command` mit allen Einschränkungen gemäss plan.md, Abschnitt 6: Timeout mit Kill der Prozessgruppe, Ausgabe beim Lesen begrenzt, Grenzwert für den Workspace, Owner-Labels und Aufräumen verwaister Container, UID auf Linux, Git-Operationen in der Sandbox. Die neuen Docker-Tests laufen im CI-Job `sandbox` mit (AK-3.1 bis AK-3.5)
 - [ ] 2.5 Berechtigungssystem: Modi, Regeln mit Mustersyntax gemäss plan.md, Abschnitt 7 (Teilbefehle, Workspace-Datei nur `deny`), Session-Freigaben, Audit-Log (AK-4.1 bis AK-4.4)
 - [ ] 2.6 `todo_write` (AK-6.1)
 - [ ] 2.7 System-Prompt (beim Start eingefroren, ohne Modus) und Tool-Beschreibungen in `prompts/`, Laden von `AGENTS.md`, Moduswechsel als System-Nachricht (AK-5.1, AK-4.1)

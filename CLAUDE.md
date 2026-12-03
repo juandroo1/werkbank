@@ -129,13 +129,12 @@ docker-compose.yml
 
 Bei jedem Push und Pull Request:
 
-1. `dotnet build -warnaserror`, `dotnet format --verify-no-changes`.
-2. `docker compose --profile sandbox build`.
-3. `dotnet test` inklusive Sandbox-Integrationstests (Docker ist auf den Runnern verfügbar).
-4. Sicherheits-Suite mit Replay-Modell: `bench security --model replay`.
-5. Secret-Scan mit gitleaks.
+1. `dotnet build -warnaserror`, `dotnet format --verify-no-changes`, `dotnet test` ohne Docker-Tests (Job `build-test`).
+2. `docker compose --profile sandbox build`, danach die Tests mit `Category=Docker` in `tests/Werkbank.Sandbox.Tests` (Job `sandbox`).
+3. Sicherheits-Suite mit Replay-Modell: `bench security --model replay` (ab Task 4.3).
+4. Secret-Scan mit gitleaks über die ganze Git-Geschichte, mit dem offiziellen Image statt der Action (Job `gitleaks`).
 
-Bench-Läufe mit dem echten Modell laufen nicht in der CI. Die CI braucht keine Secrets; kein `pull_request_target`, keine Self-hosted Runner.
+Die Jobs sind in der Branch-Protection von `main` als Pflicht-Checks eingetragen; ein umbenannter Job muss dort nachgeführt werden. Actions sind per Commit-SHA gepinnt, Images per Digest. Bench-Läufe mit dem echten Modell laufen nicht in der CI. Die CI braucht keine Secrets; kein `pull_request_target`, keine Self-hosted Runner, Token nur lesend.
 
 ## Definition of Done
 

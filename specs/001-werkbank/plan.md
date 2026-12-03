@@ -253,3 +253,7 @@ BENCH_WORK_DIR=
 | 2026-12-03 | `.env` nur aus dem Werkbank-Repo und aus `~/.werkbank/.env`, nie aus dem aktuellen Verzeichnis oder dem Workspace; Umgebungsvariablen haben Vorrang | Ein fremdes Repo könnte sonst Modus, Backend oder Key setzen |
 | 2026-12-03 | Alle Prozessstarts auf dem Host über `ProcessRunner` mit `HostExecutable` (nur `docker` und `claude`); Architekturtest schon in Task 0.2 statt 1.4 | `doctor` startet als erstes Prozesse; die Regel soll von Anfang an geprüft sein |
 | 2026-12-03 | Image-Tag `:1`, erhöht bei jeder Änderung an einem Dockerfile | Bench-Läufe lassen sich einem Image-Stand zuordnen |
+| 2026-12-03 | Docker-Tests der Sandbox-Images laufen ab Task 0.3 in der CI (Job `sandbox`), nicht erst ab 2.4 | Die Images werden in der CI ohnehin gebaut; die Tests prüfen offline, User und schreibgeschütztes Root |
+| 2026-12-03 | GitHub Actions per Commit-SHA und Images per Digest gepinnt, `persist-credentials: false` | Öffentliches Repo mit Sicherheitsfokus: verschobene Tags können keinen fremden Code in die CI bringen |
+| 2026-12-03 | gitleaks über das offizielle Image `ghcr.io/gitleaks/gitleaks` statt `gitleaks-action` | Gleiches Werkzeug, ohne Token und ohne zusätzliche Action |
+| 2026-12-03 | Pflicht-Checks `build-test`, `sandbox`, `gitleaks` für `main`, Branch muss aktuell sein (`strict`) | `main` ist jederzeit lauffähig |
