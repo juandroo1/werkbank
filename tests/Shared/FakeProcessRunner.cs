@@ -8,14 +8,18 @@ namespace Werkbank.Tests.Shared;
 /// </summary>
 public sealed class FakeProcessRunner : IProcessRunner
 {
-    private readonly List<(string Program, string[] Prefix, Func<ProcessResult> Handler)> handlers = [];
+    private readonly List<(string Program, string[] Prefix, Func<FakeProcessCall, CancellationToken, Task<ProcessResult>> Handler)> handlers = [];
 
-    public List<(string Program, string FileName, IReadOnlyList<string> Arguments)> Calls { get; } = [];
+    public List<FakeProcessCall> Calls { get; } = [];
 
     public FakeProcessRunner On(string program, string[] argumentPrefix, ProcessResult result) =>
         On(program, argumentPrefix, () => result);
 
-    public FakeProcessRunner On(string program, string[] argumentPrefix, Func<ProcessResult> handler)
+    public FakeProcessRunner On(string program, string[] argumentPrefix, Func<ProcessResult> handler) =>
+        On(program, argumentPrefix, (_, _) => Task.FromResult(handler()));
+
+    /// <summary>Handler that sees the call while it runs, e.g. to read files that are deleted afterwards.</summary>
+    public FakeProcessRunner On(string program, string[] argumentPrefix, Func<FakeProcessCall, CancellationToken, Task<ProcessResult>> handler)
     {
         handlers.Add((program, argumentPrefix, handler));
         return this;
@@ -30,9 +34,11 @@ public sealed class FakeProcessRunner : IProcessRunner
         HostExecutable executable,
         IReadOnlyList<string> arguments,
         TimeSpan timeout,
+        ProcessOptions? options = null,
         CancellationToken cancellationToken = default)
     {
-        Calls.Add((executable.Name, executable.FileName, arguments));
+        var call = new FakeProcessCall(executable.Name, executable.FileName, arguments, timeout, options ?? new ProcessOptions());
+        Calls.Add(call);
         var match = handlers.LastOrDefault(handler =>
             handler.Program == executable.Name && arguments.Take(handler.Prefix.Length).SequenceEqual(handler.Prefix));
 
@@ -41,7 +47,7 @@ public sealed class FakeProcessRunner : IProcessRunner
             throw new InvalidOperationException($"Unerwarteter Prozessstart: {executable.Name} {string.Join(' ', arguments)}");
         }
 
-        return Task.FromResult(match.Handler());
+        return match.Handler(call, cancellationToken);
     }
 
     public static Func<ProcessResult> NotFound(string program) =>
@@ -49,3 +55,6 @@ public sealed class FakeProcessRunner : IProcessRunner
             program == "docker" ? HostExecutable.Docker : HostExecutable.Claude(program),
             new System.ComponentModel.Win32Exception(2));
 }
+
+/// <summary>A process start the fake received.</summary>
+public sealed record FakeProcessCall(string Program, string FileName, IReadOnlyList<string> Arguments, TimeSpan Timeout, ProcessOptions Options);

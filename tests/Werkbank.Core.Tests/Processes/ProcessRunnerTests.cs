@@ -29,7 +29,7 @@ public class ProcessRunnerTests
         var missing = HostExecutable.Claude("werkbank-missing-program-" + Guid.NewGuid().ToString("N"));
 
         var exception = await Assert.ThrowsAsync<HostExecutableNotFoundException>(
-            () => new ProcessRunner().RunAsync(missing, ["--version"], TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+            () => new ProcessRunner().RunAsync(missing, ["--version"], TimeSpan.FromSeconds(10), cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Same(missing, exception.Executable);
         Assert.Contains("wurde nicht gefunden", exception.Message, StringComparison.Ordinal);
@@ -61,7 +61,7 @@ public class ProcessRunnerTests
     {
         public IReadOnlyList<string> Arguments { get; private set; } = [];
 
-        public Task<ProcessResult> RunAsync(HostExecutable executable, IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellationToken = default)
+        public Task<ProcessResult> RunAsync(HostExecutable executable, IReadOnlyList<string> arguments, TimeSpan timeout, ProcessOptions? options = null, CancellationToken cancellationToken = default)
         {
             Arguments = arguments;
             return Task.FromResult(result);

@@ -114,7 +114,7 @@ public sealed class SandboxImageTests : IAsyncDisposable
             "sh", "-c", command,
         ];
 
-        return await new ProcessRunner().RunAsync(HostExecutable.Docker, arguments, Timeout, TestContext.Current.CancellationToken);
+        return await new ProcessRunner().RunAsync(HostExecutable.Docker, arguments, Timeout, cancellationToken: TestContext.Current.CancellationToken);
     }
 
     private static string RepositoryRoot()

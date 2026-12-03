@@ -19,7 +19,7 @@ public sealed class DockerCli(IProcessRunner runner)
             HostExecutable.Docker,
             ["info", "--format", "{{.ServerVersion}}|{{.OSType}}|{{.Architecture}}|{{.OperatingSystem}}"],
             QueryTimeout,
-            cancellationToken);
+            cancellationToken: cancellationToken);
 
         var parts = result.Stdout.Trim().Split('|');
         if (!result.Succeeded || parts.Length != 4 || string.IsNullOrWhiteSpace(parts[0]))
@@ -37,7 +37,7 @@ public sealed class DockerCli(IProcessRunner runner)
         ArgumentException.ThrowIfNullOrWhiteSpace(image);
 
         var result = await runner.RunAsync(
-            HostExecutable.Docker, ["image", "inspect", "--format", "{{.Id}}", image], QueryTimeout, cancellationToken);
+            HostExecutable.Docker, ["image", "inspect", "--format", "{{.Id}}", image], QueryTimeout, cancellationToken: cancellationToken);
         return result.Succeeded;
     }
 
