@@ -11,7 +11,10 @@ public sealed record ReplayScript(IReadOnlyList<ModelResponse> Responses)
         JsonSerializer.Deserialize<ReplayScript>(json, ModelJson.Options)
             ?? throw new InvalidDataException("Die Replay-Datei ist leer.");
 
-    public string ToJson() => JsonSerializer.Serialize(this, ModelJson.Options);
+    private static readonly JsonSerializerOptions Indented = new(ModelJson.Options) { WriteIndented = true };
+
+    /// <param name="indented">Indented for files that are reviewed and committed.</param>
+    public string ToJson(bool indented = false) => JsonSerializer.Serialize(this, indented ? Indented : ModelJson.Options);
 }
 
 public sealed class ReplayExhaustedException(int requestNumber, int available)

@@ -1,5 +1,6 @@
 using Werkbank.Core.Configuration;
 using Werkbank.Core.Processes;
+using Werkbank.Core.Sessions;
 using Werkbank.Sandbox;
 using Werkbank.Tests.Shared;
 
@@ -157,7 +158,7 @@ public class DoctorCommandTests
         using var output = new StringWriter();
         using var error = new StringWriter();
 
-        var exitCode = await WerkbankCli.RunAsync(["doctor"], output, error, Configuration(), runner, TestContext.Current.CancellationToken);
+        var exitCode = await WerkbankCli.RunAsync(["doctor"], output, error, Configuration(), runner, Unused, TestContext.Current.CancellationToken);
 
         Assert.Equal(ExitCodes.Ok, exitCode);
         Assert.Contains("Backend       ok", output.ToString(), StringComparison.Ordinal);
@@ -169,11 +170,13 @@ public class DoctorCommandTests
         using var output = new StringWriter();
         using var error = new StringWriter();
 
-        var exitCode = await WerkbankCli.RunAsync(["doctor", "--nope"], output, error, Configuration(), new FakeProcessRunner(), TestContext.Current.CancellationToken);
+        var exitCode = await WerkbankCli.RunAsync(["doctor", "--nope"], output, error, Configuration(), new FakeProcessRunner(), Unused, TestContext.Current.CancellationToken);
 
         Assert.Equal(ExitCodes.Error, exitCode);
         Assert.Contains("--nope", error.ToString(), StringComparison.Ordinal);
     }
+
+    private static SessionStore Unused => new(Path.Combine(Path.GetTempPath(), "werkbank-unused-sessions"));
 
     private static ConfigurationResult Configuration(params (string Key, string Value)[] variables) =>
         WerkbankConfiguration.Load(variables.ToDictionary(pair => pair.Key, pair => (string?)pair.Value), []);
