@@ -1,3 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <!-- Source-generated P/Invoke (LibraryImport) for the path of an open handle; see Paths/NativePaths.cs. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Werkbank.Tools.Tests" />
+  </ItemGroup>
+
 </Project>
