@@ -86,6 +86,9 @@ public sealed record RunEndEvent : TranscriptEvent
 
     public decimal? CostUsd { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CostIsEstimate { get; init; }
+
     public required long DurationMs { get; init; }
 
     public bool Truncated { get; init; }

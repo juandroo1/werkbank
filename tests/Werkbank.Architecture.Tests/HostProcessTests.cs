@@ -36,6 +36,17 @@ public partial class HostProcessTests
         Assert.Contains("private HostExecutable(", source, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Only_the_claude_code_backend_starts_claude()
+    {
+        var users = SourceFiles()
+            .Where(file => file != "src/Werkbank.Core/Processes/HostExecutable.cs" && Repository.ReadText(file).Contains("HostExecutable.Claude(", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.NotEmpty(users);
+        Assert.All(users, file => Assert.StartsWith("src/Werkbank.Core/Llm/ClaudeCode/", file, StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("Process.Start(\"bash\", \"-c rm -rf ~\");")]
     [InlineData("var info = new ProcessStartInfo(\"sh\");")]

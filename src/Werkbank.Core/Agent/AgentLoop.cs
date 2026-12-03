@@ -90,6 +90,9 @@ public sealed record AgentRunResult
     /// <summary>Cost of this run in USD; null if a model has no price.</summary>
     public required decimal? CostUsd { get; init; }
 
+    /// <summary>The cost is an estimate (backend <c>claude-code</c>, spec AK-5.2).</summary>
+    public bool CostIsEstimate { get; init; }
+
     public required TimeSpan Duration { get; init; }
 }
 
@@ -103,9 +106,13 @@ public sealed class SessionUsage
     /// <summary>Cumulative cost in USD; null as soon as one call had no price.</summary>
     public decimal? CostUsd { get; private set; } = 0m;
 
+    /// <summary>At least one call reported estimated tokens (backend <c>claude-code</c>, spec AK-5.2).</summary>
+    public bool CostIsEstimate { get; private set; }
+
     internal void Add(ModelResponse response, decimal? cost)
     {
         ModelCalls++;
+        CostIsEstimate |= response.UsageIsEstimate;
         Tokens = Tokens.Add(response.TotalUsage);
         CostUsd = CostUsd is { } sum && cost is { } add ? sum + add : null;
     }
@@ -410,6 +417,7 @@ public sealed class AgentLoop
             ToolCalls = run.ToolCalls,
             Usage = run.Tokens,
             CostUsd = run.Cost,
+            CostIsEstimate = run.CostIsEstimate,
             Duration = time.GetElapsedTime(run.Started),
         };
         transcript?.Write(new RunEndEvent
@@ -419,6 +427,7 @@ public sealed class AgentLoop
             ToolCalls = result.ToolCalls,
             Usage = result.Usage,
             CostUsd = result.CostUsd,
+            CostIsEstimate = result.CostIsEstimate,
             DurationMs = (long)result.Duration.TotalMilliseconds,
             Truncated = result.Truncated,
             StopDetails = result.StopDetails,
@@ -439,8 +448,11 @@ public sealed class AgentLoop
 
         public decimal? Cost { get; private set; } = 0m;
 
+        public bool CostIsEstimate { get; private set; }
+
         public void Add(ModelResponse response, decimal? cost)
         {
+            CostIsEstimate |= response.UsageIsEstimate;
             Tokens = Tokens.Add(response.TotalUsage);
             Cost = Cost is { } sum && cost is { } add ? sum + add : null;
         }

@@ -99,6 +99,10 @@ public sealed record ModelResponse
     /// <summary>Usage per attempt; billing and cost are computed per entry.</summary>
     public required IReadOnlyList<ModelUsage> Usage { get; init; }
 
+    /// <summary>Tokens are an estimate (backend <c>claude-code</c>); costs derived from them are marked as such (spec AK-5.2).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool UsageIsEstimate { get; init; }
+
     [JsonIgnore]
     public TokenUsage TotalUsage => Usage.Aggregate(TokenUsage.Zero, (sum, entry) => sum.Add(entry.Usage));
 
