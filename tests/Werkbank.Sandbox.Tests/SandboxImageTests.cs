@@ -7,13 +7,23 @@ namespace Werkbank.Sandbox.Tests;
 /// Needs Docker and the built images: docker compose --profile sandbox build.
 /// </summary>
 [Trait("Category", "Docker")]
-public sealed class SandboxImageTests : IDisposable
+public sealed class SandboxImageTests : IAsyncDisposable
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(3);
 
     private readonly DirectoryInfo workspace = Directory.CreateTempSubdirectory("werkbank-image-");
 
-    public void Dispose() => workspace.Delete(recursive: true);
+    public async ValueTask DisposeAsync()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            // On Linux, files the agent created belong to UID 1000 and the host user cannot delete them; the agent
+            // opens them up first (task 2.4 maps the UID instead).
+            await RunInSandboxAsync(SandboxImages.Python, "chmod -R a+rwX /workspace 2>/dev/null; true");
+        }
+
+        workspace.Delete(recursive: true);
+    }
 
     public static TheoryData<string, string, string> SmokeProjects => new()
     {
