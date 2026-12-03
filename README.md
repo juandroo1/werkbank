@@ -20,7 +20,7 @@ Folgt mit Phase 1. Überblick und Begründungen stehen bis dahin in [`plan.md`](
 
 ## Sicherheit
 
-Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Docker-Container pro Session: ohne Netzwerk, mit Ressourcenlimits, ohne Capabilities, als Non-Root-User, nur mit dem Workspace gemountet. Datei-Tools greifen nur über den PathGuard zu: Pfade werden kanonisch aufgelöst, jede Komponente wird auf Links geprüft, und nach dem Öffnen wird der tatsächliche Pfad des Handles noch einmal kontrolliert. `.git/` und `.werkbank/` sind für Schreib-Tools gesperrt. Werkbank läuft unter Windows und Linux. Bedrohungsmodell und Restrisiken: [`plan.md`, Abschnitt 6](specs/001-werkbank/plan.md). Ergebnisse der Sicherheits-Suite folgen mit Phase 4.
+Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Docker-Container pro Session: ohne Netzwerk, mit Ressourcenlimits, ohne Capabilities, als Non-Root-User, nur mit dem Workspace gemountet. Datei-Tools greifen nur über den PathGuard zu: Pfade werden kanonisch aufgelöst, jede Komponente wird auf Links geprüft, und nach dem Öffnen wird der tatsächliche Pfad des Handles noch einmal kontrolliert. `.git/` und `.werkbank/` sind für Schreib-Tools gesperrt. Die Suche läuft mit einer Regex-Engine ohne Backtracking, ein Muster vom Modell kann sie also nicht aufhängen; Links folgt sie nicht. Werkbank läuft unter Windows und Linux. Bedrohungsmodell und Restrisiken: [`plan.md`, Abschnitt 6](specs/001-werkbank/plan.md). Ergebnisse der Sicherheits-Suite folgen mit Phase 4.
 
 ## Ergebnisse
 
