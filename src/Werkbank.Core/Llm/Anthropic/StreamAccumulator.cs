@@ -103,7 +103,7 @@ internal sealed class StreamAccumulator(IModelStreamObserver? observer)
             content[^1] = last with
             {
                 Input = EmptyObject,
-                InputError = "Die Tool-Argumente wurden bei max_tokens abgeschnitten. Arbeite in kleineren Schritten.",
+                InputError = "The tool input was cut off at max_tokens. Work in smaller steps, e.g. write a large file in several edits.",
             };
         }
 
@@ -229,7 +229,7 @@ internal sealed class StreamAccumulator(IModelStreamObserver? observer)
             var name = StartString("name");
             if (!Stopped)
             {
-                return new ToolUseBlock(id, name, EmptyObject, "Die Tool-Argumente sind unvollständig (Block nicht abgeschlossen).");
+                return new ToolUseBlock(id, name, EmptyObject, "The tool input is incomplete (the block was not finished). Work in smaller steps, e.g. write a large file in several edits.");
             }
 
             var json = Text.Length == 0 ? "{}" : Text.ToString();
@@ -238,11 +238,11 @@ internal sealed class StreamAccumulator(IModelStreamObserver? observer)
                 using var document = JsonDocument.Parse(json);
                 return document.RootElement.ValueKind == JsonValueKind.Object
                     ? new ToolUseBlock(id, name, document.RootElement.Clone())
-                    : new ToolUseBlock(id, name, EmptyObject, $"Die Tool-Argumente sind kein JSON-Objekt: {Shorten(json)}");
+                    : new ToolUseBlock(id, name, EmptyObject, $"The tool input is not a JSON object: {Shorten(json)}");
             }
             catch (JsonException)
             {
-                return new ToolUseBlock(id, name, EmptyObject, $"Die Tool-Argumente sind kein gültiges JSON: {Shorten(json)}");
+                return new ToolUseBlock(id, name, EmptyObject, $"The tool input is not valid JSON: {Shorten(json)}");
             }
         }
 

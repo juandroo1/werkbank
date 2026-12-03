@@ -78,7 +78,7 @@ public class ReplayModelClientTests
                     new ThinkingBlock("Gedanke", "c2ln+/=="),
                     new RedactedThinkingBlock("ZW5jcnlwdGVk"),
                     new ToolUseBlock("toolu_1", "edit_file", JsonDocument.Parse("""{"path":"a.cs","old_text":"x","new_text":"y"}""").RootElement.Clone()),
-                    new ToolUseBlock("toolu_2", "write_file", Empty, "Die Tool-Argumente sind kein gültiges JSON: {"),
+                    new ToolUseBlock("toolu_2", "write_file", Empty, "The tool input is not valid JSON: {"),
                     new ToolResultBlock("toolu_0", "Fehler", IsError: true),
                     new OpaqueBlock(JsonDocument.Parse("""{"type":"fallback","from":{"model":"a"},"to":{"model":"b"}}""").RootElement.Clone()),
                 ],
