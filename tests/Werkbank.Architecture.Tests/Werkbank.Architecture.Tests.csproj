@@ -1,3 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Werkbank.Sandbox\Werkbank.Sandbox.csproj" />
+  </ItemGroup>
+
 </Project>
