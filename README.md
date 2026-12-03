@@ -30,11 +30,24 @@ Voraussetzungen: .NET 10 SDK, Docker (Desktop oder Engine), für das Abo-Backend
 
 ```bash
 cp .env.example .env                                   # Werte eintragen
-dotnet build
-dotnet test
+docker compose --profile sandbox build                 # Sandbox-Images bauen (dotnet, python, node)
+dotnet run --project src/Werkbank.Cli -- doctor        # Docker, Images und Backend prüfen
+dotnet test                                            # inkl. Docker-Tests; ohne Docker: --filter "Category!=Docker"
 ```
 
-Interaktive Sessions, `werkbank doctor`, Bench und Sicherheits-Suite folgen mit den Tasks in Phase 0 bis 4.
+`werkbank doctor` liest die Konfiguration aus Umgebungsvariablen, aus `.env` im Werkbank-Repo und aus `~/.werkbank/.env`, nie aus dem aktuellen Verzeichnis oder dem Workspace. Der API-Key wird nie ausgegeben.
+
+```
+Konfiguration ok      Backend claude-code, Modell claude-sonnet-5-5, Effort medium (keine .env-Datei)
+Docker        ok      29.9.3 (linux/x86_64, Docker Desktop)
+Image         ok      werkbank/sandbox-dotnet:1
+Image         ok      werkbank/sandbox-python:1
+Image         ok      werkbank/sandbox-node:1
+API-Key       –       nicht gesetzt (nur für Backend api nötig)
+Backend       ok      claude-code: 2.1.335 (Claude Code)
+```
+
+Interaktive Sessions, Bench und Sicherheits-Suite folgen mit den Tasks in Phase 1 bis 4.
 
 ## Arbeitsweise
 
