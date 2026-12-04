@@ -1,0 +1,13 @@
+diff --git a/src/Lines/Processing/Normalizer.cs b/src/Lines/Processing/Normalizer.cs
+index 157012b..2e4c1d3 100644
+--- a/src/Lines/Processing/Normalizer.cs
++++ b/src/Lines/Processing/Normalizer.cs
+@@ -19,7 +19,7 @@ public static partial class Normalizer
+     [GeneratedRegex(@"\s+")]
+     private static partial Regex Spaces();
+ 
+-    [GeneratedRegex(@"\s*\(.*\)$")]
++    [GeneratedRegex(@"\s*\((?:Kante|Gleis|Steig) [^()]+\)$")]
+     private static partial Regex PlatformSuffix();
+ 
+     [GeneratedRegex(@"\bBhf\b")]

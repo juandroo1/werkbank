@@ -1,0 +1,21 @@
+{
+  "task_hash": "sha256:842f7aa7c035cb5aa201f40d1626aecbd255b8cbfca986932d1202653bfd973e",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/paging.test.ts::a single short page",
+    "tests/paging.test.ts::export of a few stops",
+    "tests/paging.test.ts::invalid page sizes",
+    "tests/paging.test.ts::page count of a partial last page"
+  ],
+  "hidden_tests": [
+    "tests/offset.test.ts::a multiple of the page size needs one empty page at the end",
+    "tests/offset.test.ts::all 1203 stops with pages of 50",
+    "tests/offset.test.ts::an empty result",
+    "tests/offset.test.ts::invalid arguments",
+    "tests/offset.test.ts::page counts",
+    "tests/offset.test.ts::page size 1",
+    "tests/offset.test.ts::the export has every stop"
+  ]
+}

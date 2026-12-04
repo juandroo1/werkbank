@@ -1,0 +1,35 @@
+{
+  "task_hash": "sha256:854c9e3cb1cfc59e70ff0004a1704131b2a857bcd0f6fb5ed1617fc763c01805",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "Lines.Tests.NetworkTests::Lines.Tests.NetworkTests.Duplicate_line_ids_are_rejected",
+    "Lines.Tests.NetworkTests::Lines.Tests.NetworkTests.Normalized_names(name: \\\u0022  Thun,   Bhf \\\u0022, normalized: \\\u0022Thun, Bahnhof\\\u0022)",
+    "Lines.Tests.NetworkTests::Lines.Tests.NetworkTests.Normalized_names(name: \\\u0022Thun, Bahnhof\\\u0022, normalized: \\\u0022Thun, Bahnhof\\\u0022)",
+    "Lines.Tests.NetworkTests::Lines.Tests.NetworkTests.Normalized_names(name: \\\u0022Thun, Bhf (Gleis 2)\\\u0022, normalized: \\\u0022Thun, Bahnhof\\\u0022)",
+    "Lines.Tests.NetworkTests::Lines.Tests.NetworkTests.Normalized_names(name: \\\u0022Worb, Bhfstrasse\\\u0022, normalized: \\\u0022Worb, Bhfstrasse\\\u0022)",
+    "Lines.Tests.NetworkTests::Lines.Tests.NetworkTests.The_export_loads",
+    "Lines.Tests.SyntaxTests::Lines.Tests.SyntaxTests.Lexer_reads_stop_names_to_the_bracket",
+    "Lines.Tests.SyntaxTests::Lines.Tests.SyntaxTests.Lexer_rejects_unterminated_text",
+    "Lines.Tests.SyntaxTests::Lines.Tests.SyntaxTests.Parser_errors(text: \\\u0022line 1 \\\\\\\u0022x\\\\\\\u0022\\\\n stop A\\\\n stop B\\\\nend\\\\n\\\u0022, message: \\\u00221:1: line before operator\\\u0022)",
+    "Lines.Tests.SyntaxTests::Lines.Tests.SyntaxTests.Parser_errors(text: \\\u0022operator \\\\\\\u0022o\\\\\\\u0022\\\\nmode boat\\\\n\\\u0022, message: \\\u00222:6: unknown mode \u0027boat\u0027\\\u0022)",
+    "Lines.Tests.SyntaxTests::Lines.Tests.SyntaxTests.Parser_errors(text: \\\u0022operator \\\\\\\u0022o\\\\\\\u0022\\\\nmode bus\\\\nline 1 \\\\\\\u0022x\\\\\\\u0022\\\\n stop A [x]\\\\n\\\u0022, message: \\\u00224:10: minute expected, found Word \u0027x\u0027\\\u0022)",
+    "Lines.Tests.SyntaxTests::Lines.Tests.SyntaxTests.Parser_errors(text: \\\u0022operator \\\\\\\u0022o\\\\\\\u0022\\\\nmode bus\\\\nline 1 \\\\\\\u0022x\\\\\\\u0022\\\\n stop A\\\\n stop B\\\\n\\\u0022, message: \\\u00226:1: expected stop or end, found End\\\u0022)",
+    "Lines.Tests.SyntaxTests::Lines.Tests.SyntaxTests.Parser_errors(text: \\\u0022operator \\\\\\\u0022o\\\\\\\u0022\\\\nmode bus\\\\nline 1 \\\\\\\u0022x\\\\\\\u0022\\\\n stop A\\\\nend\\\\n\\\u0022, message: \\\u00223:6: line 1 needs at least two stops\\\u0022)",
+    "Lines.Tests.SyntaxTests::Lines.Tests.SyntaxTests.Parser_reads_lines_with_operator_and_mode"
+  ],
+  "hidden_tests": [
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022Bern  (Kirchenfeld),  Schulhaus (Steig 3)\\\u0022, normalized: \\\u0022Bern (Kirchenfeld), Schulhaus\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022Bern (Kante A) Nord\\\u0022, normalized: \\\u0022Bern (Kante A) Nord\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022Bern (Kirchenfeld) (Kante B)\\\u0022, normalized: \\\u0022Bern (Kirchenfeld)\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022Bern (Kirchenfeld)\\\u0022, normalized: \\\u0022Bern (Kirchenfeld)\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022Bern, Bahnhof (Gleis 4)\\\u0022, normalized: \\\u0022Bern, Bahnhof\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022K\u00F6niz (Liebefeld) (Steig C)\\\u0022, normalized: \\\u0022K\u00F6niz (Liebefeld)\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022Spiez (BE)\\\u0022, normalized: \\\u0022Spiez (BE)\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022Thun (D\u00FCrrenast), Bhf (Gleis 12)\\\u0022, normalized: \\\u0022Thun (D\u00FCrrenast), Bahnhof\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.Only_the_platform_suffix_is_dropped(name: \\\u0022Thun, Bahnhof (Perron 2)\\\u0022, normalized: \\\u0022Thun, Bahnhof (Perron 2)\\\u0022)",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.The_export_keeps_its_quarters",
+    "Lines.Tests.StopNameTests::Lines.Tests.StopNameTests.The_report_of_the_export"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "task_hash": "sha256:803d66b62f65cec6c16666257132feae645ee09d1ac20560bfeaf4baf6fc3d05",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/search.test.ts::a prefix of the name finds the stop",
+    "tests/search.test.ts::an empty query finds nothing",
+    "tests/search.test.ts::case does not matter",
+    "tests/search.test.ts::results are limited",
+    "tests/search.test.ts::the stop list loads"
+  ],
+  "hidden_tests": [
+    "tests/fuzzy.test.ts::exact names come first, then prefix matches by lines, name and id, then typos",
+    "tests/fuzzy.test.ts::limit and empty queries",
+    "tests/fuzzy.test.ts::search \u0022Bahnof Bern\u0022",
+    "tests/fuzzy.test.ts::search \u0022Bern, Bahnhof\u0022",
+    "tests/fuzzy.test.ts::search \u0022B\u00DCMPLIZ\u0022",
+    "tests/fuzzy.test.ts::search \u0022Urtenen-Sch\u00F6nb\u00FChl\u0022",
+    "tests/fuzzy.test.ts::search \u0022bahnhof bern\u0022",
+    "tests/fuzzy.test.ts::search \u0022bahnhof wankdorf\u0022",
+    "tests/fuzzy.test.ts::search \u0022ber bah\u0022",
+    "tests/fuzzy.test.ts::search \u0022biel bahnhofstrase\u0022",
+    "tests/fuzzy.test.ts::search \u0022bremgarten bahnhof\u0022",
+    "tests/fuzzy.test.ts::search \u0022fisherm\u00E4tteli\u0022",
+    "tests/fuzzy.test.ts::search \u0022konolfingen muehleweg\u0022",
+    "tests/fuzzy.test.ts::search \u0022konz, bahnhof\u0022",
+    "tests/fuzzy.test.ts::search \u0022spitla\u0022",
+    "tests/fuzzy.test.ts::search \u0022steffisburg-dorf\u0022",
+    "tests/fuzzy.test.ts::search \u0022thun (kirche)\u0022",
+    "tests/fuzzy.test.ts::search \u0022zyglogge\u0022",
+    "tests/fuzzy.test.ts::two query words may match the same name word",
+    "tests/fuzzy.test.ts::typos need at least four letters and match whole words only",
+    "tests/fuzzy.test.ts::words match in any order and punctuation counts as space"
+  ]
+}

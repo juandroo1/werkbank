@@ -1,0 +1,20 @@
+diff --git a/src/paging.ts b/src/paging.ts
+index 74c931e..d2ebdbf 100644
+--- a/src/paging.ts
++++ b/src/paging.ts
+@@ -18,7 +18,7 @@ export async function fetchAll<T>(fetchPage: FetchPage<T>, limit: number): Promi
+     if (page.length < limit) {
+       return items;
+     }
+-    offset += page.length + 1;
++    offset += page.length;
+   }
+ }
+ 
+@@ -28,5 +28,5 @@ export function pageCount(total: number, limit: number): number {
+   if (!Number.isInteger(total) || total < 0) {
+     throw new RangeError(`invalid total: ${total}`);
+   }
+-  return Math.floor(total / limit) + 1;
++  return Math.ceil(total / limit);
+ }

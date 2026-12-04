@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Timetable.Core/Timetable.Core.csproj" />
+    <Project Path="src/Timetable/Timetable.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Timetable.Tests/Timetable.Tests.csproj" />
+  </Folder>
+</Solution>
