@@ -1,3 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <ProjectReference Include="..\Werkbank.Core\Werkbank.Core.csproj" />
+    <!-- PathGuard and Glob: path rules use the same canonical paths as the file tools. -->
+    <ProjectReference Include="..\Werkbank.Tools\Werkbank.Tools.csproj" />
+  </ItemGroup>
+
 </Project>

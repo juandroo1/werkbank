@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Werkbank.Permissions\Werkbank.Permissions.csproj" />
+  </ItemGroup>
+
+</Project>

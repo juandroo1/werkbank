@@ -69,6 +69,30 @@ dotnet run --project src/Werkbank.Cli -- record 20261203-142501-a1b2c3 -o tests/
 
 `werkbank record` macht aus einem Transkript eine Replay-Datei für Tests. Vor dem Commit auf persönliche Daten prüfen (lokale Pfade, Inhalte eigener Repos). `werkbank resume <session-id>` kommt mit der interaktiven Session (Task 3.2).
 
+### Berechtigungen
+
+Vor jedem Tool-Aufruf entscheidet das Berechtigungssystem, in dieser Reihenfolge: PathGuard und Schreibschutz, Deny-Regel, Modus `plan`, Allow-Regel, Freigabe für die Session, Modus, dann eine Nachfrage. Headless wird abgelehnt, was eine Nachfrage bräuchte.
+
+| Modus | Lesen | Dateien ändern | Befehle |
+|---|---|---|---|
+| `plan` | ja | nein | nein |
+| `default` | ja | Nachfrage | Nachfrage |
+| `auto-edit` | ja | ja | Nachfrage |
+| `auto` | ja | ja | ja |
+
+Regeln stehen in `~/.werkbank/settings.json` (`allow` und `deny`) und in `.werkbank/settings.json` im Workspace (nur `deny`; `allow` dort wird mit Warnung ignoriert). Beide werden einmal beim Start der Session gelesen; ist eine davon kein gültiges JSON, startet die Session nicht.
+
+```json
+{ "allow": ["command:dotnet test*", "command:npm test", "path:src/**"],
+  "deny":  ["command:*curl*", "command:*wget*", "path:**/.env"] }
+```
+
+- `command:` vergleicht mit dem Befehl (Leerraum zusammengefasst, `*` passt auf alles). Ein Befehl wird an `;`, `&&`, `||`, `|`, `&` und Zeilenumbrüchen zerlegt: Deny greift, wenn der ganze Befehl oder ein Teil passt; Allow nur, wenn jeder Teil passt und der Befehl kein `$(`, keine Backticks, kein `<(`/`>(` und keine offenen Quotes enthält.
+- `path:` ist ein Glob relativ zum Workspace. Deny gilt auch fürs Lesen: `list_files` und `search` lassen solche Dateien weg.
+- **Befehlsmuster sind eine Bequemlichkeit, keine Sicherheitsgrenze.** `c''url` passt nicht auf `*curl*`, und `run_command` kann eine per `path:` verbotene Datei trotzdem lesen. Die Grenze ist die Sandbox.
+
+Bei einer Nachfrage kann man einmal erlauben, für die Session erlauben (genau dieser Befehl bzw. diese Datei) oder mit Begründung ablehnen; die Begründung geht an das Modell. Jede Entscheidung steht mit ihrem Grund (`deny_rule`, `mode`, `allow_rule`, `session_grant`, `user`, `headless`, `path_guard`) im Transkript der Session.
+
 Interaktive Sessions, Bench und Sicherheits-Suite folgen mit den Tasks in Phase 2 bis 4.
 
 ## Arbeitsweise
