@@ -1,0 +1,28 @@
+diff --git a/shop/pricing.py b/shop/pricing.py
+index a73039d..f8ec911 100644
+--- a/shop/pricing.py
++++ b/shop/pricing.py
+@@ -1,8 +1,12 @@
+ """VAT rates of Switzerland and gross prices."""
+ 
++from __future__ import annotations
++
+ from decimal import ROUND_HALF_UP, Decimal
++from typing import TYPE_CHECKING
+ 
+-from shop.models import OrderLine, Product
++if TYPE_CHECKING:
++    from shop.models import OrderLine
+ 
+ VAT_RATES = {
+     "standard": Decimal("0.081"),
+@@ -24,6 +28,9 @@ def apply_vat(net: Decimal, category: str) -> Decimal:
+ 
+ def line_total(line: OrderLine) -> Decimal:
+     """The gross total of an order line: gross unit price times quantity."""
++    # imported here: shop.models imports this module at load time
++    from shop.models import Product
++
+     if not isinstance(line.product, Product):
+         raise TypeError("an order line needs a Product")
+     return line.product.price_with_vat() * line.quantity

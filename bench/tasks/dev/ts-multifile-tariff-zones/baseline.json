@@ -1,0 +1,33 @@
+{
+  "task_hash": "sha256:bc9e3a4317f40065ab8e3802904c9ccff531ec42da425e3249f1fe69863b1c97",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/quote.test.ts::a quote counts the links of the shortest route",
+    "tests/quote.test.ts::prices by zones",
+    "tests/quote.test.ts::stops are found ignoring case, accents and spaces",
+    "tests/quote.test.ts::the network file loads"
+  ],
+  "hidden_tests": [
+    "tests/zones.test.ts::Bachweid Schulhaus - Bergweid Schulhaus",
+    "tests/zones.test.ts::Buchenwil Ost - Hinterbach",
+    "tests/zones.test.ts::Grossgasse Post - Feldhubel Friedhof",
+    "tests/zones.test.ts::Kirchfeld Schulhaus - Schlossstrasse West",
+    "tests/zones.test.ts::Lindenmatt Nord - Holzweg Kirche",
+    "tests/zones.test.ts::Mattacker Kirche - R\u00FCtibach Schwimmbad",
+    "tests/zones.test.ts::Mittelwil - Buchenhof West",
+    "tests/zones.test.ts::Neumatt Schulhaus - Moosb\u00FChl Friedhof",
+    "tests/zones.test.ts::Oberhubel Schwimmbad - Moosplatz",
+    "tests/zones.test.ts::Rosenbach S\u00FCd - Kleinmatt Post",
+    "tests/zones.test.ts::Schlosswil Post - Feldweid Kirche",
+    "tests/zones.test.ts::Steinmoos Ost - Brunnenplatz Nord",
+    "tests/zones.test.ts::Tannenfeld Friedhof - Oberhubel Schwimmbad",
+    "tests/zones.test.ts::Waldhof Dorf - Obermoos Schwimmbad",
+    "tests/zones.test.ts::a trip to the same stop has one zone",
+    "tests/zones.test.ts::quotes stay fast on the whole network",
+    "tests/zones.test.ts::the fewest links come before the fewest zones",
+    "tests/zones.test.ts::the old fields and errors stay",
+    "tests/zones.test.ts::the route with the fewest zone changes counts"
+  ]
+}

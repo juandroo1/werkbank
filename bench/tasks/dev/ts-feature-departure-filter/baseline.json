@@ -1,0 +1,23 @@
+{
+  "task_hash": "sha256:f72015d1229d8edd087b5ca5258d389d3817cbc071c02f5b9a3c7b89c5a15b34",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/departures.test.ts::formatDeparture",
+    "tests/departures.test.ts::sortByTime keeps equal times in order",
+    "tests/departures.test.ts::toMinutes reads HH:MM"
+  ],
+  "hidden_tests": [
+    "tests/filter.test.ts::a window inside one day is inclusive",
+    "tests/filter.test.ts::a window over midnight",
+    "tests/filter.test.ts::an empty filter returns every departure in order",
+    "tests/filter.test.ts::invalid times throw a RangeError, also for an empty list",
+    "tests/filter.test.ts::line and window together",
+    "tests/filter.test.ts::line ignores case and surrounding spaces",
+    "tests/filter.test.ts::only from or only to",
+    "tests/filter.test.ts::the list is not changed",
+    "tests/filter.test.ts::the same time as from and to keeps exactly that minute",
+    "tests/filter.test.ts::undefined fields do not restrict"
+  ]
+}

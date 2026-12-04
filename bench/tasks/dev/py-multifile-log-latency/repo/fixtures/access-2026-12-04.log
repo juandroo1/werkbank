@@ -1,0 +1,560 @@
+203.0.113.205 - - [04/Dec/2026:05:30:16 +0100] "GET /api/stops/7489 HTTP/1.1" 200 9602 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::4a26 - - [04/Dec/2026:05:30:40 +0100] "GET /api/stops/2739/departures?limit=10 HTTP/1.1" 200 6458 "-" "curl/8.11.0"
+198.51.100.77 - - [04/Dec/2026:05:31:04 +0100] "GET /api/stops/6528/departures?limit=10 HTTP/1.1" 200 18065 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+203.0.113.67 - - [04/Dec/2026:05:31:24 +0100] "GET /api/disruptions HTTP/1.1" 200 10117 "-" "BernMobil/3.2 (Android 14)"
+203.0.113.162 - - [04/Dec/2026:05:31:42 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 20928 "-" "BernMobil/3.1 (iOS 17.6)"
+203.0.113.158 - - [04/Dec/2026:05:32:20 +0100] "GET /api/stops/4255 HTTP/1.1" 200 19197 "-" "BernMobil/3.1 (iOS 17.6)"
+198.51.100.83 - - [04/Dec/2026:05:32:39 +0100] "GET /api/stops HTTP/1.1" 200 10839 "-" "BernMobil/3.2 (iOS 18.1)"
+198.51.100.247 - - [04/Dec/2026:05:33:06 +0100] "GET /api/disruptions HTTP/1.1" 200 12625 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+203.0.113.30 - - [04/Dec/2026:05:33:09 +0100] "GET /api/stops HTTP/1.1" 200 6933 "-" "curl/8.11.0"
+198.51.100.253 - - [04/Dec/2026:05:33:19 +0100] "GET /api/lines/70/timetable HTTP/1.1" 200 13532 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::3e0e - - [04/Dec/2026:05:33:46 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 1326 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::a729 - - [04/Dec/2026:05:34:13 +0100] "GET /api/stations/CH:8515316/platforms HTTP/1.1" 200 13324 "-" "curl/8.11.0"
+2001:db8::a79d - - [04/Dec/2026:05:34:45 +0100] "GET /api/stops/56 HTTP/1.1" 200 13882 "-" "BernMobil/3.1 (iOS 17.6)"
+203.0.113.171 - - [04/Dec/2026:05:35:11 +0100] "GET /health HTTP/1.1" 200 8949 "-" "kube-probe/1.31"
+198.51.100.102 - - [04/Dec/2026:05:35:41 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 8552 "-" "BernMobil/3.2 (iOS 18.1)"
+198.51.100.144 - - [04/Dec/2026:05:35:54 +0100] "GET /api/stops/6417/departures?limit=5 HTTP/1.1" 200 3820 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+198.51.100.98 - - [04/Dec/2026:05:35:57 +0100] "GET /api/stops/99 HTTP/1.1" 200 17925 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+198.51.100.220 - - [04/Dec/2026:05:36:29 +0100] "GET /api/disruptions HTTP/1.1" 200 14339 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.127 - - [04/Dec/2026:05:36:42 +0100] "GET /api/lines/62/timetable HTTP/1.1" 200 5012 "-" "BernMobil/3.1 (iOS 17.6)"
+198.51.100.134 - - [04/Dec/2026:05:36:43 +0100] "GET /api/trips/c945ba89-7c8b-43da-9c5f-ec718b81be4a HTTP/1.1" 200 17366 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::de17 - - [04/Dec/2026:05:36:55 +0100] "GET /static/app.81.js HTTP/1.1" 200 18743 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+198.51.100.74 - - [04/Dec/2026:05:37:24 +0100] "GET /api/stops/6933 HTTP/1.1" 200 20505 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.45 - - [04/Dec/2026:05:37:47 +0100] "GET /api/lines HTTP/1.1" 200 10824 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+203.0.113.195 - - [04/Dec/2026:05:37:53 +0100] "GET /api/tickets/a937cb4d-7ec8-4eaa-bcae-7b91958c1623 HTTP/1.1" 200 2639 "-" "BernMobil/3.2 (iOS 18.1)"
+198.51.100.59 - - [04/Dec/2026:05:38:08 +0100] "GET /api/lines/5962/timetable HTTP/1.1" 200 10267 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+2001:db8::e5bb - - [04/Dec/2026:05:38:37 +0100] "GET /api/stations/CH:8557447/platforms HTTP/1.1" 200 551 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+203.0.113.204 - - [04/Dec/2026:05:39:17 +0100] "GET /api/disruptions HTTP/1.1" 200 19905 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::8c12 - - [04/Dec/2026:05:39:48 +0100] "GET /api/stations/CH:8506145/platforms HTTP/1.1" 200 19184 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+203.0.113.228 - - [04/Dec/2026:05:40:22 +0100] "GET /api/stops/97/departures?limit=10 HTTP/1.1" 401 20099 "-" "curl/8.11.0"
+198.51.100.56 - - [04/Dec/2026:05:40:49 +0100] "GET /health HTTP/1.1" 200 13617 "-" "kube-probe/1.31"
+203.0.113.16 - - [04/Dec/2026:05:40:54 +0100] "GET /api/stops/5195 HTTP/1.1" 200 12794 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::e939 - - [04/Dec/2026:05:40:56 +0100] "GET /api/stops/20 HTTP/1.1" 200 18257 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+198.51.100.232 - - [04/Dec/2026:05:41:25 +0100] "GET /static/app.7217.js HTTP/1.1" 200 15681 "-" "BernMobil/3.1 (iOS 17.6)"
+203.0.113.161 - - [04/Dec/2026:05:41:52 +0100] "GET /api/lines/4473/timetable HTTP/1.1" 200 15766 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::7f83 - - [04/Dec/2026:05:41:59 +0100] "GET /api/lines HTTP/1.1" 200 5924 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+203.0.113.215 - - [04/Dec/2026:05:42:15 +0100] "GET /api/stops/2168/departures?limit=10 HTTP/1.1" 200 16808 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+198.51.100.252 - - [04/Dec/2026:05:42:17 +0100] "GET /api/stations/CH:8532664/platforms HTTP/1.1" 200 11423 "-" "curl/8.11.0"
+198.51.100.55 - - [04/Dec/2026:05:42:20 +0100] "GET /api/stops/2047/departures?limit=20 HTTP/1.1" 200 10666 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+198.51.100.68 - - [04/Dec/2026:05:42:38 +0100] "GET /api/stops/7710 HTTP/1.1" 200 1105 "-" "curl/8.11.0"
+2001:db8::1d31 - - [04/Dec/2026:05:42:47 +0100] "GET /api/lines/41/timetable HTTP/1.1" 200 21161 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::2699 - - [04/Dec/2026:05:43:24 +0100] "GET /static/app.22.js HTTP/1.1" 200 18707 "-" "BernMobil/3.2 (Android 14)"
+2001:db8::c522 - - [04/Dec/2026:05:43:36 +0100] "GET /api/stations/CH:8577812/platforms HTTP/1.1" 200 10872 "-" "BernMobil/3.1 (iOS 17.6)"
+198.51.100.172 - - [04/Dec/2026:05:43:47 +0100] "GET /api/stops/28/departures?limit=20 HTTP/1.1" 200 23199 "-" "BernMobil/3.2 (Android 14)"
+203.0.113.195 - - [04/Dec/2026:05:43:56 +0100] "GET /api/stops/9948 HTTP/1.1" 200 1306 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.48 - - [04/Dec/2026:05:44:15 +0100] "GET /api/stops/4187/departures?limit=5 HTTP/1.1" 200 11530 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.97 - - [04/Dec/2026:05:44:28 +0100] "GET /api/stops/6269 HTTP/1.1" 200 5485 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::f948 - - [04/Dec/2026:05:44:57 +0100] "GET /api/trips/4ba7f98a-549c-4242-9d6a-384b362321e7 HTTP/1.1" 200 2688 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+203.0.113.47 - - [04/Dec/2026:05:45:37 +0100] "GET /api/stops/43/departures?limit=5 HTTP/1.1" 200 4510 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+203.0.113.147 - - [04/Dec/2026:05:46:12 +0100] "GET /api/lines/6661/timetable HTTP/1.1" 400 12107 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+2001:db8::149e - - [04/Dec/2026:05:46:20 +0100] "GET /api/stops/81/departures?limit=5 HTTP/1.1" 200 11464 "-" "BernMobil/3.2 (Android 14)"
+203.0.113.136 - - [04/Dec/2026:05:46:59 +0100] "GET /api/stops/23/departures?limit=5 HTTP/1.1" 200 9376 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::d882 - - [04/Dec/2026:05:47:26 +0100] "GET /api/stops/9673/departures?limit=10 HTTP/1.1" 200 1183 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::17ad - - [04/Dec/2026:05:47:39 +0100] "GET /api/trips/f4b3c762-00ec-441f-a364-4eca02b61b05 HTTP/1.1" 200 17324 "-" "curl/8.11.0"
+198.51.100.196 - - [04/Dec/2026:05:47:50 +0100] "GET /api/lines/66/timetable HTTP/1.1" 200 3528 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+198.51.100.78 - - [04/Dec/2026:05:48:08 +0100] "GET /api/stops/75/departures?limit=10 HTTP/1.1" 200 14043 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.143 - - [04/Dec/2026:05:48:43 +0100] "GET /api/stops HTTP/1.1" 200 19145 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::7be7 - - [04/Dec/2026:05:49:20 +0100] "GET /api/trips/50f71998-2916-4c33-8dd5-2dd32975b87c HTTP/1.1" 200 23247 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::ac - - [04/Dec/2026:05:49:31 +0100] "GET /api/stops/30 HTTP/1.1" 404 1642 "-" "curl/8.11.0"
+203.0.113.23 - - [04/Dec/2026:05:49:46 +0100] "PUT /api/favourites/7446 HTTP/1.1" 200 16759 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.1 - - [04/Dec/2026:05:50:13 +0100] "GET /api/stops/21/departures?limit=20 HTTP/1.1" 200 22473 "-" "BernMobil/3.2 (Android 14)"
+203.0.113.24 - - [04/Dec/2026:05:50:50 +0100] "GET /api/stops/46/departures?limit=20 HTTP/1.1" 200 1014 "-" "BernMobil/3.2 (iOS 18.1)"
+198.51.100.205 - - [04/Dec/2026:05:51:13 +0100] "POST /api/tickets HTTP/1.1" 201 23984 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+2001:db8::8523 - - [04/Dec/2026:05:51:18 +0100] "GET /api/trips/29dc3741-9f2a-4270-9af5-e482936a7f78 HTTP/1.1" 200 11104 "-" "curl/8.11.0"
+198.51.100.179 - - [04/Dec/2026:05:51:58 +0100] "GET /api/stops/4791/departures?limit=20 HTTP/1.1" 200 504 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+203.0.113.198 - - [04/Dec/2026:05:52:16 +0100] "GET /api/stops/43/departures?limit=20 HTTP/1.1" 200 15986 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+198.51.100.217 - - [04/Dec/2026:05:52:47 +0100] "GET /api/stops/1521 HTTP/1.1" 200 17683 "-" "curl/8.11.0"
+198.51.100.17 - - [04/Dec/2026:05:53:07 +0100] "GET /api/stops/4811/departures?limit=20 HTTP/1.1" 200 1969 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.4 - - [04/Dec/2026:05:53:23 +0100] "GET /api/stops/69/departures?limit=20 HTTP/1.1" 200 7321 "-" "BernMobil/3.1 (iOS 17.6)"
+198.51.100.182 - - [04/Dec/2026:05:54:00 +0100] "GET /api/stops/17 HTTP/1.1" 200 11184 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.232 - - [04/Dec/2026:05:54:16 +0100] "GET /api/stops/7346/departures?limit=20 HTTP/1.1" 200 4932 "-" "curl/8.11.0"
+198.51.100.219 - - [04/Dec/2026:05:54:49 +0100] "GET /api/tickets/a16852a2-2b7a-4e74-88db-bd2624f13769 HTTP/1.1" 200 17378 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+2001:db8::2854 - - [04/Dec/2026:05:55:06 +0100] "GET /api/stops/5379/departures?limit=10 HTTP/1.1" 200 23212 "-" "BernMobil/3.2 (iOS 18.1)"
+198.51.100.191 - - [04/Dec/2026:05:55:17 +0100] "GET /api/trips/cea0a41d-9cf3-4230-af12-99fba6991100 HTTP/1.1" 200 2473 "-" "BernMobil/3.2 (Android 14)"
+2001:db8::4516 - - [04/Dec/2026:05:55:47 +0100] "GET /api/lines HTTP/1.1" 200 8492 "-" "BernMobil/3.1 (iOS 17.6)"
+198.51.100.196 - - [04/Dec/2026:05:56:13 +0100] "GET /api/stops/9051 HTTP/1.1" 200 5524 "-" "curl/8.11.0"
+2001:db8::fd53 - - [04/Dec/2026:05:56:27 +0100] "GET /api/stops/8621/departures?limit=20 HTTP/1.1" 200 14841 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.118 - - [04/Dec/2026:05:56:59 +0100] "GET /api/stops/2834/departures?limit=20 HTTP/1.1" 200 22957 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::3849 - - [04/Dec/2026:05:57:06 +0100] "GET /api/lines/79/timetable HTTP/1.1" 200 5986 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::c749 - - [04/Dec/2026:05:57:17 +0100] "GET /api/stops/8510/departures?limit=20 HTTP/1.1" 200 22170 "-" "BernMobil/3.2 (iOS 18.1)"
+198.51.100.90 - - [04/Dec/2026:05:57:20 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 12334 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+2001:db8::5e18 - - [04/Dec/2026:05:57:45 +0100] "GET /api/trips/2b43e7fe-c445-4bc6-8044-1ed9fd0dc87b HTTP/1.1" 200 14689 "-" "BernMobil/3.2 (Android 14)"
+203.0.113.72 - - [04/Dec/2026:05:57:57 +0100] "GET /api/stops/80/departures?limit=5 HTTP/1.1" 200 23455 "-" "BernMobil/3.2 (Android 14)"
+2001:db8::4260 - - [04/Dec/2026:05:58:15 +0100] "GET /api/search?q=guisanplatz HTTP/1.1" 200 2494 "-" "curl/8.11.0"
+203.0.113.220 - - [04/Dec/2026:05:58:44 +0100] "GET /api/stops/6589/departures?limit=20 HTTP/1.1" 200 14123 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.162 - - [04/Dec/2026:05:58:51 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 17209 "-" "curl/8.11.0"
+2001:db8::ff29 - - [04/Dec/2026:05:59:24 +0100] "GET /api/stops/45/departures?limit=20 HTTP/1.1" 200 23002 "-" "curl/8.11.0"
+2001:db8::3bab - - [04/Dec/2026:05:59:49 +0100] "GET /api/stops/9583/departures?limit=10 HTTP/1.1" 200 11496 "-" "BernMobil/3.1 (iOS 17.6)"
+198.51.100.100 - - [04/Dec/2026:06:00:06 +0100] "GET /health HTTP/1.1" 200 7391 "-" "kube-probe/1.31"
+203.0.113.66 - - [04/Dec/2026:06:00:15 +0100] "GET /api/stations/CH:8564869/platforms HTTP/1.1" 200 2168 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.92 - - [04/Dec/2026:06:00:37 +0100] "GET /api/stops/18 HTTP/1.1" 200 2943 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+198.51.100.140 - - [04/Dec/2026:06:01:06 +0100] "GET /api/search?q=fischerm%C3%A4tteli HTTP/1.1" 200 4451 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+198.51.100.62 - - [04/Dec/2026:06:01:43 +0100] "GET /api/stops/4705/departures?limit=5 HTTP/1.1" 200 17920 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.187 - - [04/Dec/2026:06:01:58 +0100] "GET /api/stations/CH:8539207/platforms HTTP/1.1" 200 3319 "-" "curl/8.11.0"
+203.0.113.68 - - [04/Dec/2026:06:02:03 +0100] "GET /api/search?q=fischerm%C3%A4tteli HTTP/1.1" 200 18986 "-" "BernMobil/3.2 (Android 14)"
+2001:db8::f5a2 - - [04/Dec/2026:06:02:25 +0100] "GET /api/stops/8672 HTTP/1.1" 200 9635 "-" "curl/8.11.0"
+2001:db8::c648 - - [04/Dec/2026:06:02:59 +0100] "GET /api/stops/57/departures?limit=10 HTTP/1.1" 200 2092 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+2001:db8::a8d9 - - [04/Dec/2026:06:03:04 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 17104 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.219 - - [04/Dec/2026:06:03:23 +0100] "GET /static/app.6806.js HTTP/1.1" 200 13881 "-" "curl/8.11.0"
+203.0.113.20 - - [04/Dec/2026:06:03:39 +0100] "GET /api/search?q=brunnadernstrasse HTTP/1.1" 200 23808 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+2001:db8::c890 - - [04/Dec/2026:06:03:54 +0100] "GET /health HTTP/1.1" 200 7111 "-" "kube-probe/1.31"
+198.51.100.202 - - [04/Dec/2026:06:04:00 +0100] "GET /api/stops HTTP/1.1" 200 20707 "-" "curl/8.11.0"
+198.51.100.111 - - [04/Dec/2026:06:04:20 +0100] "GET /api/trips/bb35676c-38b0-4b32-bc73-1f2dd175b46f HTTP/1.1" 200 16114 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+198.51.100.170 - - [04/Dec/2026:06:04:37 +0100] "GET /api/stops/61/departures?limit=5 HTTP/1.1" 200 11518 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+203.0.113.33 - - [04/Dec/2026:06:05:17 +0100] "GET /api/stops/98 HTTP/1.1" 200 9662 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+198.51.100.248 - - [04/Dec/2026:06:05:54 +0100] "GET /api/stops/6432 HTTP/1.1" 200 14076 "-" "BernMobil/3.2 (Android 14)"
+2001:db8::e231 - - [04/Dec/2026:06:06:01 +0100] "GET /api/stops/7471/departures?limit=10 HTTP/1.1" 200 8530 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+198.51.100.242 - - [04/Dec/2026:06:06:03 +0100] "GET /api/disruptions HTTP/1.1" 200 22302 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+203.0.113.156 - - [04/Dec/2026:06:06:31 +0100] "GET /api/stops/77 HTTP/1.1" 200 4359 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::44f9 - - [04/Dec/2026:06:07:06 +0100] "GET /api/disruptions HTTP/1.1" 200 8869 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+198.51.100.219 - - [04/Dec/2026:06:07:18 +0100] "GET /api/stops/84/departures?limit=5 HTTP/1.1" 200 4369 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.154 - - [04/Dec/2026:06:07:27 +0100] "GET /api/stops/21 HTTP/1.1" 200 5968 "-" "curl/8.11.0"
+203.0.113.223 - - [04/Dec/2026:06:08:01 +0100] "GET /api/stops/5140/departures?limit=5 HTTP/1.1" 200 2271 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+2001:db8::aa6f - - [04/Dec/2026:06:08:35 +0100] "GET /api/stops/55/departures?limit=20 HTTP/1.1" 200 10705 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+198.51.100.15 - - [04/Dec/2026:06:08:47 +0100] "GET /api/stops/4665/departures?limit=5 HTTP/1.1" 429 21037 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+2001:db8::f2ac - - [04/Dec/2026:06:09:24 +0100] "POST /api/tickets HTTP/1.1" 201 9222 "-" "curl/8.11.0"
+198.51.100.173 - - [04/Dec/2026:06:09:57 +0100] "GET /api/stops HTTP/1.1" 200 19184 "-" "BernMobil/3.2 (Android 14)"
+203.0.113.136 - - [04/Dec/2026:06:09:58 +0100] "GET /api/search?q=brunnadernstrasse HTTP/1.1" 200 12535 "-" "BernMobil/3.2 (Android 14)"
+2001:db8::ffc7 - - [04/Dec/2026:06:10:32 +0100] "GET /api/stops/6421/departures?limit=20 HTTP/1.1" 200 17379 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+203.0.113.78 - - [04/Dec/2026:06:10:40 +0100] "GET /api/trips/20cf5f79-3632-40ff-bc47-01d49591afa6 HTTP/1.1" 200 2188 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15"
+2001:db8::c1f4 - - [04/Dec/2026:06:11:18 +0100] "PUT /api/favourites/28 HTTP/1.1" 200 1343 "-" "BernMobil/3.1 (iOS 17.6)"
+203.0.113.95 - - [04/Dec/2026:06:11:29 +0100] "GET /api/stops/88 HTTP/1.1" 200 8922 "-" "BernMobil/3.2 (iOS 18.1)"
+198.51.100.75 - - [04/Dec/2026:06:11:51 +0100] "GET /api/stops/79/departures?limit=20 HTTP/1.1" 200 23756 "-" "curl/8.11.0"
+198.51.100.218 - - [04/Dec/2026:06:12:26 +0100] "GET /api/lines/18/timetable HTTP/1.1" 200 20739 "-" "BernMobil/3.1 (iOS 17.6)"
+203.0.113.218 - - [04/Dec/2026:06:12:30 +0100] "GET /api/lines HTTP/1.1" 200 10545 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.15 - - [04/Dec/2026:06:13:07 +0100] "GET /api/stops/1246/departures?limit=20 HTTP/1.1" 429 23935 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.111 - - [04/Dec/2026:06:13:16 +0100] "GET /api/disruptions HTTP/1.1" 200 4748 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::a93e - - [04/Dec/2026:06:13:21 +0100] "GET /api/disruptions HTTP/1.1" 200 10482 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::bda3 - - [04/Dec/2026:06:13:38 +0100] "PUT /api/favourites/33 HTTP/1.1" 200 7691 "-" "BernMobil/3.2 (iOS 18.1)"
+203.0.113.15 - - [04/Dec/2026:06:13:48 +0100] "GET /api/stops HTTP/1.1" 200 12942 "-" "BernMobil/3.2 (Android 14)"
+2001:db8::c8fc - - [04/Dec/2026:06:13:49 +0100] "GET /api/stops/5231 HTTP/1.1" 200 1706 "-" "BernMobil/3.1 (iOS 17.6)"
+198.51.100.230 - - [04/Dec/2026:06:14:29 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 6067 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+203.0.113.138 - - [04/Dec/2026:06:15:00 +0100] "GET /api/stops/7889/departures?limit=20 HTTP/1.1" 200 6071 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0"
+203.0.113.120 - - [04/Dec/2026:06:15:01 +0100] "POST /api/tickets HTTP/1.1" 201 17501 "-" "BernMobil/3.1 (iOS 17.6)"
+2001:db8::da77 - - [04/Dec/2026:06:15:38 +0100] "POST /api/tickets HTTP/1.1" 201 23372 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::f1d3 - - [04/Dec/2026:06:16:12 +0100] "GET /api/stops/41/departures?limit=20 HTTP/1.1" 200 17837 "-" "BernMobil/3.2 (Android 14)"
+198.51.100.153 - - [04/Dec/2026:06:16:33 +0100] "GET /api/stops/9298 HTTP/1.1" 200 6041 "-" "BernMobil/3.2 (Android 14)"
+203.0.113.196 - - [04/Dec/2026:06:16:50 +0100] "GET /health HTTP/1.1" 200 7427 "-" "kube-probe/1.31"
+203.0.113.14 - - [04/Dec/2026:06:17:26 +0100] "GET /api/disruptions HTTP/1.1" 200 2582 "-" "BernMobil/3.2 (iOS 18.1)"
+2001:db8::ff5 - - [04/Dec/2026:06:17:57 +0100] "POST /api/tickets HTTP/1.1" 401 8538 "-" "BernMobil/3.1 (iOS 17.6)"
+198.51.100.91 - - [04/Dec/2026:06:18:04 +0100] "GET /health HTTP/1.1" 500 6703 "-" "kube-probe/1.31"
+2001:db8::7b7e - - [04/Dec/2026:06:18:25 +0100] "GET /api/stops/22 HTTP/1.1" 200 20560 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.025
+198.51.100.189 - - [04/Dec/2026:06:18:46 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 18554 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.303
+198.51.100.52 - - [04/Dec/2026:06:19:22 +0100] "GET /health HTTP/1.1" 500 18393 "-" "kube-probe/1.31"
+203.0.113.178 - - [04/Dec/2026:06:19:37 +0100] "GET /api/stops/4125/departures?limit=5 HTTP/1.1" 200 17649 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.054
+2001:db8::16e4 - - [04/Dec/2026:06:19:48 +0100] "GET /api/stops/8224/departures?limit=20 HTTP/1.1" 200 16827 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.062
+2001:db8::4e2a - - [04/Dec/2026:06:19:52 +0100] "GET /api/stops/7851/departures?limit=5 HTTP/1.1" 200 14540 "-" "curl/8.11.0" rt=0.062
+198.51.100.232 - - [04/Dec/2026:06:19:54 +0100] "GET /api/trips/0b810989-94cf-41af-9b51-a273efdbadd2 HTTP/1.1" 200 19652 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.103
+2001:db8::6fb1 - - [04/Dec/2026:06:20:16 +0100] "GET /api/stops/71/departures?limit=20 HTTP/1.1" 200 19711 "-" "BernMobil/3.2 (Android 14)" rt=0.023
+203.0.113.95 - - [04/Dec/2026:06:20:23 +0100] "GET /api/stops/8402/departures?limit=5 HTTP/1.1" 200 16124 "-" "curl/8.11.0" rt=0.147
+198.51.100.165 - - [04/Dec/2026:06:20:56 +0100] "GET /api/stops/6341/departures?limit=10 HTTP/1.1" 200 17568 "-" "BernMobil/3.2 (Android 14)" rt=0.119
+2001:db8::a14 - - [04/Dec/2026:06:21:33 +0100] "GET /api/stops/65/departures?limit=5 HTTP/1.1" 200 3406 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.098
+203.0.113.29 - - [04/Dec/2026:06:22:06 +0100] "GET /api/stops HTTP/1.1" 200 3513 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.078
+198.51.100.30 - - [04/Dec/2026:06:22:31 +0100] "GET /api/lines/9449/timetable HTTP/1.1" 200 13023 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.762
+2001:db8::6df - - [04/Dec/2026:06:22:58 +0100] "GET /api/search?q=guisanplatz HTTP/1.1" 200 6226 "-" "BernMobil/3.2 (Android 14)" rt=0.068
+203.0.113.124 - - [04/Dec/2026:06:23:34 +0100] "GET /api/stops/38/departures?limit=20 HTTP/1.1" 200 23001 "-" "BernMobil/3.2 (Android 14)" rt=0.025
+198.51.100.124 - - [04/Dec/2026:06:24:09 +0100] "GET /api/stops/8353/departures?limit=10 HTTP/1.1" 200 8594 "-" "BernMobil/3.2 (Android 14)" rt=0.036
+203.0.113.184 - - [04/Dec/2026:06:24:16 +0100] "GET /api/stops/9153/departures?limit=20 HTTP/1.1" 200 1781 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.035
+198.51.100.3 - - [04/Dec/2026:06:24:44 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 22768 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.376
+2001:db8::d3cd - - [04/Dec/2026:06:24:58 +0100] "GET /api/stops/3408/departures?limit=20 HTTP/1.1" 200 20859 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.140
+2001:db8::2a4e - - [04/Dec/2026:06:25:30 +0100] "GET /api/disruptions HTTP/1.1" 200 18417 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.007
+2001:db8::14 - - [04/Dec/2026:06:25:36 +0100] "GET /api/trips/00ccd9e6-5572-43f5-bcb7-47fb283da474 HTTP/1.1" 200 1384 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.111
+198.51.100.36 - - [04/Dec/2026:06:26:00 +0100] "PUT /api/favourites/94 HTTP/1.1" 200 22655 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.068
+2001:db8::24c2 - - [04/Dec/2026:06:26:21 +0100] "GET /api/stops/67/departures?limit=5 HTTP/1.1" 200 1617 "-" "curl/8.11.0" rt=0.072
+198.51.100.86 - - [04/Dec/2026:06:26:36 +0100] "GET /static/app.2620.js HTTP/1.1" 200 3358 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.003
+198.51.100.176 - - [04/Dec/2026:06:26:49 +0100] "GET /api/search?q=bahnhof HTTP/1.1" 200 14186 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.399
+203.0.113.89 - - [04/Dec/2026:06:26:51 +0100] "GET /api/disruptions HTTP/1.1" 200 18677 "-" "curl/8.11.0" rt=0.022
+203.0.113.49 - - [04/Dec/2026:06:27:12 +0100] "GET /static/app.1757.js HTTP/1.1" 401 17942 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.009
+198.51.100.5 - - [04/Dec/2026:06:27:28 +0100] "GET /api/lines/51/timetable HTTP/1.1" 502 19566 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.923
+203.0.113.184 - - [04/Dec/2026:06:27:50 +0100] "GET /api/stops/8378 HTTP/1.1" 200 15687 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.031
+203.0.113.145 - - [04/Dec/2026:06:28:11 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 19720 "-" "curl/8.11.0" rt=0.270
+198.51.100.44 - - [04/Dec/2026:06:28:16 +0100] "GET /api/tickets/aa967dd0-ddf6-42f5-b1db-84838845470c HTTP/1.1" 200 2981 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.024
+198.51.100.127 - - [04/Dec/2026:06:28:55 +0100] "GET /api/stops/8302/departures?limit=5 HTTP/1.1" 200 5243 "-" "curl/8.11.0" rt=0.106
+198.51.100.146 - - [04/Dec/2026:06:29:35 +0100] "GET /api/stations/CH:8555911/platforms HTTP/1.1" 200 14862 "-" "BernMobil/3.2 (Android 14)" rt=0.132
+203.0.113.162 - - [04/Dec/2026:06:29:51 +0100] "GET /api/stops/5249/departures?limit=10 HTTP/1.1" 200 21859 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.111
+2001:db8::4c47 - - [04/Dec/2026:06:30:31 +0100] "GET /api/tickets/983593d0-396f-4af2-8dfb-0edba5b5cf29 HTTP/1.1" 401 3103 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.029
+203.0.113.9 - - [04/Dec/2026:06:30:40 +0100] "GET /api/trips/1ac69375-0d5e-40b1-a8b4-3160bb8df58f HTTP/1.1" 200 12611 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.091
+203.0.113.130 - - [04/Dec/2026:06:31:17 +0100] "GET /api/stops/68 HTTP/1.1" 200 11221 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.012
+2001:db8::9641 - - [04/Dec/2026:06:31:45 +0100] "GET /api/stops/31/departures?limit=20 HTTP/1.1" 500 19826 "-" "curl/8.11.0" rt=0.209
+203.0.113.65 - - [04/Dec/2026:06:32:20 +0100] "GET /api/stops/94/departures?limit=20 HTTP/1.1" 200 19916 "-" "curl/8.11.0" rt=0.144
+203.0.113.247 - - [04/Dec/2026:06:32:23 +0100] "GET /api/stops HTTP/1.1" 200 19171 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.062
+2001:db8::a819 - - [04/Dec/2026:06:32:37 +0100] "GET /api/trips/acf2f8fc-7fe7-47aa-b2c7-138f78cdd887 HTTP/1.1" 200 2625 "-" "curl/8.11.0" rt=0.111
+2001:db8::b707 - - [04/Dec/2026:06:32:42 +0100] "GET /api/stops/5015/departures?limit=5 HTTP/1.1" 200 13819 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.032
+2001:db8::2135 - - [04/Dec/2026:06:33:17 +0100] "GET /api/stops/45 HTTP/1.1" 200 5220 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.031
+198.51.100.159 - - [04/Dec/2026:06:33:18 +0100] "GET /api/stops/9172/departures?limit=10 HTTP/1.1" 401 4548 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.069
+198.51.100.220 - - [04/Dec/2026:06:33:57 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 18232 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.163
+198.51.100.126 - - [04/Dec/2026:06:34:14 +0100] "GET /api/stops/27 HTTP/1.1" 200 9860 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.031
+198.51.100.118 - - [04/Dec/2026:06:34:23 +0100] "GET /api/disruptions HTTP/1.1" 200 22369 "-" "curl/8.11.0" rt=0.038
+198.51.100.30 - - [04/Dec/2026:06:34:58 +0100] "GET /api/stops/5480 HTTP/1.1" 200 16746 "-" "BernMobil/3.2 (Android 14)" rt=0.007
+203.0.113.241 - - [04/Dec/2026:06:35:31 +0100] "GET /api/stops/63/departures?limit=10 HTTP/1.1" 200 20965 "-" "curl/8.11.0" rt=0.115
+198.51.100.45 - - [04/Dec/2026:06:35:52 +0100] "GET /api/stops/5890/departures?limit=20 HTTP/1.1" 500 18235 "-" "BernMobil/3.2 (Android 14)" rt=0.086
+2001:db8::993d - - [04/Dec/2026:06:36:00 +0100] "POST /api/tickets HTTP/1.1" 201 17202 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.536
+2001:db8::e5c7 - - [04/Dec/2026:06:36:21 +0100] "GET /api/stops/4980/departures?limit=20 HTTP/1.1" 200 16653 "-" "curl/8.11.0" rt=0.054
+2001:db8::33e9 - - [04/Dec/2026:06:36:32 +0100] "GET /api/stops/33/departures?limit=10 HTTP/1.1" 200 4283 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.042
+203.0.113.79 - - [04/Dec/2026:06:36:44 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 5476 "-" "BernMobil/3.2 (Android 14)" rt=0.122
+203.0.113.24 - - [04/Dec/2026:06:37:00 +0100] "GET /health HTTP/1.1" 200 11783 "-" "kube-probe/1.31"
+203.0.113.7 - - [04/Dec/2026:06:37:24 +0100] "GET /api/stops/7541/departures?limit=20 HTTP/1.1" 200 16645 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.056
+203.0.113.122 - - [04/Dec/2026:06:37:28 +0100] "PUT /api/favourites/66 HTTP/1.1" 200 12108 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.107
+198.51.100.31 - - [04/Dec/2026:06:37:52 +0100] "GET /api/stops/38/departures?limit=10 HTTP/1.1" 200 17414 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.043
+203.0.113.133 - - [04/Dec/2026:06:38:14 +0100] "GET /api/stops/83/departures?limit=5 HTTP/1.1" 200 13513 "-" "curl/8.11.0" rt=0.111
+203.0.113.114 - - [04/Dec/2026:06:38:46 +0100] "GET /api/stops/3904 HTTP/1.1" 200 17143 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.018
+203.0.113.198 - - [04/Dec/2026:06:39:12 +0100] "GET /api/stops/13/departures?limit=20 HTTP/1.1" 200 21050 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.034
+2001:db8::26a0 - - [04/Dec/2026:06:39:52 +0100] "GET /health HTTP/1.1" 200 2784 "-" "kube-probe/1.31"
+203.0.113.55 - - [04/Dec/2026:06:40:20 +0100] "GET /health HTTP/1.1" 200 8210 "-" "kube-probe/1.31"
+203.0.113.3 - - [04/Dec/2026:06:40:58 +0100] "GET /api/stations/CH:8582665/platforms HTTP/1.1" 200 8034 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.052
+198.51.100.167 - - [04/Dec/2026:06:41:06 +0100] "GET /api/trips/bd15ce5b-540b-4bca-ba1e-46bf150d77b4 HTTP/1.1" 200 3128 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.053
+198.51.100.235 - - [04/Dec/2026:06:41:08 +0100] "GET /health HTTP/1.1" 200 342 "-" "kube-probe/1.31"
+198.51.100.214 - - [04/Dec/2026:06:41:41 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 20117 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.298
+203.0.113.68 - - [04/Dec/2026:06:41:51 +0100] "GET /api/stops/99/departures?limit=20 HTTP/1.1" 200 626 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.270
+2001:db8::e663 - - [04/Dec/2026:06:42:22 +0100] "GET /api/stops/18/departures?limit=5 HTTP/1.1" 200 3279 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.022
+198.51.100.29 - - [04/Dec/2026:06:42:43 +0100] "GET /api/stops/50/departures?limit=5 HTTP/1.1" 200 3828 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.079
+2001:db8::204a - - [04/Dec/2026:06:43:22 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 16999 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.303
+2001:db8::e660 - - [04/Dec/2026:06:43:25 +0100] "GET /api/disruptions HTTP/1.1" 200 11667 "-" "curl/8.11.0" rt=0.039
+198.51.100.73 - - [04/Dec/2026:06:43:26 +0100] "GET /api/lines HTTP/1.1" 200 18470 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.023
+203.0.113.203 - - [04/Dec/2026:06:43:47 +0100] "GET /api/trips/dc42c9fb-090e-492f-989b-ebf44e6cba89 HTTP/1.1" 200 5116 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.115
+203.0.113.82 - - [04/Dec/2026:06:44:17 +0100] "GET /api/trips/532e54b4-d995-4566-bfa5-ebdf6cd2d889 HTTP/1.1" 200 19019 "-" "BernMobil/3.2 (Android 14)" rt=0.047
+203.0.113.18 - - [04/Dec/2026:06:44:22 +0100] "GET /api/lines HTTP/1.1" 200 23024 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.024
+198.51.100.250 - - [04/Dec/2026:06:44:54 +0100] "POST /api/tickets HTTP/1.1" 201 7160 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.667
+198.51.100.178 - - [04/Dec/2026:06:45:30 +0100] "GET /api/stops HTTP/1.1" 200 17601 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.044
+203.0.113.53 - - [04/Dec/2026:06:45:42 +0100] "GET /api/stops/7578/departures?limit=10 HTTP/1.1" 200 1091 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.100
+2001:db8::7760 - - [04/Dec/2026:06:45:46 +0100] "GET /api/stations/CH:8518948/platforms HTTP/1.1" 200 2461 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.039
+2001:db8::b484 - - [04/Dec/2026:06:46:06 +0100] "GET /api/disruptions HTTP/1.1" 200 16152 "-" "curl/8.11.0" rt=0.040
+203.0.113.89 - - [04/Dec/2026:06:46:18 +0100] "GET /api/lines HTTP/1.1" 200 1897 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.030
+203.0.113.64 - - [04/Dec/2026:06:46:49 +0100] "GET /api/disruptions HTTP/1.1" 200 19231 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.051
+203.0.113.208 - - [04/Dec/2026:06:47:17 +0100] "GET /api/stations/CH:8543025/platforms HTTP/1.1" 200 21922 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.043
+198.51.100.44 - - [04/Dec/2026:06:47:40 +0100] "GET /api/stops HTTP/1.1" 200 9444 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.077
+2001:db8::8eb4 - - [04/Dec/2026:06:48:20 +0100] "GET /api/stations/CH:8594629/platforms HTTP/1.1" 200 13833 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.047
+198.51.100.247 - - [04/Dec/2026:06:48:28 +0100] "GET /api/lines/1620/timetable HTTP/1.1" 200 19410 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.477
+198.51.100.43 - - [04/Dec/2026:06:48:53 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 1462 "-" "BernMobil/3.2 (Android 14)" rt=0.277
+198.51.100.61 - - [04/Dec/2026:06:49:06 +0100] "PUT /api/favourites/33 HTTP/1.1" 200 1368 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.038
+2001:db8::c992 - - [04/Dec/2026:06:49:38 +0100] "POST /api/tickets HTTP/1.1" 201 15356 "-" "BernMobil/3.2 (iOS 18.1)" rt=1.497
+203.0.113.233 - - [04/Dec/2026:06:50:09 +0100] "GET /api/lines/51/timetable HTTP/1.1" 200 13638 "-" "curl/8.11.0" rt=0.383
+198.51.100.45 - - [04/Dec/2026:06:50:14 +0100] "GET /api/trips/01b27872-cbce-4c36-8ccb-a96be7332f6e HTTP/1.1" 200 14852 "-" "curl/8.11.0" rt=0.022
+2001:db8::4036 - - [04/Dec/2026:06:50:15 +0100] "GET /static/app.35.js HTTP/1.1" 200 20392 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.004
+2001:db8::25c7 - - [04/Dec/2026:06:50:43 +0100] "GET /api/trips/5675a35f-e3ef-4854-aec6-8506238cd9ec HTTP/1.1" 200 3704 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.087
+2001:db8::9dad - - [04/Dec/2026:06:51:17 +0100] "GET /api/stops/87 HTTP/1.1" 200 22289 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.014
+198.51.100.13 - - [04/Dec/2026:06:51:46 +0100] "GET /api/stops HTTP/1.1" 200 23550 "-" "BernMobil/3.2 (Android 14)" rt=0.048
+203.0.113.170 - - [04/Dec/2026:06:52:12 +0100] "GET /static/app.7592.js HTTP/1.1" 200 7372 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.009
+198.51.100.85 - - [04/Dec/2026:06:52:34 +0100] "GET /api/stops/52/departures?limit=10 HTTP/1.1" 200 8793 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.099
+198.51.100.129 - - [04/Dec/2026:06:52:39 +0100] "GET /api/stops/27 HTTP/1.1" 200 13442 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.029
+198.51.100.88 - - [04/Dec/2026:06:53:06 +0100] "GET /api/search?q=brunnadernstrasse HTTP/1.1" 200 19349 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.057
+198.51.100.192 - - [04/Dec/2026:06:53:41 +0100] "GET /api/trips/ab777958-e9fd-4273-938e-a1508a3ad35b HTTP/1.1" 200 4334 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.042
+198.51.100.90 - - [04/Dec/2026:06:53:50 +0100] "GET /api/disruptions HTTP/1.1" 200 8816 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.023
+203.0.113.48 - - [04/Dec/2026:06:54:24 +0100] "GET /api/stops/4828/departures?limit=5 HTTP/1.1" 200 12373 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.145
+2001:db8::a3cd - - [04/Dec/2026:06:54:30 +0100] "GET /api/stops/3725/departures?limit=20 HTTP/1.1" 200 11488 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.107
+203.0.113.152 - - [04/Dec/2026:06:54:33 +0100] "GET /api/lines/97/timetable HTTP/1.1" 200 5715 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.172
+198.51.100.247 - - [04/Dec/2026:06:54:58 +0100] "GET /api/stops/84 HTTP/1.1" 200 10337 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.013
+203.0.113.79 - - [04/Dec/2026:06:55:22 +0100] "GET /api/stops/18 HTTP/1.1" 200 21719 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.023
+198.51.100.68 - - [04/Dec/2026:06:55:30 +0100] "GET /api/stops/5922/departures?limit=20 HTTP/1.1" 200 17773 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.077
+203.0.113.126 - - [04/Dec/2026:06:55:45 +0100] "GET /api/lines/98/timetable HTTP/1.1" 200 17552 "-" "curl/8.11.0" rt=0.330
+203.0.113.32 - - [04/Dec/2026:06:56:09 +0100] "GET /api/stops/22 HTTP/1.1" 200 9021 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.033
+203.0.113.195 - - [04/Dec/2026:06:56:16 +0100] "GET /api/stops/24 HTTP/1.1" 200 10715 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.031
+203.0.113.93 - - [04/Dec/2026:06:56:56 +0100] "GET /api/stops/2438/departures?limit=5 HTTP/1.1" 200 6736 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.106
+198.51.100.153 - - [04/Dec/2026:06:57:16 +0100] "GET /api/stops/2544/departures?limit=5 HTTP/1.1" 200 16141 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.066
+203.0.113.43 - - [04/Dec/2026:06:57:36 +0100] "GET /api/trips/19d97a7d-e7f3-446b-ba07-02f663e30f33 HTTP/1.1" 200 10729 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.337
+203.0.113.184 - - [04/Dec/2026:06:58:10 +0100] "DELETE /api/favourites/9771 HTTP/1.1" 204 - "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.076
+203.0.113.154 - - [04/Dec/2026:06:58:26 +0100] "GET /health HTTP/1.1" 200 10632 "-" "kube-probe/1.31"
+203.0.113.99 - - [04/Dec/2026:06:58:53 +0100] "GET /api/stops/73/departures?limit=10 HTTP/1.1" 200 6068 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.142
+203.0.113.121 - - [04/Dec/2026:06:59:30 +0100] "GET /api/stops/5299 HTTP/1.1" 200 605 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.026
+203.0.113.26 - - [04/Dec/2026:06:59:38 +0100] "GET /api/stops/7135/departures?limit=10 HTTP/1.1" 200 14112 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.113
+2001:db8::5210 - - [04/Dec/2026:07:00:13 +0100] "GET /api/trips/42b1bc35-f035-44a7-9645-c1d3652e8afb HTTP/1.1" 200 5079 "-" "BernMobil/3.2 (Android 14)" rt=0.031
+198.51.100.108 - - [04/Dec/2026:07:00:38 +0100] "GET /api/stations/CH:8547472/platforms HTTP/1.1" 200 14343 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.114
+2001:db8::b093 - - [04/Dec/2026:07:01:06 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 12116 "-" "BernMobil/3.2 (Android 14)" rt=0.172
+198.51.100.56 - - [04/Dec/2026:07:01:42 +0100] "GET /api/stops HTTP/1.1" 200 7101 "-" "curl/8.11.0" rt=0.276
+2001:db8::b72c - - [04/Dec/2026:07:02:16 +0100] "GET /api/stations/CH:8562381/platforms HTTP/1.1" 200 6533 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.170
+2001:db8::8d5b - - [04/Dec/2026:07:02:30 +0100] "GET /api/stops/9005/departures?limit=5 HTTP/1.1" 200 18623 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.149
+2001:db8::d505 - - [04/Dec/2026:07:03:02 +0100] "GET /health HTTP/1.1" 200 22658 "-" "kube-probe/1.31"
+203.0.113.13 - - [04/Dec/2026:07:03:22 +0100] "GET /api/stops/15 HTTP/1.1" 404 18223 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.030
+2001:db8::7d4e - - [04/Dec/2026:07:03:31 +0100] "GET /api/stations/CH:8512879/platforms HTTP/1.1" 200 20771 "-" "BernMobil/3.2 (Android 14)" rt=0.063
+198.51.100.192 - - [04/Dec/2026:07:04:04 +0100] "GET /api/trips/b77e778f-35f6-4f85-86bb-39d5e08a5b48 HTTP/1.1" 200 23054 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.112
+203.0.113.234 - - [04/Dec/2026:07:04:27 +0100] "GET /api/lines/9621/timetable HTTP/1.1" 200 5315 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.376
+2001:db8::9b75 - - [04/Dec/2026:07:04:43 +0100] "GET /api/lines/6796/timetable HTTP/1.1" 200 5694 "-" "curl/8.11.0" rt=0.492
+2001:db8::6109 - - [04/Dec/2026:07:05:04 +0100] "GET /api/stops/4497 HTTP/1.1" 200 21800 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.030
+198.51.100.77 - - [04/Dec/2026:07:05:10 +0100] "GET /api/search?q=fischerm%C3%A4tteli HTTP/1.1" 200 14871 "-" "BernMobil/3.2 (Android 14)" rt=0.091
+2001:db8::c681 - - [04/Dec/2026:07:05:38 +0100] "GET /api/stops/18 HTTP/1.1" 200 17598 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.036
+203.0.113.93 - - [04/Dec/2026:07:05:56 +0100] "GET /health HTTP/1.1" 200 10320 "-" "kube-probe/1.31"
+203.0.113.108 - - [04/Dec/2026:07:06:04 +0100] "GET /api/lines/9208/timetable HTTP/1.1" 200 16667 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.657
+198.51.100.175 - - [04/Dec/2026:07:06:12 +0100] "GET /api/stops/34 HTTP/1.1" 200 2192 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.019
+2001:db8::93c4 - - [04/Dec/2026:07:06:50 +0100] "PUT /api/favourites/6104 HTTP/1.1" 200 17577 "-" "curl/8.11.0" rt=0.078
+203.0.113.37 - - [04/Dec/2026:07:07:12 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 1588 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.084
+198.51.100.130 - - [04/Dec/2026:07:07:27 +0100] "GET /api/disruptions HTTP/1.1" 200 20148 "-" "BernMobil/3.2 (Android 14)" rt=0.020
+203.0.113.183 - - [04/Dec/2026:07:07:30 +0100] "GET /api/stops HTTP/1.1" 200 11357 "-" "BernMobil/3.2 (Android 14)" rt=0.079
+203.0.113.110 - - [04/Dec/2026:07:07:40 +0100] "GET /health HTTP/1.1" 200 9682 "-" "kube-probe/1.31"
+198.51.100.69 - - [04/Dec/2026:07:07:42 +0100] "GET /api/stops/8853 HTTP/1.1" 200 6865 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.024
+198.51.100.161 - - [04/Dec/2026:07:08:05 +0100] "GET /api/stops/9908/departures?limit=10 HTTP/1.1" 200 10298 "-" "BernMobil/3.2 (Android 14)" rt=0.060
+198.51.100.19 - - [04/Dec/2026:07:08:29 +0100] "GET /api/stops/81/departures?limit=5 HTTP/1.1" 200 1320 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.116
+2001:db8::9a58 - - [04/Dec/2026:07:08:54 +0100] "GET /api/trips/eeb0cba4-65ae-4a14-8844-454359535717 HTTP/1.1" 500 17330 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.158
+198.51.100.4 - - [04/Dec/2026:07:09:25 +0100] "GET /api/disruptions HTTP/1.1" 404 15514 "-" "curl/8.11.0" rt=0.020
+203.0.113.44 - - [04/Dec/2026:07:09:53 +0100] "GET /api/stops/4268/departures?limit=20 HTTP/1.1" 200 20247 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.204
+2001:db8::7568 - - [04/Dec/2026:07:10:01 +0100] "GET /api/stops/5567/departures?limit=5 HTTP/1.1" 200 14696 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.130
+2001:db8::5322 - - [04/Dec/2026:07:10:11 +0100] "GET /api/stops/8006/departures?limit=10 HTTP/1.1" 200 338 "-" "BernMobil/3.2 (Android 14)" rt=0.110
+2001:db8::6b29 - - [04/Dec/2026:07:10:33 +0100] "POST /api/tickets HTTP/1.1" 400 20539 "-" "BernMobil/3.2 (iOS 18.1)" rt=5.010
+2001:db8::df6e - - [04/Dec/2026:07:10:51 +0100] "GET /api/stops/4868/departures?limit=20 HTTP/1.1" 200 11401 "-" "curl/8.11.0" rt=0.029
+198.51.100.232 - - [04/Dec/2026:07:11:10 +0100] "GET /api/stops/91 HTTP/1.1" 404 20603 "-" "curl/8.11.0" rt=0.026
+2001:db8::de98 - - [04/Dec/2026:07:11:34 +0100] "GET /api/stops/5982 HTTP/1.1" 200 4430 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.014
+198.51.100.196 - - [04/Dec/2026:07:11:47 +0100] "GET /api/stops/13 HTTP/1.1" 200 2029 "-" "BernMobil/3.2 (Android 14)" rt=0.026
+198.51.100.47 - - [04/Dec/2026:07:12:17 +0100] "GET /api/stops/6795/departures?limit=20 HTTP/1.1" 200 13837 "-" "curl/8.11.0" rt=0.056
+203.0.113.253 - - [04/Dec/2026:07:12:41 +0100] "GET /health HTTP/1.1" 503 1541 "-" "kube-probe/1.31"
+2001:db8::875e - - [04/Dec/2026:07:13:10 +0100] "GET /api/disruptions HTTP/1.1" 200 5113 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.050
+198.51.100.243 - - [04/Dec/2026:07:13:12 +0100] "GET /api/stops/3763/departures?limit=5 HTTP/1.1" 200 19760 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.124
+203.0.113.193 - - [04/Dec/2026:07:13:24 +0100] "POST /api/tickets HTTP/1.1" 201 19385 "-" "curl/8.11.0" rt=0.177
+2001:db8::2566 - - [04/Dec/2026:07:13:58 +0100] "GET /api/stops/3271/departures?limit=10 HTTP/1.1" 200 1488 "-" "BernMobil/3.2 (Android 14)" rt=0.030
+198.51.100.235 - - [04/Dec/2026:07:14:20 +0100] "GET /api/lines/37/timetable HTTP/1.1" 200 16925 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.288
+198.51.100.100 - - [04/Dec/2026:07:14:23 +0100] "GET /api/lines/7066/timetable HTTP/1.1" 200 19468 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.109
+198.51.100.80 - - [04/Dec/2026:07:15:01 +0100] "GET /api/stops/4172/departures?limit=20 HTTP/1.1" 200 5572 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.071
+203.0.113.62 - - [04/Dec/2026:07:15:16 +0100] "GET /api/stops/80/departures?limit=10 HTTP/1.1" 200 16998 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.069
+2001:db8::5f9b - - [04/Dec/2026:07:15:35 +0100] "DELETE /api/favourites/59 HTTP/1.1" 204 - "-" "curl/8.11.0" rt=0.060
+203.0.113.242 - - [04/Dec/2026:07:15:57 +0100] "GET /api/stops/65/departures?limit=5 HTTP/1.1" 200 4817 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.133
+203.0.113.17 - - [04/Dec/2026:07:16:17 +0100] "GET /api/tickets/031d4a48-188e-40fa-86e9-a92b9ffee5d8 HTTP/1.1" 200 8034 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.027
+2001:db8::d48 - - [04/Dec/2026:07:16:31 +0100] "GET /static/app.6624.js HTTP/1.1" 200 3200 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.004
+2001:db8::5ff0 - - [04/Dec/2026:07:16:50 +0100] "GET /api/trips/d7fb4430-7627-4734-aaad-1bdbc2b6eac6 HTTP/1.1" 200 18169 "-" "curl/8.11.0" rt=0.084
+198.51.100.205 - - [04/Dec/2026:07:17:18 +0100] "DELETE /api/favourites/28 HTTP/1.1" 204 - "-" "curl/8.11.0" rt=0.039
+203.0.113.77 - - [04/Dec/2026:07:17:39 +0100] "GET /api/stops/5048/departures?limit=5 HTTP/1.1" 200 22832 "-" "curl/8.11.0" rt=0.132
+203.0.113.151 - - [04/Dec/2026:07:18:01 +0100] "GET /api/stops/21 HTTP/1.1" 200 20586 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.020
+203.0.113.101 - - [04/Dec/2026:07:18:31 +0100] "GET /api/trips/c22cbc7d-9250-4e37-a242-5a454cd68729 HTTP/1.1" 200 15235 "-" "BernMobil/3.2 (Android 14)" rt=0.070
+198.51.100.145 - - [04/Dec/2026:07:18:51 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 3220 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.385
+198.51.100.111 - - [04/Dec/2026:07:18:55 +0100] "GET /api/stops/7572/departures?limit=10 HTTP/1.1" 200 15652 "-" "curl/8.11.0" rt=0.027
+2001:db8::72fb - - [04/Dec/2026:07:19:06 +0100] "POST /api/tickets HTTP/1.1" 201 19006 "-" "curl/8.11.0" rt=1.227
+203.0.113.121 - - [04/Dec/2026:07:19:23 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 22509 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.167
+203.0.113.43 - - [04/Dec/2026:07:19:51 +0100] "GET /api/disruptions HTTP/1.1" 200 8017 "-" "BernMobil/3.2 (Android 14)" rt=0.042
+2001:db8::7752 - - [04/Dec/2026:07:20:23 +0100] "GET /api/stops HTTP/1.1" 200 21526 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.041
+198.51.100.99 - - [04/Dec/2026:07:20:46 +0100] "POST /api/tickets HTTP/1.1" 201 17562 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.590
+198.51.100.178 - - [04/Dec/2026:07:20:53 +0100] "GET /api/lines/8265/timetable HTTP/1.1" 200 7647 "-" "curl/8.11.0" rt=0.590
+198.51.100.90 - - [04/Dec/2026:07:21:26 +0100] "GET /api/lines HTTP/1.1" 200 3995 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.014
+203.0.113.191 - - [04/Dec/2026:07:21:34 +0100] "GET /api/disruptions HTTP/1.1" 200 17224 "-" "BernMobil/3.2 (Android 14)" rt=0.030
+203.0.113.90 - - [04/Dec/2026:07:22:14 +0100] "GET /api/stops/1134 HTTP/1.1" 200 18113 "-" "BernMobil/3.2 (Android 14)" rt=0.033
+198.51.100.185 - - [04/Dec/2026:07:22:20 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 4382 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.222
+203.0.113.190 - - [04/Dec/2026:07:22:51 +0100] "GET /api/lines/2607/timetable HTTP/1.1" 200 11489 "-" "BernMobil/3.2 (Android 14)" rt=0.741
+198.51.100.38 - - [04/Dec/2026:07:23:04 +0100] "GET /api/stops/2919 HTTP/1.1" 200 22328 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.014
+2001:db8::5253 - - [04/Dec/2026:07:23:26 +0100] "GET /api/trips/ba15cc10-1233-4a5e-8a7d-57876e8c194a HTTP/1.1" 200 10580 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.042
+2001:db8::d489 - - [04/Dec/2026:07:23:49 +0100] "GET /api/lines/70/timetable HTTP/1.1" 200 1771 "-" "curl/8.11.0" rt=0.763
+2001:db8::d70a - - [04/Dec/2026:07:24:00 +0100] "GET /api/stops/90 HTTP/1.1" 200 7561 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.039
+203.0.113.228 - - [04/Dec/2026:07:24:08 +0100] "GET /api/stops/31/departures?limit=5 HTTP/1.1" 200 13807 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.123
+203.0.113.26 - - [04/Dec/2026:07:24:31 +0100] "GET /api/stops/6200/departures?limit=5 HTTP/1.1" 200 9207 "-" "curl/8.11.0" rt=0.021
+2001:db8::7ea6 - - [04/Dec/2026:07:25:05 +0100] "GET /api/stops/92/departures?limit=5 HTTP/1.1" 200 8424 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.062
+198.51.100.204 - - [04/Dec/2026:07:25:17 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 4812 "-" "BernMobil/3.2 (Android 14)" rt=0.388
+203.0.113.80 - - [04/Dec/2026:07:25:40 +0100] "GET /api/stops/5912/departures?limit=20 HTTP/1.1" 200 21600 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.066
+203.0.113.44 - - [04/Dec/2026:07:25:42 +0100] "GET /api/stops/24/departures?limit=20 HTTP/1.1" 200 5550 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.070
+203.0.113.126 - - [04/Dec/2026:07:26:05 +0100] "GET /health HTTP/1.1" 200 6048 "-" "kube-probe/1.31"
+203.0.113.48 - - [04/Dec/2026:07:26:37 +0100] "GET /api/stops/69 HTTP/1.1" 200 14117 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.036
+2001:db8::a978 - - [04/Dec/2026:07:27:15 +0100] "GET /api/search?q=brunnadernstrasse HTTP/1.1" 200 20727 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.264
+198.51.100.16 - - [04/Dec/2026:07:27:44 +0100] "GET /api/stops/6474/departures?limit=5 HTTP/1.1" 200 14741 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.029
+198.51.100.142 - - [04/Dec/2026:07:27:46 +0100] "GET /api/trips/424e5017-24e0-4cf3-91e7-7d29bfbed731 HTTP/1.1" 200 23328 "-" "curl/8.11.0" rt=0.028
+203.0.113.199 - - [04/Dec/2026:07:27:57 +0100] "GET /api/stations/CH:8547867/platforms HTTP/1.1" 200 3982 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.122
+2001:db8::ac04 - - [04/Dec/2026:07:28:14 +0100] "GET /api/stops/4/departures?limit=10 HTTP/1.1" 200 13392 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.108
+2001:db8::f792 - - [04/Dec/2026:07:28:18 +0100] "GET /api/stops/7468/departures?limit=20 HTTP/1.1" 200 14420 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.147
+198.51.100.22 - - [04/Dec/2026:07:28:43 +0100] "GET /api/stops HTTP/1.1" 500 1319 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.103
+203.0.113.97 - - [04/Dec/2026:07:29:13 +0100] "GET /api/tickets/7d0d2f70-afbe-4c21-b2eb-b4030bf89450 HTTP/1.1" 200 10222 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.029
+2001:db8::d1f5 - - [04/Dec/2026:07:29:38 +0100] "GET /health HTTP/1.1" 200 21790 "-" "kube-probe/1.31"
+2001:db8::213d - - [04/Dec/2026:07:29:44 +0100] "GET /api/stops/55 HTTP/1.1" 200 531 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.038
+2001:db8::60f1 - - [04/Dec/2026:07:29:51 +0100] "GET /api/stops/4/departures?limit=10 HTTP/1.1" 200 2956 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.105
+2001:db8::60f3 - - [04/Dec/2026:07:30:11 +0100] "GET /api/stops/6981/departures?limit=5 HTTP/1.1" 200 13079 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.134
+2001:db8::a9d5 - - [04/Dec/2026:07:30:30 +0100] "GET /api/tickets/9e4bd640-cf20-435f-8507-9bd5c78d7f73 HTTP/1.1" 200 17693 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.038
+198.51.100.74 - - [04/Dec/2026:07:31:05 +0100] "GET /api/disruptions HTTP/1.1" 200 22304 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.032
+2001:db8::457d - - [04/Dec/2026:07:31:12 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 19112 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.326
+198.51.100.229 - - [04/Dec/2026:07:31:23 +0100] "GET /api/stops/76 HTTP/1.1" 200 23978 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.027
+2001:db8::9326 - - [04/Dec/2026:07:31:52 +0100] "GET /api/search?q=bahnhof HTTP/1.1" 200 2332 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.291
+2001:db8::4bae - - [04/Dec/2026:07:32:06 +0100] "GET /static/app.3655.js HTTP/1.1" 200 3497 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.004
+198.51.100.99 - - [04/Dec/2026:07:32:27 +0100] "GET /api/stops/4407 HTTP/1.1" 200 6718 "-" "BernMobil/3.2 (Android 14)" rt=0.032
+203.0.113.100 - - [04/Dec/2026:07:32:49 +0100] "GET /api/lines/97/timetable HTTP/1.1" 200 20659 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.782
+2001:db8::1daf - - [04/Dec/2026:07:33:16 +0100] "GET /api/search?q=brunnadernstrasse HTTP/1.1" 200 9370 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.309
+2001:db8::b83b - - [04/Dec/2026:07:33:19 +0100] "GET /api/tickets/1ee0b3bf-d3a4-47a4-9146-fb9cee03ff1d HTTP/1.1" 500 13642 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.079
+198.51.100.86 - - [04/Dec/2026:07:33:26 +0100] "GET /static/app.7717.js HTTP/1.1" 200 15301 "-" "BernMobil/3.2 (Android 14)" rt=0.003
+2001:db8::8bc8 - - [04/Dec/2026:07:33:33 +0100] "GET /api/stops/62/departures?limit=5 HTTP/1.1" 200 8602 "-" "BernMobil/3.2 (Android 14)" rt=0.117
+203.0.113.62 - - [04/Dec/2026:07:33:59 +0100] "GET /api/stops/5575 HTTP/1.1" 200 14329 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.031
+203.0.113.83 - - [04/Dec/2026:07:34:02 +0100] "GET /api/tickets/6b2c3ce9-c13a-4728-b8cc-6e5c306fbf0d HTTP/1.1" 200 4206 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.028
+2001:db8::a8dc - - [04/Dec/2026:07:34:38 +0100] "GET /api/stops/5778/departures?limit=20 HTTP/1.1" 200 14050 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.035
+203.0.113.44 - - [04/Dec/2026:07:34:51 +0100] "GET /health HTTP/1.1" 500 7616 "-" "kube-probe/1.31"
+203.0.113.26 - - [04/Dec/2026:07:35:09 +0100] "GET /api/search?q=bahnhof HTTP/1.1" 200 691 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.258
+198.51.100.74 - - [04/Dec/2026:07:35:28 +0100] "GET /api/stops/6501/departures?limit=10 HTTP/1.1" 200 20624 "-" "BernMobil/3.2 (Android 14)" rt=0.103
+198.51.100.226 - - [04/Dec/2026:07:35:59 +0100] "GET /api/trips/614e0eb5-0791-4a99-87e5-db12cd3b7f49 HTTP/1.1" 200 16219 "-" "curl/8.11.0" rt=0.041
+198.51.100.141 - - [04/Dec/2026:07:36:38 +0100] "GET /api/lines/60/timetable HTTP/1.1" 200 4206 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.648
+203.0.113.183 - - [04/Dec/2026:07:36:48 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 502 22762 "-" "BernMobil/3.2 (Android 14)" rt=1.313
+198.51.100.139 - - [04/Dec/2026:07:37:20 +0100] "GET /api/stops HTTP/1.1" 200 20172 "-" "curl/8.11.0" rt=0.074
+198.51.100.254 - - [04/Dec/2026:07:37:33 +0100] "GET /api/lines HTTP/1.1" 200 363 "-" "BernMobil/3.2 (Android 14)" rt=0.023
+2001:db8::ce7d - - [04/Dec/2026:07:37:35 +0100] "GET /api/lines/68/timetable HTTP/1.1" 200 17828 "-" "BernMobil/3.2 (Android 14)" rt=0.593
+198.51.100.71 - - [04/Dec/2026:07:37:51 +0100] "GET /api/stops/9201/departures?limit=20 HTTP/1.1" 200 12533 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.092
+203.0.113.161 - - [04/Dec/2026:07:38:10 +0100] "GET /api/stops/84/departures?limit=5 HTTP/1.1" 200 1128 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.147
+203.0.113.118 - - [04/Dec/2026:07:38:38 +0100] "GET /api/disruptions HTTP/1.1" 200 22800 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.054
+2001:db8::f7f2 - - [04/Dec/2026:07:39:13 +0100] "GET /api/lines HTTP/1.1" 429 2438 "-" "curl/8.11.0" rt=0.027
+2001:db8::e147 - - [04/Dec/2026:07:39:23 +0100] "GET /api/stops/8099/departures?limit=5 HTTP/1.1" 200 23667 "-" "curl/8.11.0" rt=0.039
+198.51.100.233 - - [04/Dec/2026:07:40:01 +0100] "GET /api/stations/CH:8549636/platforms HTTP/1.1" 200 9413 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.025
+2001:db8::4109 - - [04/Dec/2026:07:40:04 +0100] "GET /api/stops/1423/departures?limit=20 HTTP/1.1" 200 1453 "-" "BernMobil/3.2 (Android 14)" rt=0.088
+198.51.100.113 - - [04/Dec/2026:07:40:40 +0100] "GET /api/stops/16 HTTP/1.1" 200 20197 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.037
+203.0.113.227 - - [04/Dec/2026:07:41:09 +0100] "GET /api/tickets/9b066c14-fa47-4837-a17f-9263cbb5ea2a HTTP/1.1" 200 8926 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.032
+203.0.113.64 - - [04/Dec/2026:07:41:15 +0100] "GET /api/stops/9836 HTTP/1.1" 200 8393 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.036
+2001:db8::bbf2 - - [04/Dec/2026:07:41:50 +0100] "GET /api/lines HTTP/1.1" 200 23215 "-" "BernMobil/3.2 (Android 14)" rt=0.024
+203.0.113.85 - - [04/Dec/2026:07:42:22 +0100] "GET /api/stops/9487 HTTP/1.1" 200 1736 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.007
+203.0.113.146 - - [04/Dec/2026:07:42:30 +0100] "GET /api/stops/6421 HTTP/1.1" 200 10181 "-" "BernMobil/3.2 (Android 14)" rt=0.038
+198.51.100.73 - - [04/Dec/2026:07:42:41 +0100] "GET /api/stops/32/departures?limit=10 HTTP/1.1" 200 19369 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.083
+198.51.100.138 - - [04/Dec/2026:07:42:46 +0100] "GET /api/lines/3909/timetable HTTP/1.1" 200 17238 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.533
+2001:db8::f5c4 - - [04/Dec/2026:07:43:01 +0100] "GET /api/stops HTTP/1.1" 200 7251 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.083
+198.51.100.119 - - [04/Dec/2026:07:43:24 +0100] "GET /api/lines HTTP/1.1" 200 14868 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.022
+2001:db8::390d - - [04/Dec/2026:07:43:36 +0100] "GET /api/lines/98/timetable HTTP/1.1" 200 23188 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.820
+203.0.113.8 - - [04/Dec/2026:07:44:13 +0100] "GET /api/stops/1257/departures?limit=5 HTTP/1.1" 200 3041 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.044
+2001:db8::2a83 - - [04/Dec/2026:07:44:39 +0100] "GET /api/stops/4790 HTTP/1.1" 200 19740 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.030
+198.51.100.165 - - [04/Dec/2026:07:44:47 +0100] "GET /api/stops/3539 HTTP/1.1" 200 4839 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.038
+203.0.113.162 - - [04/Dec/2026:07:45:24 +0100] "GET /api/stops/9594 HTTP/1.1" 200 16723 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.021
+203.0.113.139 - - [04/Dec/2026:07:45:52 +0100] "GET /api/stops HTTP/1.1" 404 1861 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.037
+2001:db8::ed92 - - [04/Dec/2026:07:46:02 +0100] "GET /api/lines/49/timetable HTTP/1.1" 200 15026 "-" "curl/8.11.0" rt=0.149
+2001:db8::8407 - - [04/Dec/2026:07:46:06 +0100] "GET /api/lines/1961/timetable HTTP/1.1" 200 11746 "-" "curl/8.11.0" rt=0.548
+2001:db8::45cc - - [04/Dec/2026:07:46:23 +0100] "GET /health HTTP/1.1" 400 1821 "-" "kube-probe/1.31"
+203.0.113.118 - - [04/Dec/2026:07:46:39 +0100] "GET /api/trips/7f4bb99c-afbd-4dff-b7af-3783d23587b0 HTTP/1.1" 401 2063 "-" "curl/8.11.0" rt=0.107
+203.0.113.10 - - [04/Dec/2026:07:46:51 +0100] "GET /api/tickets/cb8a2b6c-ca7c-46c1-8c89-1ce4a526f870 HTTP/1.1" 200 7149 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.020
+2001:db8::8479 - - [04/Dec/2026:07:46:55 +0100] "GET /api/stops/3853/departures?limit=10 HTTP/1.1" 200 16165 "-" "BernMobil/3.2 (Android 14)" rt=0.038
+2001:db8::2f01 - - [04/Dec/2026:07:47:19 +0100] "GET /api/disruptions HTTP/1.1" 200 23834 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.021
+2001:db8::586e - - [04/Dec/2026:07:47:24 +0100] "GET /api/lines/1216/timetable HTTP/1.1" 200 12057 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.084
+198.51.100.61 - - [04/Dec/2026:07:47:30 +0100] "GET /api/stations/CH:8567971/platforms HTTP/1.1" 200 20072 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.068
+2001:db8::3fd1 - - [04/Dec/2026:07:47:32 +0100] "GET /api/lines/65/timetable HTTP/1.1" 200 20949 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.590
+203.0.113.40 - - [04/Dec/2026:07:47:46 +0100] "GET /api/search?q=brunnadernstrasse HTTP/1.1" 404 19179 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.085
+198.51.100.65 - - [04/Dec/2026:07:47:52 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 13344 "-" "BernMobil/3.2 (Android 14)" rt=0.079
+198.51.100.136 - - [04/Dec/2026:07:48:02 +0100] "GET /api/stops/37/departures?limit=20 HTTP/1.1" 500 19573 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.210
+203.0.113.153 - - [04/Dec/2026:07:48:39 +0100] "GET /static/app.8350.js HTTP/1.1" 429 1442 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.004
+203.0.113.89 - - [04/Dec/2026:07:48:50 +0100] "GET /api/disruptions HTTP/1.1" 200 9488 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.058
+2001:db8::8098 - - [04/Dec/2026:07:49:11 +0100] "GET /api/lines HTTP/1.1" 200 17519 "-" "BernMobil/3.2 (Android 14)" rt=0.028
+198.51.100.193 - - [04/Dec/2026:07:49:23 +0100] "GET /api/disruptions HTTP/1.1" 200 20621 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.037
+2001:db8::34c1 - - [04/Dec/2026:07:49:42 +0100] "GET /api/lines/40/timetable HTTP/1.1" 200 21498 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.107
+198.51.100.171 - - [04/Dec/2026:07:50:21 +0100] "GET /api/trips/00d00003-5074-488c-af89-6e4c4c80685b HTTP/1.1" 200 16476 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.030
+203.0.113.21 - - [04/Dec/2026:07:50:34 +0100] "GET /api/lines/9109/timetable HTTP/1.1" 400 23021 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.242
+203.0.113.233 - - [04/Dec/2026:07:51:03 +0100] "GET /api/stops/39/departures?limit=10 HTTP/1.1" 200 4969 "-" "curl/8.11.0" rt=0.139
+203.0.113.217 - - [04/Dec/2026:07:51:19 +0100] "GET /api/trips/0f8410e0-f3ea-4a51-a4bc-087210a10876 HTTP/1.1" 200 6373 "-" "BernMobil/3.2 (Android 14)" rt=0.017
+203.0.113.121 - - [04/Dec/2026:07:51:25 +0100] "GET /api/tickets/4f0ae051-59f5-49ff-ac94-bb4770bb6f96 HTTP/1.1" 200 18162 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.031
+203.0.113.183 - - [04/Dec/2026:07:51:29 +0100] "GET /api/stations/CH:8544911/platforms HTTP/1.1" 500 19320 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.156
+198.51.100.140 - - [04/Dec/2026:07:52:06 +0100] "GET /api/trips/3dd7084c-9663-446d-81cd-e6f01c31843c HTTP/1.1" 200 15851 "-" "curl/8.11.0" rt=0.053
+198.51.100.214 - - [04/Dec/2026:07:52:43 +0100] "GET /api/stops/1979 HTTP/1.1" 200 14397 "-" "BernMobil/3.2 (Android 14)" rt=0.020
+203.0.113.132 - - [04/Dec/2026:07:53:09 +0100] "GET /api/stops/7072/departures?limit=20 HTTP/1.1" 200 22589 "-" "curl/8.11.0" rt=0.093
+203.0.113.236 - - [04/Dec/2026:07:53:44 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 22086 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.113
+203.0.113.39 - - [04/Dec/2026:07:53:59 +0100] "GET /api/disruptions HTTP/1.1" 200 4701 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.112
+2001:db8::40b5 - - [04/Dec/2026:07:54:21 +0100] "GET /api/disruptions HTTP/1.1" 200 21562 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.021
+2001:db8::a9b8 - - [04/Dec/2026:07:54:56 +0100] "GET /health HTTP/1.1" 200 23362 "-" "kube-probe/1.31"
+198.51.100.48 - - [04/Dec/2026:07:55:17 +0100] "GET /health HTTP/1.1" 200 23569 "-" "kube-probe/1.31"
+198.51.100.188 - - [04/Dec/2026:07:55:30 +0100] "GET /api/stations/CH:8569214/platforms HTTP/1.1" 200 9832 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.125
+198.51.100.241 - - [04/Dec/2026:07:55:31 +0100] "GET /api/trips/dd2e5f23-d5e7-4086-82d8-858462d771b9 HTTP/1.1" 502 23122 "-" "BernMobil/3.2 (Android 14)" rt=-
+203.0.113.23 - - [04/Dec/2026:07:55:36 +0100] "GET /api/stops HTTP/1.1" 401 8612 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.032
+198.51.100.69 - - [04/Dec/2026:07:56:16 +0100] "GET /api/stops/85 HTTP/1.1" 200 13066 "-" "curl/8.11.0" rt=0.023
+203.0.113.13 - - [04/Dec/2026:07:56:38 +0100] "GET /api/search?q=guisanplatz HTTP/1.1" 200 4913 "-" "BernMobil/3.2 (Android 14)" rt=0.337
+198.51.100.227 - - [04/Dec/2026:07:57:17 +0100] "GET /api/trips/9076a7d0-a747-4e33-97f5-1554a6d11007 HTTP/1.1" 200 9476 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.025
+203.0.113.251 - - [04/Dec/2026:07:57:28 +0100] "GET /api/trips/11cee8bb-65e4-4153-b1b9-2d35d12307e7 HTTP/1.1" 200 22917 "-" "BernMobil/3.2 (Android 14)" rt=0.063
+203.0.113.189 - - [04/Dec/2026:07:57:38 +0100] "GET /api/lines/9808/timetable HTTP/1.1" 200 21958 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.502
+2001:db8::2498 - - [04/Dec/2026:07:58:00 +0100] "GET /api/search?q=guisanplatz HTTP/1.1" 429 2145 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.092
+2001:db8::47d1 - - [04/Dec/2026:07:58:03 +0100] "GET /api/stops/2286/departures?limit=5 HTTP/1.1" 200 1369 "-" "BernMobil/3.2 (Android 14)" rt=0.080
+2001:db8::8ab7 - - [04/Dec/2026:07:58:19 +0100] "GET /api/lines/90/timetable HTTP/1.1" 200 15521 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.742
+198.51.100.48 - - [04/Dec/2026:07:58:36 +0100] "GET /api/trips/b63ed1d7-c3ab-4536-b743-7d2ee4f9cd20 HTTP/1.1" 200 21005 "-" "curl/8.11.0" rt=0.081
+203.0.113.12 - - [04/Dec/2026:07:59:07 +0100] "GET /api/stops/51 HTTP/1.1" 200 19506 "-" "BernMobil/3.2 (Android 14)" rt=0.039
+198.51.100.164 - - [04/Dec/2026:07:59:13 +0100] "GET /health HTTP/1.1" 200 191 "-" "kube-probe/1.31"
+2001:db8::28de - - [04/Dec/2026:07:59:44 +0100] "GET /api/stops/89 HTTP/1.1" 200 13329 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.005
+2001:db8::e11f - - [04/Dec/2026:07:59:56 +0100] "GET /api/stations/CH:8598949/platforms HTTP/1.1" 200 5573 "-" "curl/8.11.0" rt=0.151
+2001:db8::785 - - [04/Dec/2026:08:00:05 +0100] "GET /api/stops HTTP/1.1" 200 20830 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.070
+198.51.100.84 - - [04/Dec/2026:08:00:24 +0100] "GET /api/stops/33/departures?limit=20 HTTP/1.1" 500 16188 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.140
+203.0.113.51 - - [04/Dec/2026:08:00:30 +0100] "GET /api/stops/6 HTTP/1.1" 200 3160 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.009
+198.51.100.147 - - [04/Dec/2026:08:00:46 +0100] "GET /api/stops/3922/departures?limit=20 HTTP/1.1" 200 15735 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.148
+2001:db8::7e2c - - [04/Dec/2026:08:01:11 +0100] "GET /api/stations/CH:8558109/platforms HTTP/1.1" 200 14663 "-" "BernMobil/3.2 (Android 14)" rt=0.067
+2001:db8::dd8e - - [04/Dec/2026:08:01:21 +0100] "GET /api/stops/57 HTTP/1.1" 200 15054 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.040
+198.51.100.85 - - [04/Dec/2026:08:01:55 +0100] "GET /api/stops/36/departures?limit=10 HTTP/1.1" 200 18202 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.104
+203.0.113.13 - - [04/Dec/2026:08:02:08 +0100] "GET /api/stops/90 HTTP/1.1" 200 7238 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.009
+198.51.100.225 - - [04/Dec/2026:08:02:45 +0100] "GET /api/stops/5374/departures?limit=20 HTTP/1.1" 200 21756 "-" "BernMobil/3.2 (Android 14)" rt=0.120
+203.0.113.145 - - [04/Dec/2026:08:02:58 +0100] "GET /api/stops/9462/departures?limit=20 HTTP/1.1" 200 15843 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.063
+203.0.113.225 - - [04/Dec/2026:08:03:20 +0100] "GET /api/tickets/92833bc1-3fe6-4134-a46b-36d9d542c2a5 HTTP/1.1" 200 19705 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.012
+2001:db8::94fd - - [04/Dec/2026:08:03:24 +0100] "GET /api/trips/55029408-42a6-491a-88d2-fe5d207c496f HTTP/1.1" 200 10535 "-" "BernMobil/3.2 (Android 14)" rt=0.036
+203.0.113.200 - - [04/Dec/2026:08:03:33 +0100] "GET /api/stops/27/departures?limit=10 HTTP/1.1" 200 7442 "-" "BernMobil/3.2 (Android 14)" rt=0.080
+198.51.100.226 - - [04/Dec/2026:08:03:56 +0100] "GET /api/disruptions HTTP/1.1" 200 11935 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.057
+2001:db8::19e8 - - [04/Dec/2026:08:04:26 +0100] "GET /api/disruptions HTTP/1.1" 200 5841 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.014
+198.51.100.251 - - [04/Dec/2026:08:04:34 +0100] "GET /api/disruptions HTTP/1.1" 400 20136 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.031
+203.0.113.4 - - [04/Dec/2026:08:05:06 +0100] "GET /api/stops/12/departures?limit=5 HTTP/1.1" 404 20492 "-" "BernMobil/3.2 (Android 14)" rt=0.065
+198.51.100.109 - - [04/Dec/2026:08:05:42 +0100] "GET /health HTTP/1.1" 200 3312 "-" "kube-probe/1.31"
+203.0.113.10 - - [04/Dec/2026:08:05:57 +0100] "GET /api/stops/8890 HTTP/1.1" 200 7611 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.028
+198.51.100.181 - - [04/Dec/2026:08:06:29 +0100] "GET /api/lines HTTP/1.1" 200 21804 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.022
+2001:db8::4f37 - - [04/Dec/2026:08:06:32 +0100] "GET /api/disruptions HTTP/1.1" 200 21829 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.332
+2001:db8::77e8 - - [04/Dec/2026:08:07:04 +0100] "GET /api/search?q=guisanplatz HTTP/1.1" 200 19862 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.338
+198.51.100.15 - - [04/Dec/2026:08:07:44 +0100] "GET /api/stops/56/departures?limit=20 HTTP/1.1" 200 13922 "-" "curl/8.11.0" rt=0.050
+203.0.113.149 - - [04/Dec/2026:08:07:58 +0100] "GET /api/search?q=brunnadernstrasse HTTP/1.1" 200 14052 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.293
+2001:db8::d3c5 - - [04/Dec/2026:08:08:14 +0100] "GET /static/app.61.js HTTP/1.1" 200 23874 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.007
+2001:db8::61e3 - - [04/Dec/2026:08:08:54 +0100] "GET /api/stops/9693/departures?limit=10 HTTP/1.1" 200 9475 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.080
+203.0.113.185 - - [04/Dec/2026:08:09:12 +0100] "GET /api/search?q=guisanplatz HTTP/1.1" 200 8919 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.161
+198.51.100.105 - - [04/Dec/2026:08:09:31 +0100] "GET /api/lines HTTP/1.1" 200 3778 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.025
+203.0.113.8 - - [04/Dec/2026:08:09:32 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 15903 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.391
+2001:db8::11b5 - - [04/Dec/2026:08:09:51 +0100] "GET /api/search?q=fischerm%C3%A4tteli HTTP/1.1" 200 15010 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.342
+2001:db8::a4 - - [04/Dec/2026:08:10:04 +0100] "GET /api/stops/23 HTTP/1.1" 200 22996 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.011
+2001:db8::1096 - - [04/Dec/2026:08:10:11 +0100] "GET /api/lines HTTP/1.1" 200 13760 "-" "BernMobil/3.2 (Android 14)" rt=0.015
+2001:db8::4681 - - [04/Dec/2026:08:10:22 +0100] "GET /api/stops HTTP/1.1" 200 14922 "-" "curl/8.11.0" rt=0.079
+203.0.113.20 - - [04/Dec/2026:08:10:33 +0100] "GET /api/tickets/599d8feb-8f27-4678-b4b2-5d31ac8e5dfe HTTP/1.1" 200 21136 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.026
+203.0.113.193 - - [04/Dec/2026:08:11:03 +0100] "GET /api/stations/CH:8534799/platforms HTTP/1.1" 200 14447 "-" "curl/8.11.0" rt=0.039
+2001:db8::80f9 - - [04/Dec/2026:08:11:43 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 9749 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.223
+198.51.100.55 - - [04/Dec/2026:08:12:14 +0100] "GET /static/app.30.js HTTP/1.1" 200 17908 "-" "curl/8.11.0" rt=0.008
+2001:db8::d820 - - [04/Dec/2026:08:12:54 +0100] "GET /api/stations/CH:8583840/platforms HTTP/1.1" 200 21578 "-" "curl/8.11.0" rt=0.061
+203.0.113.66 - - [04/Dec/2026:08:13:12 +0100] "DELETE /api/favourites/6678 HTTP/1.1" 204 - "-" "BernMobil/3.2 (iOS 18.1)" rt=0.074
+2001:db8::9307 - - [04/Dec/2026:08:13:21 +0100] "GET /api/lines/5969/timetable HTTP/1.1" 200 6948 "-" "BernMobil/3.2 (Android 14)" rt=0.226
+198.51.100.201 - - [04/Dec/2026:08:13:43 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 200 13408 "-" "BernMobil/3.2 (Android 14)" rt=0.239
+2001:db8::1086 - - [04/Dec/2026:08:14:01 +0100] "GET /api/stops HTTP/1.1" 200 18383 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.616
+203.0.113.53 - - [04/Dec/2026:08:14:26 +0100] "GET /api/stations/CH:8563033/platforms HTTP/1.1" 401 11026 "-" "BernMobil/3.2 (Android 14)" rt=0.146
+203.0.113.66 - - [04/Dec/2026:08:14:42 +0100] "GET /api/stops/6390/departures?limit=10 HTTP/1.1" 200 14154 "-" "curl/8.11.0" rt=0.142
+2001:db8::fdf3 - - [04/Dec/2026:08:14:44 +0100] "POST /api/tickets HTTP/1.1" 201 7619 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.336
+2001:db8::541f - - [04/Dec/2026:08:15:10 +0100] "GET /api/trips/52b872b3-f214-44ac-93c0-e5817d540cce HTTP/1.1" 200 23727 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.065
+203.0.113.210 - - [04/Dec/2026:08:15:16 +0100] "GET /api/search?q=bahnhof HTTP/1.1" 200 17024 "-" "curl/8.11.0" rt=0.093
+203.0.113.226 - - [04/Dec/2026:08:15:24 +0100] "GET /api/search?q=bahnhof HTTP/1.1" 200 19570 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.365
+198.51.100.116 - - [04/Dec/2026:08:15:27 +0100] "GET /api/tickets/5e0d7c98-a64c-4f33-8e82-0383c3fb26d3 HTTP/1.1" 401 22282 "-" "BernMobil/3.2 (Android 14)" rt=0.352
+2001:db8::2502 - - [04/Dec/2026:08:15:36 +0100] "DELETE /api/favourites/47 HTTP/1.1" 204 - "-" "BernMobil/3.2 (Android 14)" rt=0.046
+198.51.100.56 - - [04/Dec/2026:08:15:43 +0100] "GET /api/lines/8554/timetable HTTP/1.1" 200 661 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.897
+198.51.100.139 - - [04/Dec/2026:08:16:23 +0100] "GET /api/stops/61 HTTP/1.1" 200 17863 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.010
+203.0.113.160 - - [04/Dec/2026:08:16:24 +0100] "GET /api/search?q=wankdorf HTTP/1.1" 500 2527 "-" "curl/8.11.0" rt=0.233
+198.51.100.227 - - [04/Dec/2026:08:16:40 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 400 6872 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.217
+2001:db8::bc64 - - [04/Dec/2026:08:16:49 +0100] "POST /api/tickets HTTP/1.1" 201 5898 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.672
+2001:db8::c99 - - [04/Dec/2026:08:17:15 +0100] "GET /api/disruptions HTTP/1.1" 200 7278 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.015
+203.0.113.132 - - [04/Dec/2026:08:17:45 +0100] "PUT /api/favourites/84 HTTP/1.1" 200 22409 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.070
+203.0.113.29 - - [04/Dec/2026:08:18:24 +0100] "GET /api/stops/1213/departures?limit=5 HTTP/1.1" 200 9196 "-" "curl/8.11.0" rt=0.059
+198.51.100.194 - - [04/Dec/2026:08:18:52 +0100] "DELETE /api/favourites/67 HTTP/1.1" 204 - "-" "BernMobil/3.2 (iOS 18.1)" rt=0.039
+198.51.100.119 - - [04/Dec/2026:08:19:19 +0100] "GET /api/lines HTTP/1.1" 429 13383 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.018
+2001:db8::39c - - [04/Dec/2026:08:19:30 +0100] "GET /api/stops/3999/departures?limit=10 HTTP/1.1" 200 13557 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.051
+198.51.100.31 - - [04/Dec/2026:08:19:33 +0100] "GET /api/lines/50/timetable HTTP/1.1" 200 8102 "-" "curl/8.11.0" rt=0.217
+2001:db8::37a5 - - [04/Dec/2026:08:19:45 +0100] "GET /api/stops/78/departures?limit=5 HTTP/1.1" 200 6419 "-" "curl/8.11.0" rt=0.077
+2001:db8::db46 - - [04/Dec/2026:08:19:46 +0100] "GET /api/stations/CH:8565855/platforms HTTP/1.1" 200 3296 "-" "curl/8.11.0" rt=0.112
+198.51.100.51 - - [04/Dec/2026:08:20:15 +0100] "GET /health HTTP/1.1" 200 23420 "-" "kube-probe/1.31"
+2001:db8::803a - - [04/Dec/2026:08:20:26 +0100] "GET /health HTTP/1.1" 200 11248 "-" "kube-probe/1.31"
+2001:db8::a21b - - [04/Dec/2026:08:20:40 +0100] "GET /api/stops/6774/departures?limit=20 HTTP/1.1" 200 8297 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.076
+198.51.100.215 - - [04/Dec/2026:08:21:10 +0100] "GET /api/tickets/738cf233-e051-4d4f-b105-0ab78e67477f HTTP/1.1" 200 13015 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.040
+203.0.113.229 - - [04/Dec/2026:08:21:19 +0100] "GET /api/search?q=bahnhof HTTP/1.1" 200 4356 "-" "curl/8.11.0" rt=0.178
+203.0.113.189 - - [04/Dec/2026:08:21:48 +0100] "GET /api/stops/64/departures?limit=20 HTTP/1.1" 200 22625 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.074
+203.0.113.246 - - [04/Dec/2026:08:22:18 +0100] "GET /api/stops/54/departures?limit=5 HTTP/1.1" 200 15779 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.139
+2001:db8::aa5 - - [04/Dec/2026:08:22:37 +0100] "GET /api/stops/17 HTTP/1.1" 200 6891 "-" "BernMobil/3.2 (Android 14)" rt=0.035
+2001:db8::735e - - [04/Dec/2026:08:22:59 +0100] "POST /api/tickets HTTP/1.1" 201 10131 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.659
+198.51.100.6 - - [04/Dec/2026:08:23:32 +0100] "GET /api/search?q=bern%20bahnhof HTTP/1.1" 200 17437 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.216
+2001:db8::d375 - - [04/Dec/2026:08:24:04 +0100] "GET /api/stops/2 HTTP/1.1" 200 15761 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.021
+203.0.113.162 - - [04/Dec/2026:08:24:24 +0100] "GET /api/stops/6943/departures?limit=20 HTTP/1.1" 200 16911 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.087
+2001:db8::b72e - - [04/Dec/2026:08:24:46 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 1439 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.221
+198.51.100.50 - - [04/Dec/2026:08:24:58 +0100] "GET /api/trips/cf491f0a-ecce-4673-b8d4-05bdae1bdaf9 HTTP/1.1" 200 1045 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.086
+198.51.100.206 - - [04/Dec/2026:08:25:24 +0100] "GET /api/stops/5622/departures?limit=10 HTTP/1.1" 200 7202 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.051
+198.51.100.154 - - [04/Dec/2026:08:25:36 +0100] "GET /api/lines/98/timetable HTTP/1.1" 200 13361 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.220
+203.0.113.87 - - [04/Dec/2026:08:26:06 +0100] "GET /api/tickets/f67e0dd8-cdd1-400d-ab4f-694bed190e2d HTTP/1.1" 200 6266 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.025
+203.0.113.245 - - [04/Dec/2026:08:26:20 +0100] "GET /api/trips/7eed4c04-57c4-411d-be4b-f1568dc7db49 HTTP/1.1" 200 4126 "-" "curl/8.11.0" rt=0.100
+2001:db8::d0be - - [04/Dec/2026:08:26:54 +0100] "GET /api/stops/8 HTTP/1.1" 200 1346 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.040
+203.0.113.209 - - [04/Dec/2026:08:27:17 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 8949 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.084
+2001:db8::929d - - [04/Dec/2026:08:27:30 +0100] "GET /api/stops/57 HTTP/1.1" 200 13817 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.011
+203.0.113.6 - - [04/Dec/2026:08:28:09 +0100] "GET /api/stops/32/departures?limit=10 HTTP/1.1" 200 15892 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.094
+203.0.113.251 - - [04/Dec/2026:08:28:29 +0100] "GET /api/stops/2/departures?limit=5 HTTP/1.1" 200 18052 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.053
+198.51.100.251 - - [04/Dec/2026:08:28:50 +0100] "GET /api/lines/94/timetable HTTP/1.1" 200 21466 "-" "BernMobil/3.2 (Android 14)" rt=0.883
+2001:db8::2111 - - [04/Dec/2026:08:29:05 +0100] "GET /api/stops/4/departures?limit=10 HTTP/1.1" 401 18076 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.080
+2001:db8::5094 - - [04/Dec/2026:08:29:43 +0100] "GET /api/search?q=zytglogge HTTP/1.1" 200 10136 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.153
+198.51.100.228 - - [04/Dec/2026:08:29:50 +0100] "GET /api/stops/72 HTTP/1.1" 200 18291 "-" "BernMobil/3.1 (iOS 17.6)" rt=0.019
+203.0.113.14 - - [04/Dec/2026:08:30:27 +0100] "POST /api/tickets HTTP/1.1" 201 12741 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.222
+203.0.113.131 - - [04/Dec/2026:08:30:37 +0100] "DELETE /api/favourites/38 HTTP/1.1" 204 - "-" "BernMobil/3.2 (iOS 18.1)" rt=0.036
+2001:db8::495c - - [04/Dec/2026:08:31:03 +0100] "GET /api/stops/1491/departures?limit=20 HTTP/1.1" 200 22886 "-" "BernMobil/3.2 (Android 14)" rt=0.100
+2001:db8::5892 - - [04/Dec/2026:08:31:13 +0100] "GET /api/stops/8086/departures?limit=10 HTTP/1.1" 200 1289 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.119
+198.51.100.7 - - [04/Dec/2026:08:31:14 +0100] "GET /api/lines/14/timetable HTTP/1.1" 200 5422 "-" "BernMobil/3.2 (Android 14)" rt=2.409
+198.51.100.34 - - [04/Dec/2026:08:31:16 +0100] "GET /api/stops/76/departures?limit=20 HTTP/1.1" 200 15630 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.073
+198.51.100.33 - - [04/Dec/2026:08:31:20 +0100] "GET /api/stops/8035 HTTP/1.1" 200 17420 "-" "BernMobil/3.2 (Android 14)" rt=0.027
+198.51.100.70 - - [04/Dec/2026:08:31:46 +0100] "GET /api/stops/4011/departures?limit=10 HTTP/1.1" 200 1765 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.068
+2001:db8::4a43 - - [04/Dec/2026:08:31:55 +0100] "GET /api/stops HTTP/1.1" 200 21820 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.089
+2001:db8::fee8 - - [04/Dec/2026:08:32:35 +0100] "GET /api/stops/35/departures?limit=20 HTTP/1.1" 200 16783 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.095
+198.51.100.111 - - [04/Dec/2026:08:32:36 +0100] "GET /api/tickets/aadefcae-0963-49c4-9a88-5270236ada5a HTTP/1.1" 200 2055 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.014
+198.51.100.38 - - [04/Dec/2026:08:32:51 +0100] "GET /api/stops/52/departures?limit=5 HTTP/1.1" 500 13972 "-" "curl/8.11.0" rt=0.067
+203.0.113.30 - - [04/Dec/2026:08:32:52 +0100] "GET /api/stops/58/departures?limit=10 HTTP/1.1" 200 22068 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.099
+2001:db8::1e60 - - [04/Dec/2026:08:33:01 +0100] "GET /api/search?q=guisanplatz HTTP/1.1" 200 23673 "-" "curl/8.11.0" rt=0.144
+203.0.113.93 - - [04/Dec/2026:08:33:02 +0100] "GET /api/stops/5/departures?limit=5 HTTP/1.1" 200 2245 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=0.137
+2001:db8::b4d - - [04/Dec/2026:08:33:29 +0100] "POST /api/tickets HTTP/1.1" 201 15852 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15" rt=1.130
+2001:db8::a8c0 - - [04/Dec/2026:08:33:33 +0100] "GET /health HTTP/1.1" 200 13644 "-" "kube-probe/1.31"
+2001:db8::3e1a - - [04/Dec/2026:08:34:01 +0100] "GET /api/stops/56/departures?limit=20 HTTP/1.1" 200 9009 "-" "BernMobil/3.2 (Android 14)" rt=0.026
+2001:db8::7e4f - - [04/Dec/2026:08:34:14 +0100] "POST /api/tickets HTTP/1.1" 201 21232 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" rt=0.828
+198.51.100.33 - - [04/Dec/2026:08:34:34 +0100] "GET /api/stops/81/departures?limit=20 HTTP/1.1" 200 7745 "-" "BernMobil/3.2 (iOS 18.1)" rt=0.048
+203.0.113.84 - - [04/Dec/2026:08:34:53 +0100] "GET /api/lines HTTP/1.1" 200 5107 "-" "curl/8.11.0" rt=0.021
+203.0.113.159 - - [04/Dec/2026:08:35:17 +0100] "GET /api/search?q=brunnadernstrasse HTTP/1.1" 200 7513 "-" "curl/8.11.0" rt=0.202
+198.51.100.140 - - [04/Dec/2026:08:35:55 +0100] "GET /api/stops/5846/departures?limit=5 HTTP/1.1" 200 4062 "-" "curl/8.11.0" rt=0.059

@@ -1,0 +1,12 @@
+diff --git a/src/Courses/BookingWindow.cs b/src/Courses/BookingWindow.cs
+index 2451a89..8ba21b0 100644
+--- a/src/Courses/BookingWindow.cs
++++ b/src/Courses/BookingWindow.cs
+@@ -10,6 +10,6 @@ public static class BookingWindow
+     public static bool IsOpen(DateTimeOffset start, DateTimeOffset now)
+     {
+         var left = start - now;
+-        return left.Hours >= ClosesBefore.Hours && left.Days < OpensBefore.Days;
++        return left >= ClosesBefore && left <= OpensBefore;
+     }
+ }

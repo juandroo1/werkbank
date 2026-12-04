@@ -1,0 +1,27 @@
+{
+  "task_hash": "sha256:d33af313dc0d0aa4c720240d2b01dbd2e219d3c43b3a19e73b5ac6fe711d8c11",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "Courses.Tests.BookingTests::Courses.Tests.BookingTests.Booking_closes_shortly_before_the_start",
+    "Courses.Tests.BookingTests::Courses.Tests.BookingTests.Booking_the_day_before",
+    "Courses.Tests.BookingTests::Courses.Tests.BookingTests.Full_and_duplicate_bookings",
+    "Courses.Tests.BookingTests::Courses.Tests.BookingTests.Studio_time_has_the_offset_of_the_season"
+  ],
+  "hidden_tests": [
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Across_the_switch_to_summer_time",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.The_case_from_support",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.The_same_instant_in_another_offset",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 0, hours: 0, minutes: -10, open: False)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 0, hours: 1, minutes: 59, open: False)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 0, hours: 2, minutes: 0, open: True)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 1, hours: 0, minutes: 30, open: True)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 1, hours: 1, minutes: 30, open: True)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 2, hours: 1, minutes: 0, open: True)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 29, hours: 23, minutes: 59, open: True)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 30, hours: 0, minutes: 0, open: True)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 30, hours: 0, minutes: 1, open: False)",
+    "Courses.Tests.BookingWindowTests::Courses.Tests.BookingWindowTests.Window(days: 31, hours: 5, minutes: 0, open: False)"
+  ]
+}

@@ -1,0 +1,89 @@
+diff --git a/src/graph.ts b/src/graph.ts
+index 5930bbb..b2ae371 100644
+--- a/src/graph.ts
++++ b/src/graph.ts
+@@ -44,3 +44,47 @@ export function shortestHops(graph: Graph, from: string, to: string): number | u
+   }
+   return undefined;
+ }
++
++/**
++ * The route with the fewest links between two stops; among those, the one with the fewest changes of `groupOf`
++ * (for example the zone) between neighbouring stops. Undefined without a connection.
++ */
++export function shortestRoute(
++  graph: Graph,
++  from: string,
++  to: string,
++  groupOf: (id: string) => number,
++): string[] | undefined {
++  // Breadth-first search layer by layer; each stop keeps the predecessor with the fewest changes so far.
++  const changes = new Map<string, number>([[from, 0]]);
++  const previous = new Map<string, string>();
++  let frontier = [from];
++  while (frontier.length > 0 && !changes.has(to)) {
++    const layer = new Map<string, number>();
++    for (const id of frontier) {
++      for (const neighbour of graph.get(id) ?? []) {
++        if (changes.has(neighbour)) {
++          continue;
++        }
++        const cost = changes.get(id)! + (groupOf(id) === groupOf(neighbour) ? 0 : 1);
++        const best = layer.get(neighbour);
++        if (best === undefined || cost < best) {
++          layer.set(neighbour, cost);
++          previous.set(neighbour, id);
++        }
++      }
++    }
++    for (const [id, cost] of layer) {
++      changes.set(id, cost);
++    }
++    frontier = [...layer.keys()];
++  }
++  if (!changes.has(to)) {
++    return undefined;
++  }
++  const route = [to];
++  while (route[route.length - 1] !== from) {
++    route.push(previous.get(route[route.length - 1])!);
++  }
++  return route.reverse();
++}
+diff --git a/src/quote.ts b/src/quote.ts
+index e836981..b76baa6 100644
+--- a/src/quote.ts
++++ b/src/quote.ts
+@@ -1,4 +1,5 @@
+-import { buildGraph, type Graph, shortestHops } from "./graph.ts";
++import { buildGraph, type Graph, shortestRoute } from "./graph.ts";
++import { priceForZones } from "./fares.ts";
+ import { findStop } from "./names.ts";
+ import type { Network, Stop } from "./network.ts";
+ 
+@@ -7,6 +8,10 @@ export interface Quote {
+   to: Stop;
+   /** Number of links on the route. */
+   hops: number;
++  /** Number of different zones of the stops on the route. */
++  zones: number;
++  /** Price of a single ticket in CHF. */
++  price: number;
+ }
+ 
+ const graphs = new WeakMap<Network, Graph>();
+@@ -30,9 +35,11 @@ export function quote(network: Network, fromName: string, toName: string): Quote
+   if (to === undefined) {
+     throw new Error(`unknown stop: ${toName}`);
+   }
+-  const hops = shortestHops(graphOf(network), from.id, to.id);
+-  if (hops === undefined) {
++  const zoneOf = (id: string): number => network.stops.get(id)!.zone;
++  const route = shortestRoute(graphOf(network), from.id, to.id, zoneOf);
++  if (route === undefined) {
+     throw new Error(`no connection: ${from.name} - ${to.name}`);
+   }
+-  return { from, to, hops };
++  const zones = new Set(route.map(zoneOf)).size;
++  return { from, to, hops: route.length - 1, zones, price: priceForZones(zones) };
+ }

@@ -1,0 +1,18 @@
+{
+  "task_hash": "sha256:3a1ce383f338e53f9c8600c22e593273a3eab69d72c793a11f6a10b3ce22dba6",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/board.test.ts::invalidate removes an entry",
+    "tests/board.test.ts::stop keys",
+    "tests/board.test.ts::the board caches and a delay refreshes it",
+    "tests/board.test.ts::the cache expires entries"
+  ],
+  "hidden_tests": [
+    "tests/delay.test.ts::a delay at a stop with several words refreshes the board",
+    "tests/delay.test.ts::spellings of the same stop share one cache entry",
+    "tests/delay.test.ts::stop keys of names with several words",
+    "tests/delay.test.ts::the control centre and the user may spell the stop differently"
+  ]
+}

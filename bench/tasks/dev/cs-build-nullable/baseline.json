@@ -1,0 +1,16 @@
+{
+  "task_hash": "sha256:7f95fd93e7aa9194f691a4cd19ad2f52b8697d7fe37556f24ee333d6e3480395",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [],
+  "hidden_tests": [
+    "Library.Tests.NullabilityTests::Library.Tests.NullabilityTests.Book_and_author_require_their_names",
+    "Library.Tests.NullabilityTests::Library.Tests.NullabilityTests.Borrower_of_a_book_that_is_not_lent_is_null",
+    "Library.Tests.NullabilityTests::Library.Tests.NullabilityTests.Display_title_without_subtitle",
+    "Library.Tests.NullabilityTests::Library.Tests.NullabilityTests.Lending_errors",
+    "Library.Tests.NullabilityTests::Library.Tests.NullabilityTests.Overdue_without_subscribers",
+    "Library.Tests.NullabilityTests::Library.Tests.NullabilityTests.Unknown_isbn_gives_null",
+    "Library.Tests.NullabilityTests::Library.Tests.NullabilityTests.Warnings_are_fixed_not_hidden"
+  ]
+}

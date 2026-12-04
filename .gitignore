@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 # Temporary bench workspaces (BENCH_WORK_DIR default)
 bench/work/
 # bench/results/ is committed on purpose (diffs, metrics and transcripts for the README report)
+
+# Bench tasks contain log files as test data
+!bench/tasks/**/*.log

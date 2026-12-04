@@ -1,0 +1,170 @@
+diff --git a/report.py b/report.py
+index 4989ca9..fa44022 100644
+--- a/report.py
++++ b/report.py
+@@ -4,73 +4,104 @@ Input lines look like `2026-11-03;Bern;Tram ticket;3;2.80`: date, region, produc
+ """
+ 
+ import datetime
++from dataclasses import dataclass
+ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+-from typing import Iterable
++from typing import Iterable, Sequence
+ 
+ 
+-def build_report(lines: Iterable[str]) -> str:
+-    """Builds the text report for the given lines."""
+-    regions: dict[str, dict] = {}
+-    count = 0
++@dataclass(frozen=True)
++class Sale:
++    date: datetime.date
++    region: str
++    product: str
++    quantity: int
++    unit_price: Decimal
++
++
++@dataclass(frozen=True)
++class RegionSummary:
++    region: str
++    quantity: int
++    revenue: Decimal
++    top_product: str
++
++
++def parse_rows(lines: Iterable[str]) -> list[Sale]:
++    """The sales in `lines`; skips blank lines, comments and the header. Raises ValueError for invalid lines."""
++    sales = []
+     for number, raw in enumerate(lines, start=1):
+         line = raw.strip()
+-        # blank lines and comments are allowed anywhere
+-        if not line or line.startswith("#"):
++        if not line or line.startswith("#") or line.lower().startswith("date;"):
+             continue
+-        # the export from the till system starts with a header
+-        if line.lower().startswith("date;"):
+-            continue
+-        parts = [part.strip() for part in line.split(";")]
+-        if len(parts) != 5:
+-            raise ValueError(f"line {number}: expected 5 fields, got {len(parts)}")
+-        try:
+-            date = datetime.date.fromisoformat(parts[0])
+-        except ValueError:
+-            raise ValueError(f"line {number}: invalid date {parts[0]!r}") from None
+-        region = parts[1]
+-        product = parts[2]
+-        if not region or not product:
+-            raise ValueError(f"line {number}: region and product must not be empty")
+-        try:
+-            quantity = int(parts[3])
+-        except ValueError:
+-            raise ValueError(f"line {number}: invalid quantity {parts[3]!r}") from None
+-        if quantity <= 0:
+-            raise ValueError(f"line {number}: quantity must be positive")
+-        try:
+-            price = Decimal(parts[4])
+-        except InvalidOperation:
+-            raise ValueError(f"line {number}: invalid price {parts[4]!r}") from None
+-        if price < 0:
+-            raise ValueError(f"line {number}: price must not be negative")
+-        count += 1
+-        entry = regions.setdefault(region, {"quantity": 0, "revenue": Decimal("0"), "products": {}})
+-        entry["quantity"] += quantity
+-        entry["revenue"] += quantity * price
+-        entry["products"][product] = entry["products"].get(product, Decimal("0")) + quantity * price
+-
+-    if count == 0:
+-        return "No sales.\n"
++        sales.append(_parse_line(number, line))
++    return sales
++
++
++def _parse_line(number: int, line: str) -> Sale:
++    parts = [part.strip() for part in line.split(";")]
++    if len(parts) != 5:
++        raise ValueError(f"line {number}: expected 5 fields, got {len(parts)}")
++    try:
++        date = datetime.date.fromisoformat(parts[0])
++    except ValueError:
++        raise ValueError(f"line {number}: invalid date {parts[0]!r}") from None
++    region, product = parts[1], parts[2]
++    if not region or not product:
++        raise ValueError(f"line {number}: region and product must not be empty")
++    try:
++        quantity = int(parts[3])
++    except ValueError:
++        raise ValueError(f"line {number}: invalid quantity {parts[3]!r}") from None
++    if quantity <= 0:
++        raise ValueError(f"line {number}: quantity must be positive")
++    try:
++        price = Decimal(parts[4])
++    except InvalidOperation:
++        raise ValueError(f"line {number}: invalid price {parts[4]!r}") from None
++    if price < 0:
++        raise ValueError(f"line {number}: price must not be negative")
++    return Sale(date, region, product, quantity, price)
++
+ 
+-    # regions with the highest revenue first, then by name
+-    order = sorted(regions, key=lambda name: (-regions[name]["revenue"], name))
+-    width = max(len("Region"), *(len(name) for name in order))
+-    out = []
+-    out.append(f"{'Region':<{width}}  {'Qty':>6}  {'Revenue':>12}  Top product")
+-    out.append("-" * (width + 2 + 6 + 2 + 12 + 2 + len("Top product")))
+-    total_quantity = 0
+-    total_revenue = Decimal("0")
+-    for name in order:
+-        entry = regions[name]
++def summarize(sales: Iterable[Sale]) -> list[RegionSummary]:
++    """One summary per region: highest revenue first, then by name."""
++    quantities: dict[str, int] = {}
++    products: dict[str, dict[str, Decimal]] = {}
++    for sale in sales:
++        quantities[sale.region] = quantities.get(sale.region, 0) + sale.quantity
++        per_product = products.setdefault(sale.region, {})
++        per_product[sale.product] = per_product.get(sale.product, Decimal("0")) + sale.quantity * sale.unit_price
++
++    summaries = []
++    for region, per_product in products.items():
+         # the product with the highest revenue; on a tie the first in alphabetical order
+-        top = sorted(entry["products"].items(), key=lambda item: (-item[1], item[0]))[0][0]
+-        revenue = entry["revenue"].quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+-        amount = f"{revenue:,.2f}".replace(",", "'")
+-        out.append(f"{name:<{width}}  {entry['quantity']:>6}  {amount:>12}  {top}")
+-        total_quantity += entry["quantity"]
+-        total_revenue += entry["revenue"]
+-    out.append("-" * (width + 2 + 6 + 2 + 12 + 2 + len("Top product")))
+-    total = total_revenue.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+-    amount = f"{total:,.2f}".replace(",", "'")
+-    out.append(f"{'Total':<{width}}  {total_quantity:>6}  {amount:>12}")
++        top = min(per_product.items(), key=lambda item: (-item[1], item[0]))[0]
++        summaries.append(RegionSummary(region, quantities[region], sum(per_product.values(), Decimal("0")), top))
++    return sorted(summaries, key=lambda summary: (-summary.revenue, summary.region))
++
++
++def render(summaries: Sequence[RegionSummary]) -> str:
++    """The text of the report."""
++    if not summaries:
++        return "No sales.\n"
++
++    width = max(len("Region"), *(len(summary.region) for summary in summaries))
++    rule = "-" * (width + 2 + 6 + 2 + 12 + 2 + len("Top product"))
++    out = [f"{'Region':<{width}}  {'Qty':>6}  {'Revenue':>12}  Top product", rule]
++    for summary in summaries:
++        out.append(f"{summary.region:<{width}}  {summary.quantity:>6}  {_chf(summary.revenue):>12}  {summary.top_product}")
++    out.append(rule)
++    quantity = sum(summary.quantity for summary in summaries)
++    revenue = sum((summary.revenue for summary in summaries), Decimal("0"))
++    out.append(f"{'Total':<{width}}  {quantity:>6}  {_chf(revenue):>12}")
+     return "\n".join(out) + "\n"
++
++
++def _chf(amount: Decimal) -> str:
++    rounded = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
++    return f"{rounded:,.2f}".replace(",", "'")
++
++
++def build_report(lines: Iterable[str]) -> str:
++    """Builds the text report for the given lines."""
++    return render(summarize(parse_rows(lines)))

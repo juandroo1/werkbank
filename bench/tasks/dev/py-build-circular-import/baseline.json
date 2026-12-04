@@ -1,0 +1,19 @@
+{
+  "task_hash": "sha256:52173293fbc7db6e1dfec82972dd66e08d1ddbf6c3008a3da1922b90a75457c3",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [],
+  "hidden_tests": [
+    "tests.test_imports::test_each_module_imports_first_in_a_fresh_interpreter[from shop import Catalog, Product]",
+    "tests.test_imports::test_each_module_imports_first_in_a_fresh_interpreter[from shop.models import Product, OrderLine]",
+    "tests.test_imports::test_each_module_imports_first_in_a_fresh_interpreter[from shop.pricing import VAT_RATES, apply_vat, line_total]",
+    "tests.test_imports::test_each_module_imports_first_in_a_fresh_interpreter[import shop.catalog]",
+    "tests.test_imports::test_each_module_imports_first_in_a_fresh_interpreter[import shop.models]",
+    "tests.test_imports::test_each_module_imports_first_in_a_fresh_interpreter[import shop.pricing]",
+    "tests.test_imports::test_line_total_of_a_product_from_models",
+    "tests.test_imports::test_line_total_rejects_other_products",
+    "tests.test_imports::test_price_with_vat_uses_the_rates_of_pricing",
+    "tests.test_imports::test_the_modules_stay_separate"
+  ]
+}

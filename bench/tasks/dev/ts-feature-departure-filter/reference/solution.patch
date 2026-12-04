@@ -1,0 +1,39 @@
+diff --git a/src/filter.ts b/src/filter.ts
+new file mode 100644
+index 0000000..77f92b1
+--- /dev/null
++++ b/src/filter.ts
+@@ -0,0 +1,33 @@
++import { type Departure, toMinutes } from "./departures.ts";
++
++export interface DepartureFilter {
++  line?: string;
++  from?: string; // "HH:MM"
++  to?: string; // "HH:MM"
++}
++
++function minutesOf(time: string | undefined, name: string): number | undefined {
++  if (time === undefined) {
++    return undefined;
++  }
++  const minutes = toMinutes(time);
++  if (Number.isNaN(minutes)) {
++    throw new RangeError(`${name} is not a time "HH:MM": ${time}`);
++  }
++  return minutes;
++}
++
++/** The departures that match the filter, in the order of `list`. */
++export function filterDepartures(list: readonly Departure[], filter: DepartureFilter): Departure[] {
++  const from = minutesOf(filter.from, "from") ?? 0;
++  const to = minutesOf(filter.to, "to") ?? 23 * 60 + 59;
++  const line = filter.line?.trim().toLowerCase();
++
++  const inWindow = (minutes: number): boolean =>
++    from <= to ? minutes >= from && minutes <= to : minutes >= from || minutes <= to;
++
++  return list.filter(
++    (departure) =>
++      (line === undefined || departure.line.trim().toLowerCase() === line) && inWindow(toMinutes(departure.time)),
++  );
++}
