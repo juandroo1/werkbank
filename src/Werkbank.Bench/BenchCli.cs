@@ -35,9 +35,8 @@ public sealed class BenchContext
 
         var manager = new SandboxManager(Runner ?? throw new InvalidOperationException("Runner fehlt."));
         var cleaned = false;
-        var workRoot = settings.BenchWorkDir is { Length: > 0 } configured
-            ? Path.GetFullPath(configured)
-            : Path.Join(Path.GetTempPath(), "werkbank-bench");
+        // Default as in .env.example: bench/work, ignored by git.
+        var workRoot = Path.GetFullPath(settings.BenchWorkDir is { Length: > 0 } configured ? configured : Path.Join("bench", "work"));
         Directory.CreateDirectory(workRoot);
         return new SandboxTaskTestRunner(
             async (workspace, options, token) =>

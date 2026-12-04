@@ -101,6 +101,20 @@ public sealed class TaskValidatorTests : IDisposable
     }
 
     [Fact]
+    public async Task A_red_reference_shows_the_end_of_its_output()
+    {
+        var output = string.Join("\r\n", Enumerable.Range(1, 20).Select(line => $"line {line}")) + "\r\nerror CS1002: ; expected\r\n";
+        runner.Results[TaskState.Reference] = _ => new TestRun(1, new Dictionary<string, TestStatus>(), Output: output);
+
+        var validation = await ValidateAsync();
+
+        var error = Assert.Single(validation.Errors, error => error.StartsWith("Referenzlösung ohne", StringComparison.Ordinal));
+        Assert.EndsWith("\n    line 20\n    error CS1002: ; expected", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("line 6\n", error, StringComparison.Ordinal);
+        Assert.Contains("\n    line 7\n", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_reference_that_breaks_a_visible_test_is_an_error()
     {
         runner.Results[TaskState.ReferenceWithHidden] = _ => Run(0, (Visible, TestStatus.Skipped), (Hidden, TestStatus.Passed));

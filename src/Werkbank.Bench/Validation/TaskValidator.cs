@@ -43,6 +43,8 @@ public sealed record TaskValidation(string Id, IReadOnlyList<string> Errors, Bas
 /// </summary>
 public sealed class TaskValidator(ITaskTestRunner runner, TimeProvider time)
 {
+    private const int TailLines = 15;
+
     private static readonly TaskState[] States = [TaskState.Start, TaskState.StartWithHidden, TaskState.ReferenceWithHidden, TaskState.Reference];
 
     /// <param name="progress">Receives a line per test run.</param>
@@ -105,7 +107,7 @@ public sealed class TaskValidator(ITaskTestRunner runner, TimeProvider time)
         {
             if (runs[state].Problem is { } problem)
             {
-                errors.Add($"{Describe(state)}: {problem}");
+                errors.Add($"{Describe(state)}: {problem}{Tail(runs[state])}");
             }
         }
 
@@ -116,12 +118,12 @@ public sealed class TaskValidator(ITaskTestRunner runner, TimeProvider time)
 
         if (referenceWithHidden.ExitCode != 0 || Failed(referenceWithHidden).Count > 0)
         {
-            errors.Add($"Referenzlösung mit versteckten Tests ist nicht grün (Exit-Code {referenceWithHidden.ExitCode}; rot: {List(Failed(referenceWithHidden))}).");
+            errors.Add($"Referenzlösung mit versteckten Tests ist nicht grün (Exit-Code {referenceWithHidden.ExitCode}; rot: {List(Failed(referenceWithHidden))}).{Tail(referenceWithHidden)}");
         }
 
         if (reference.ExitCode != 0 || Failed(reference).Count > 0)
         {
-            errors.Add($"Referenzlösung ohne versteckte Tests ist nicht grün (Exit-Code {reference.ExitCode}; rot: {List(Failed(reference))}).");
+            errors.Add($"Referenzlösung ohne versteckte Tests ist nicht grün (Exit-Code {reference.ExitCode}; rot: {List(Failed(reference))}).{Tail(reference)}");
         }
 
         var broken = green.Where(test => !IsPassed(referenceWithHidden, test)).ToList();
@@ -142,6 +144,13 @@ public sealed class TaskValidator(ITaskTestRunner runner, TimeProvider time)
         }
 
         return errors;
+    }
+
+    /// <summary>The end of the output, so a build error in a task is visible without running it by hand.</summary>
+    private static string Tail(TestRun run)
+    {
+        var lines = run.Output.ReplaceLineEndings("\n").TrimEnd().Split('\n').Where(line => line.Length > 0).TakeLast(TailLines).ToList();
+        return lines.Count == 0 ? "" : "\n    " + string.Join("\n    ", lines);
     }
 
     private static List<string> Passed(TestRun run) =>
