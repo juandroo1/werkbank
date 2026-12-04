@@ -105,7 +105,7 @@ public sealed class SessionStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task Resume_sends_the_saved_history_verbatim_and_then_the_notice()
+    public async Task Resume_sends_the_saved_history_verbatim_and_the_notice_after_the_next_input()
     {
         var sessionId = await RunSessionAsync(Replay(ToolCalls(Call("toolu_1", """{"text":"a"}""")), Answer("Fertig.")), "Erste Eingabe");
         var saved = Store.Load(sessionId);
@@ -125,7 +125,7 @@ public sealed class SessionStoreTests : IDisposable
         Assert.Equal(Effort.XHigh, request.Effort);
         Assert.Equal(Json(saved.Messages), Json(request.Messages.Take(saved.Messages.Count)));
         Assert.Equal(
-            [ChatMessage.System(AgentLoop.ResumeNotice), ChatMessage.User("Mach weiter")],
+            [ChatMessage.User("Mach weiter"), ChatMessage.System(AgentLoop.ResumeNotice)],
             request.Messages.Skip(saved.Messages.Count).Select(Json).Select(json => JsonSerializer.Deserialize<ChatMessage>(json, ModelJson.Options)!),
             new MessageComparer());
         var reloaded = Store.Load(sessionId);
@@ -176,10 +176,12 @@ public sealed class SessionStoreTests : IDisposable
                     new ToolResultBlock("toolu_2", AgentLoop.InterruptedResult, IsError: true),
                 ],
                 loop.Conversation.Messages[2].Content);
-            Assert.Equal(ChatRole.System, loop.Conversation.Messages[3].Role);
+
+            // The notice waits for the next input: a system message must follow a user message.
+            Assert.Equal(3, loop.Conversation.Count);
         }
 
-        Assert.Equal(4, Store.Load(sessionId).Messages.Count);
+        Assert.Equal(3, Store.Load(sessionId).Messages.Count);
     }
 
     [Fact]

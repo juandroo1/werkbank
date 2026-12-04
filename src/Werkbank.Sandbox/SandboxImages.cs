@@ -46,4 +46,11 @@ public static class SandboxImages
 
         return Python;
     }
+
+    /// <summary>The project language of an image, for the system prompt.</summary>
+    public static string Language(string image) =>
+        image == Dotnet ? ".NET (C#)"
+        : image == Node ? "JavaScript/TypeScript (Node.js)"
+        : image == Python ? "Python"
+        : throw new ArgumentException($"Unbekanntes Sandbox-Image «{image}».", nameof(image));
 }

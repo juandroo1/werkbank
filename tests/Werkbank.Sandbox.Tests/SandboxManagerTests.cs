@@ -152,6 +152,15 @@ public sealed class SandboxManagerTests : IDisposable
         Assert.Equal($"werkbank/sandbox-{language}:{SandboxImages.Tag}", SandboxImages.ForWorkspace(workspace.FullName));
     }
 
+    [Fact]
+    public void Each_image_names_its_language()
+    {
+        Assert.Equal(".NET (C#)", SandboxImages.Language(SandboxImages.Dotnet));
+        Assert.Equal("Python", SandboxImages.Language(SandboxImages.Python));
+        Assert.Equal("JavaScript/TypeScript (Node.js)", SandboxImages.Language(SandboxImages.Node));
+        Assert.Throws<ArgumentException>(() => SandboxImages.Language("alpine:3"));
+    }
+
     private SandboxManager Manager(SandboxUser? user = null) =>
         new(runner, "host-a", Self, _ => true, user ?? new SandboxUser(1000, 1000));
 }

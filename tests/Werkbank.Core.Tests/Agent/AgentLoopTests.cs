@@ -329,6 +329,76 @@ public class AgentLoopTests
         Assert.Equal(expectedRun + pricing.Cost(Model, third.TotalUsage)!.Value, loop.Usage.CostUsd);
     }
 
+    [Fact]
+    public async Task A_notice_follows_the_next_user_message_as_one_system_message()
+    {
+        var replay = Replay(Answer("Erste."), Answer("Zweite."), Answer("Dritte."));
+        var loop = Loop(replay);
+        await loop.RunAsync("Eins", cancellationToken: Token);
+
+        loop.Notify("Permission mode: plan.");
+        loop.Notify("  Second notice.  ");
+        await loop.RunAsync("Zwei", cancellationToken: Token);
+        await loop.RunAsync("Drei", cancellationToken: Token);
+
+        Assert.Equal(
+            [ChatRole.User, ChatRole.Assistant, ChatRole.User, ChatRole.System],
+            replay.Requests[1].Messages.Select(message => message.Role));
+        Assert.Equal("Permission mode: plan.\n\nSecond notice.", Assert.IsType<TextBlock>(Assert.Single(replay.Requests[1].Messages[3].Content)).Text);
+        Assert.Equal(
+            [ChatRole.User, ChatRole.Assistant, ChatRole.User, ChatRole.System, ChatRole.Assistant, ChatRole.User],
+            replay.Requests[2].Messages.Select(message => message.Role));
+    }
+
+    [Fact]
+    public async Task A_notice_before_the_first_input_comes_after_it()
+    {
+        var replay = Replay(Answer("Ok."));
+        var loop = Loop(replay);
+
+        loop.Notify("Permission mode: auto.");
+        await loop.RunAsync("Los", cancellationToken: Token);
+
+        Assert.Equal([ChatRole.User, ChatRole.System], Assert.Single(replay.Requests).Messages.Select(message => message.Role));
+    }
+
+    [Fact]
+    public async Task A_notice_leaves_system_prompt_tools_and_earlier_messages_unchanged()
+    {
+        var replay = Replay(ToolCalls(Call("toolu_1", "echo", """{"text":"a"}""")), Answer("Eins."), Answer("Zwei."));
+        var loop = Loop(replay, new EchoTool());
+        await loop.RunAsync("Eins", cancellationToken: Token);
+
+        loop.Notify("Permission mode: default.");
+        await loop.RunAsync("Zwei", cancellationToken: Token);
+
+        var before = Serialize(replay.Requests[1]);
+        var after = Serialize(replay.Requests[2]);
+        Assert.Equal(before.System, after.System);
+        Assert.Equal(before.Tools, after.Tools);
+        Assert.Equal(before.Messages, after.Messages.Take(before.Messages.Count));
+    }
+
+    [Fact]
+    public void A_notice_without_a_further_input_sends_nothing()
+    {
+        var replay = Replay();
+        var loop = Loop(replay);
+
+        loop.Notify("Permission mode: plan.");
+
+        Assert.Empty(replay.Requests);
+        Assert.Equal(0, loop.Conversation.Count);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void An_empty_notice_is_refused(string text)
+    {
+        Assert.ThrowsAny<ArgumentException>(() => Loop(Replay()).Notify(text));
+    }
+
     private static void AssertEveryCallHasAResult(Conversation conversation)
     {
         var calls = conversation.Messages.SelectMany(message => message.Content).OfType<ToolUseBlock>().Select(call => call.Id);

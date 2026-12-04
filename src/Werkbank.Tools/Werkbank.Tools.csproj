@@ -16,6 +16,7 @@
   <ItemGroup>
     <!-- Tool descriptions live in prompts/tools/ (CLAUDE.md) and are compiled in, fixed for a session. -->
     <EmbeddedResource Include="..\..\prompts\tools\*.md" LogicalName="Werkbank.Prompts.Tools.%(Filename).md" />
+    <EmbeddedResource Include="..\..\prompts\system.md" LogicalName="Werkbank.Prompts.system.md" />
   </ItemGroup>
 
   <ItemGroup>
