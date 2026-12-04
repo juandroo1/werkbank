@@ -50,6 +50,17 @@ public sealed record ModelRequest
 
     /// <summary>Server-side fallback on a refusal; always off in the bench.</summary>
     public bool RefusalFallback { get; init; }
+
+    /// <summary>Server-side compaction (backend <c>api</c>); null for none (plan.md, section 5).</summary>
+    public ServerCompaction? ServerCompaction { get; init; }
+}
+
+/// <summary>Server-side compaction at a threshold: the API summarizes the history itself and returns a compaction block.</summary>
+/// <param name="TriggerTokens">Input tokens at which the API compacts; at least <see cref="MinTriggerTokens"/>.</param>
+/// <param name="Instructions">Replaces the default summarization prompt completely.</param>
+public sealed record ServerCompaction(int TriggerTokens, string Instructions)
+{
+    public const int MinTriggerTokens = 50_000;
 }
 
 public enum StopReason
@@ -105,6 +116,19 @@ public sealed record ModelResponse
 
     [JsonIgnore]
     public TokenUsage TotalUsage => Usage.Aggregate(TokenUsage.Zero, (sum, entry) => sum.Add(entry.Usage));
+
+    /// <summary>
+    /// Size of the context of this request (plan.md, section 5): input + cache read + cache write of the last attempt
+    /// (with a refusal fallback or server compaction, <see cref="Usage"/> lists several).
+    /// </summary>
+    [JsonIgnore]
+    public long ContextTokens => Usage.Count == 0
+        ? 0
+        : Usage[^1].Usage.InputTokens + Usage[^1].Usage.CacheReadInputTokens + Usage[^1].Usage.CacheCreationInputTokens;
+
+    /// <summary>Compaction blocks of server-side compaction in this response.</summary>
+    [JsonIgnore]
+    public int ServerCompactions => Content.Count(block => block is OpaqueBlock { BlockType: "compaction" });
 
     [JsonIgnore]
     public IEnumerable<ToolUseBlock> ToolUses => Content.OfType<ToolUseBlock>();

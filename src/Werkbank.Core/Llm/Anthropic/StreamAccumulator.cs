@@ -171,6 +171,14 @@ internal sealed class StreamAccumulator(IModelStreamObserver? observer)
             case "input_json_delta":
                 block.Text.Append(delta.GetProperty("partial_json").GetString());
                 break;
+            case "compaction_delta":
+                // Server-side compaction: the summary arrives as content of the compaction block.
+                if (delta.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String)
+                {
+                    block.Text.Append(content.GetString());
+                }
+
+                break;
             default:
                 // citations_delta and others: not used by Werkbank.
                 break;
@@ -220,6 +228,7 @@ internal sealed class StreamAccumulator(IModelStreamObserver? observer)
             "thinking" => new ThinkingBlock(StartString("thinking") + Text, StartString("signature") + Signature),
             "redacted_thinking" => new RedactedThinkingBlock(StartString("data")),
             "tool_use" => BuildToolUse(),
+            "compaction" => BuildCompaction(),
             _ => new OpaqueBlock(Start),
         };
 
@@ -244,6 +253,19 @@ internal sealed class StreamAccumulator(IModelStreamObserver? observer)
             {
                 return new ToolUseBlock(id, name, EmptyObject, $"The tool input is not valid JSON: {Shorten(json)}");
             }
+        }
+
+        /// <summary>The compaction block as received, with the content of its deltas; sent back unchanged.</summary>
+        private OpaqueBlock BuildCompaction()
+        {
+            if (Text.Length == 0)
+            {
+                return new OpaqueBlock(Start);
+            }
+
+            var json = System.Text.Json.Nodes.JsonNode.Parse(Start.GetRawText())!.AsObject();
+            json["content"] = StartString("content") + Text;
+            return new OpaqueBlock(JsonSerializer.SerializeToElement(json));
         }
 
         private string StartString(string name) =>

@@ -13,6 +13,7 @@ namespace Werkbank.Core.Llm.Anthropic;
 internal static class RequestBuilder
 {
     public const string FallbackBeta = "server-side-fallback-2026-07-01";
+    public const string CompactionBeta = "compact-2026-01-12";
 
     public static JsonObject Body(ModelRequest request)
     {
@@ -22,7 +23,10 @@ internal static class RequestBuilder
         {
             ["model"] = request.Model,
             ["max_tokens"] = request.MaxTokens,
-            ["system"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = request.System }),
+            // Prompt caching (plan.md, section 5): a breakpoint on the system block caches tools and system prompt, the
+            // automatic one at request level follows the growing history. Both 5 minutes.
+            ["system"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = request.System, ["cache_control"] = Ephemeral() }),
+            ["cache_control"] = Ephemeral(),
             ["messages"] = new JsonArray([.. request.Messages.Select(Message)]),
             ["thinking"] = new JsonObject { ["type"] = "adaptive", ["display"] = "summarized" },
             ["output_config"] = new JsonObject { ["effort"] = EffortName(request.Effort) },
@@ -38,10 +42,39 @@ internal static class RequestBuilder
             body["fallbacks"] = "default";
         }
 
+        if (request.ServerCompaction is { } compaction)
+        {
+            body["context_management"] = new JsonObject
+            {
+                ["edits"] = new JsonArray(new JsonObject
+                {
+                    ["type"] = "compact_20260112",
+                    ["trigger"] = new JsonObject { ["type"] = "input_tokens", ["value"] = compaction.TriggerTokens },
+                    ["instructions"] = compaction.Instructions,
+                }),
+            };
+        }
+
         return body;
     }
 
-    public static IReadOnlyList<string> Betas(ModelRequest request) => request.RefusalFallback ? [FallbackBeta] : [];
+    public static IReadOnlyList<string> Betas(ModelRequest request)
+    {
+        var betas = new List<string>();
+        if (request.RefusalFallback)
+        {
+            betas.Add(FallbackBeta);
+        }
+
+        if (request.ServerCompaction is not null)
+        {
+            betas.Add(CompactionBeta);
+        }
+
+        return betas;
+    }
+
+    private static JsonObject Ephemeral() => new() { ["type"] = "ephemeral" };
 
     public static string EffortName(Effort effort) => effort switch
     {
