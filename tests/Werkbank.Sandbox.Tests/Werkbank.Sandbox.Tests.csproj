@@ -9,6 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Werkbank.Bench\Werkbank.Bench.csproj" />
     <ProjectReference Include="..\..\src\Werkbank.Cli\Werkbank.Cli.csproj" />
     <ProjectReference Include="..\..\src\Werkbank.Sandbox\Werkbank.Sandbox.csproj" />
     <ProjectReference Include="..\..\src\Werkbank.Tools\Werkbank.Tools.csproj" />

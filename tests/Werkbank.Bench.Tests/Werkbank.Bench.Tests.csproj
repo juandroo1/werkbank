@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="..\Shared\BenchTaskFolder.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Werkbank.Bench\Werkbank.Bench.csproj" />
+  </ItemGroup>
+
+</Project>

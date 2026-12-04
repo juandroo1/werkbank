@@ -4,4 +4,18 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Werkbank.Bench.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Werkbank.Core\Werkbank.Core.csproj" />
+    <ProjectReference Include="..\Werkbank.Sandbox\Werkbank.Sandbox.csproj" />
+    <ProjectReference Include="..\Werkbank.Tools\Werkbank.Tools.csproj" />
+  </ItemGroup>
+
 </Project>
