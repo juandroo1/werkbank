@@ -166,7 +166,42 @@ Regeln stehen in `~/.werkbank/settings.json` (`allow` und `deny`) und in `.werkb
 
 Bei einer Nachfrage kann man einmal erlauben, für die Session erlauben (genau dieser Befehl bzw. diese Datei) oder mit Begründung ablehnen; die Begründung geht an das Modell. Jede Entscheidung steht mit ihrem Grund (`deny_rule`, `mode`, `allow_rule`, `session_grant`, `user`, `headless`, `path_guard`) im Transkript der Session.
 
-Interaktive Sessions, Bench und Sicherheits-Suite folgen mit den Tasks in Phase 2 bis 4.
+### Bench-Aufgaben
+
+Eine Aufgabe liegt in `bench/tasks/<set>/<id>/` (Sets `dev` und `test`):
+
+```
+repo/                     Ausgangszustand, ohne .git
+task.md                   Auftrag wie ein Ticket, mit der Schnittstelle, die die versteckten Tests aufrufen
+hidden_tests/             Pfade wie im Repo; kommen erst zur Bewertung dazu
+reference/solution.patch  Referenzlösung
+meta.json                 Sprache, Kategorie, Testbefehl, geschützte Dateien, max_turns, max_cost_usd
+baseline.json             von bench validate geschrieben
+```
+
+```json
+{
+  "id": "py-bugfix-rappen",
+  "language": "python",
+  "category": "bugfix",
+  "test_command": "pytest -q -p no:cacheprovider --junitxml={results}/junit.xml",
+  "protected": ["tests/**", "pytest.ini"],
+  "max_turns": 20,
+  "max_cost_usd": 0.5,
+  "test_timeout_seconds": 120
+}
+```
+
+Die Sprache (`dotnet`, `python`, `node`) bestimmt das Sandbox-Image mit dem aktuellen Tag. Der Testbefehl schreibt JUnit-XML nach `{results}`: pytest mit `--junitxml`, Node mit dem Reporter `junit`, xunit.v3 mit `--report-xunit-junit`. Kategorien: `bugfix`, `feature`, `refactoring`, `build`, `multi-file`, `misleading-hint`.
+
+```bash
+dotnet run --project src/Werkbank.Bench -- validate --set dev               # alle Aufgaben, BENCH_REPEATS Durchläufe
+dotnet run --project src/Werkbank.Bench -- validate --task ts-build-rename --runs 1
+```
+
+`validate` testet jede Aufgabe in vier Zuständen, jeden in jedem Durchlauf in einer frischen Sandbox ohne Netzwerk: Ausgangszustand, Ausgangszustand mit versteckten Tests (muss scheitern), Referenzlösung mit versteckten Tests (alles grün, auch die im Ausgangszustand grünen Tests) und Referenzlösung allein. Ergibt ein Zustand nicht in jedem Durchlauf dasselbe, gilt die Aufgabe als flaky. Eine gültige Aufgabe bekommt `baseline.json` mit den im Ausgangszustand grünen Tests, den versteckten Tests und einem Hash über alle Dateien der Aufgabe; eine ungültige verliert ihre alte. Die Kopien liegen in `BENCH_WORK_DIR` (Standard `bench/work`) und werden danach gelöscht. Acht `dev`-Aufgaben laufen mit drei Durchläufen in rund zehn Minuten, die .NET-Aufgaben brauchen am längsten.
+
+Bench-Läufe mit dem Modell und die Sicherheits-Suite folgen mit Task 4.2 und 4.3.
 
 ## Arbeitsweise
 
