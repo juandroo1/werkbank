@@ -7,14 +7,14 @@ services:
   sandbox-dotnet:
     profiles: [sandbox]
     build: ./sandbox/dotnet
-    image: werkbank/sandbox-dotnet:1
+    image: werkbank/sandbox-dotnet:2
 
   sandbox-python:
     profiles: [sandbox]
     build: ./sandbox/python
-    image: werkbank/sandbox-python:1
+    image: werkbank/sandbox-python:2
 
   sandbox-node:
     profiles: [sandbox]
     build: ./sandbox/node
-    image: werkbank/sandbox-node:1
+    image: werkbank/sandbox-node:2

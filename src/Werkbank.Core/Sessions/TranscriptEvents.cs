@@ -48,6 +48,9 @@ public sealed record SessionStartEvent : TranscriptEvent
 
     /// <summary>Tool definitions as the model saw them.</summary>
     public required IReadOnlyList<ToolDefinition> Tools { get; init; }
+
+    /// <summary>The user allowed network in the sandbox for this session (spec AK-3.3). Missing in older lines: false.</summary>
+    public bool NetworkAllowed { get; init; }
 }
 
 /// <summary>A user or system message appended to the history (input, tool results, notes).</summary>

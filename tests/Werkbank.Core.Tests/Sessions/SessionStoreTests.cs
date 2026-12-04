@@ -35,6 +35,42 @@ public sealed class SessionStoreTests : IDisposable
     }
 
     [Fact]
+    public void Records_whether_the_sandbox_has_network()
+    {
+        string withNetwork, without;
+        using (var writer = Store.Create(LlmBackend.Replay, Workspace, Options(), Tools().Definitions, networkAllowed: true))
+        {
+            withNetwork = writer.SessionId;
+        }
+
+        using (var writer = Create())
+        {
+            without = writer.SessionId;
+        }
+
+        var line = File.ReadLines(Path.Combine(directory, withNetwork + ".jsonl")).First();
+        Assert.Contains("\"network_allowed\":true", line, StringComparison.Ordinal);
+        Assert.True(Store.Load(withNetwork).Header.NetworkAllowed);
+        Assert.False(Store.Load(without).Header.NetworkAllowed);
+    }
+
+    [Fact]
+    public void Older_transcripts_without_the_network_field_load_as_without_network()
+    {
+        string sessionId;
+        using (var writer = Create())
+        {
+            sessionId = writer.SessionId;
+        }
+
+        var path = Path.Combine(directory, sessionId + ".jsonl");
+        File.WriteAllText(path, File.ReadAllText(path).Replace(",\"network_allowed\":false", "", StringComparison.Ordinal));
+
+        Assert.DoesNotContain("network_allowed", File.ReadAllText(path), StringComparison.Ordinal);
+        Assert.False(Store.Load(sessionId).Header.NetworkAllowed);
+    }
+
+    [Fact]
     public async Task Writes_every_event_and_reads_the_session_back()
     {
         var replay = Replay(ToolCalls(Call("toolu_1", """{"text":"a"}""")), Answer("Fertig."), Refusal());

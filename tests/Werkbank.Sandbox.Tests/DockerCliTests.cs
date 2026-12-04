@@ -45,6 +45,6 @@ public class DockerCliTests
     [Fact]
     public void Image_names_carry_the_tag()
     {
-        Assert.Equal(["werkbank/sandbox-dotnet:1", "werkbank/sandbox-python:1", "werkbank/sandbox-node:1"], SandboxImages.All);
+        Assert.Equal(["werkbank/sandbox-dotnet:2", "werkbank/sandbox-python:2", "werkbank/sandbox-node:2"], SandboxImages.All);
     }
 }

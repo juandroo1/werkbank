@@ -66,5 +66,8 @@ public class ProcessRunnerTests
             Arguments = arguments;
             return Task.FromResult(result);
         }
+
+        public Task<StreamResult> StreamAsync(HostExecutable executable, IReadOnlyList<string> arguments, Action<string> onOutput, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

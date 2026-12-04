@@ -16,7 +16,8 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends ripgrep \
     && rm -rf /var/lib/apt/lists/* \
     && userdel --remove ubuntu \
-    && useradd --uid 1000 --create-home --shell /bin/bash agent
+    && useradd --uid 1000 --create-home --shell /bin/bash agent \
+    && git config --system --add safe.directory /workspace
 COPY --from=packages /opt/nuget/packages /opt/nuget/packages
 ENV NUGET_PACKAGES=/opt/nuget/packages \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 \

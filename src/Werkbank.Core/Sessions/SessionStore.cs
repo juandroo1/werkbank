@@ -55,7 +55,14 @@ public sealed class SessionStore
     }
 
     /// <summary>Starts the transcript of a new session and writes its first line.</summary>
-    public TranscriptWriter Create(LlmBackend backend, string workspace, AgentOptions options, IReadOnlyList<ToolDefinition> tools, TimeProvider? time = null)
+    /// <param name="networkAllowed">The sandbox of the session has network (spec AK-3.3).</param>
+    public TranscriptWriter Create(
+        LlmBackend backend,
+        string workspace,
+        AgentOptions options,
+        IReadOnlyList<ToolDefinition> tools,
+        TimeProvider? time = null,
+        bool networkAllowed = false)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(tools);
@@ -77,6 +84,7 @@ public sealed class SessionStore
                 Workspace = workspace,
                 SystemPrompt = options.SystemPrompt,
                 Tools = tools,
+                NetworkAllowed = networkAllowed,
             });
             return writer;
         }

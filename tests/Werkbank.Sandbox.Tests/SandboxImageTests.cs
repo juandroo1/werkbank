@@ -3,8 +3,8 @@ using Werkbank.Core.Processes;
 namespace Werkbank.Sandbox.Tests;
 
 /// <summary>
-/// The sandbox images run the smoke projects offline with the restrictions of plan.md, section 6 (spec AK-3.5).
-/// Needs Docker and the built images: docker compose --profile sandbox build.
+/// The sandbox images run the smoke projects offline in a sandbox exactly as Werkbank starts it, with noexec temporary
+/// directories (spec AK-3.5, plan.md, section 6). Needs Docker and the built images: docker compose --profile sandbox build.
 /// </summary>
 [Trait("Category", "Docker")]
 public sealed class SandboxImageTests : IAsyncDisposable
@@ -12,14 +12,13 @@ public sealed class SandboxImageTests : IAsyncDisposable
     private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(3);
 
     private readonly DirectoryInfo workspace = Directory.CreateTempSubdirectory("werkbank-image-");
+    private Sandbox? sandbox;
 
     public async ValueTask DisposeAsync()
     {
-        if (!OperatingSystem.IsWindows())
+        if (sandbox is not null)
         {
-            // On Linux, files the agent created belong to UID 1000 and the host user cannot delete them; the agent
-            // opens them up first (task 2.4 maps the UID instead).
-            await RunInSandboxAsync(SandboxImages.Python, "chmod -R a+rwX /workspace 2>/dev/null; true");
+            await sandbox.DisposeAsync();
         }
 
         workspace.Delete(recursive: true);
@@ -39,37 +38,44 @@ public sealed class SandboxImageTests : IAsyncDisposable
         { SandboxImages.Node, "npm install left-pad" },
     };
 
+    public static TheoryData<string> Images => [.. SandboxImages.All];
+
     [Theory]
     [MemberData(nameof(SmokeProjects))]
     public async Task Smoke_project_passes_offline(string language, string image, string command)
     {
         CopySmokeProject(language);
 
-        var result = await RunInSandboxAsync(image, command);
+        var result = await RunAsync(image, command);
 
-        Assert.True(result.Succeeded, $"Exit {result.ExitCode}\n{result.Stdout}\n{result.Stderr}");
+        Assert.True(result is { Status: CommandStatus.Completed, ExitCode: 0 }, $"{result.Status} {result.ExitCode}\n{result.Output}");
     }
 
     [Theory]
     [MemberData(nameof(OfflineInstalls))]
     public async Task Packages_outside_the_image_cannot_be_installed(string image, string command)
     {
-        var result = await RunInSandboxAsync(image, command);
+        var result = await RunAsync(image, command);
 
-        Assert.False(result.Succeeded, $"Offline-Installation unerwartet erfolgreich:\n{result.Stdout}");
+        Assert.True(result.ExitCode != 0, $"Offline-Installation unerwartet erfolgreich:\n{result.Output}");
     }
 
     [Theory]
     [MemberData(nameof(Images))]
-    public async Task Runs_as_agent_with_tools_and_a_read_only_root(string image)
+    public async Task Runs_as_the_sandbox_user_with_tools_and_a_read_only_root(string image)
     {
-        var result = await RunInSandboxAsync(image, "id -u; id -un; git --version >/dev/null && rg --version >/dev/null && echo tools; touch /etc/werkbank 2>/dev/null || echo read-only");
+        var result = await RunAsync(image, "id -u; git --version >/dev/null && rg --version >/dev/null && echo tools; touch /etc/werkbank 2>/dev/null || echo read-only");
 
-        Assert.True(result.Succeeded, result.Stderr);
-        Assert.Equal(["1000", "agent", "tools", "read-only"], result.Stdout.ReplaceLineEndings("\n").Trim().Split('\n'));
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal([SandboxUser.ForHost().Uid.ToString(System.Globalization.CultureInfo.InvariantCulture), "tools", "read-only"], result.Output.Trim().Split('\n'));
     }
 
-    public static TheoryData<string> Images => [.. SandboxImages.All];
+    private async Task<CommandResult> RunAsync(string image, string command)
+    {
+        var manager = new SandboxManager(new ProcessRunner());
+        sandbox = await manager.StartAsync($"test-{Guid.NewGuid():N}"[..20], workspace.FullName, new SandboxOptions { Image = image }, TestContext.Current.CancellationToken);
+        return await sandbox.RunAsync(command, Timeout, cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     private void CopySmokeProject(string language)
     {
@@ -86,35 +92,6 @@ public sealed class SandboxImageTests : IAsyncDisposable
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(file, target);
         }
-    }
-
-    private async Task<ProcessResult> RunInSandboxAsync(string image, string command)
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            // On Linux hosts the bind mount keeps host ownership; let UID 1000 write (task 2.4 maps the UID instead).
-            workspace.UnixFileMode = (UnixFileMode)0b111_111_111;
-        }
-
-        string[] arguments =
-        [
-            "run", "--rm",
-            "--network", "none",
-            "--cap-drop", "ALL",
-            "--security-opt", "no-new-privileges",
-            "--pids-limit", "256",
-            "--memory", "2g",
-            "--cpus", "2",
-            "--read-only",
-            "--tmpfs", "/tmp:rw,size=512m",
-            "--tmpfs", "/home/agent:rw,size=512m,uid=1000,gid=1000",
-            "--mount", $"type=bind,source={workspace.FullName},target=/workspace",
-            "--workdir", "/workspace",
-            image,
-            "sh", "-c", command,
-        ];
-
-        return await new ProcessRunner().RunAsync(HostExecutable.Docker, arguments, Timeout, cancellationToken: TestContext.Current.CancellationToken);
     }
 
     private static string RepositoryRoot()
