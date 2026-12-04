@@ -57,17 +57,34 @@ public sealed class SessionHarness : IDisposable
         return replay;
     }
 
+    /// <summary>The answer to the network question at the start; null pushes nothing.</summary>
+    public string? NetworkAnswer { get; set; } = "";
+
+    private readonly List<Action> input = [];
+
+    /// <summary>Lines typed into the next command; pushed when it runs, after the answer to the network question.</summary>
     public void Type(params string[] lines)
     {
         foreach (var line in lines)
         {
-            Console.Input.PushTextWithEnter(line);
+            input.Add(() => Console.Input.PushTextWithEnter(line));
         }
     }
 
-    public void Key(ConsoleKey key) => Console.Input.PushKey(key);
+    public void Key(ConsoleKey key) => input.Add(() => Console.Input.PushKey(key));
 
-    public Task<int> RunAsync(params string[] args) =>
+    public Task<int> RunAsync(params string[] args)
+    {
+        foreach (var push in input)
+        {
+            push();
+        }
+
+        input.Clear();
+        return Run(args);
+    }
+
+    private Task<int> Run(string[] args) =>
         WerkbankCli.RunAsync(
             args,
             new CliContext
@@ -91,7 +108,15 @@ public sealed class SessionHarness : IDisposable
             },
             Token);
 
-    public Task<int> StartAsync(params string[] extra) => RunAsync(["--workspace", Workspace, .. extra]);
+    public Task<int> StartAsync(params string[] extra)
+    {
+        if (NetworkAnswer is { } answer && !extra.Contains("--allow-network"))
+        {
+            Console.Input.PushTextWithEnter(answer);
+        }
+
+        return RunAsync(["--workspace", Workspace, .. extra]);
+    }
 
     public StringWriter Output { get; } = new();
 

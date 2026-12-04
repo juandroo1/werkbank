@@ -44,6 +44,7 @@ public sealed class InteractiveSessionDockerTests : IDisposable
         using var console = new TestConsole();
         console.Interactive();
         console.Width(160);
+        console.Input.PushTextWithEnter("n");
         console.Input.PushTextWithEnter("Ergänze README.md und leg notes.txt an");
         var replay = new ReplayModelClient(new ReplayScript([
             ToolCall("toolu_1", "run_command", new { command = "echo extra >> README.md && cat README.md" }),
