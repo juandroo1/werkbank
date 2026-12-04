@@ -9,6 +9,7 @@ namespace Werkbank.Tests.Shared;
 public sealed class FakeProcessRunner : IProcessRunner
 {
     private readonly List<(string Program, string[] Prefix, Func<FakeProcessCall, CancellationToken, Task<ProcessResult>> Handler)> handlers = [];
+    private readonly List<(string Program, string[] Prefix, Func<FakeProcessCall, Action<string>, CancellationToken, Task<StreamResult>> Handler)> streams = [];
 
     public List<FakeProcessCall> Calls { get; } = [];
 
@@ -22,6 +23,13 @@ public sealed class FakeProcessRunner : IProcessRunner
     public FakeProcessRunner On(string program, string[] argumentPrefix, Func<FakeProcessCall, CancellationToken, Task<ProcessResult>> handler)
     {
         handlers.Add((program, argumentPrefix, handler));
+        return this;
+    }
+
+    /// <summary>Handler for a streamed process: it writes output through the callback and returns the result.</summary>
+    public FakeProcessRunner OnStream(string program, string[] argumentPrefix, Func<FakeProcessCall, Action<string>, CancellationToken, Task<StreamResult>> handler)
+    {
+        streams.Add((program, argumentPrefix, handler));
         return this;
     }
 
@@ -48,6 +56,25 @@ public sealed class FakeProcessRunner : IProcessRunner
         }
 
         return match.Handler(call, cancellationToken);
+    }
+
+    public Task<StreamResult> StreamAsync(
+        HostExecutable executable,
+        IReadOnlyList<string> arguments,
+        Action<string> onOutput,
+        CancellationToken cancellationToken = default)
+    {
+        var call = new FakeProcessCall(executable.Name, executable.FileName, arguments, Timeout.InfiniteTimeSpan, new ProcessOptions());
+        Calls.Add(call);
+        var match = streams.LastOrDefault(handler =>
+            handler.Program == executable.Name && arguments.Take(handler.Prefix.Length).SequenceEqual(handler.Prefix));
+
+        if (match.Handler is null)
+        {
+            throw new InvalidOperationException($"Unerwarteter Prozessstart (Streaming): {executable.Name} {string.Join(' ', arguments)}");
+        }
+
+        return match.Handler(call, onOutput, cancellationToken);
     }
 
     public static Func<ProcessResult> NotFound(string program) =>
