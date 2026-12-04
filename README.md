@@ -65,6 +65,20 @@ Hinweise an das Modell während einer Session (Moduswechsel, Resume) gehen als S
 
 Der System-Prompt wird beim Start einer Session einmal gebaut und bleibt danach unverändert: [`prompts/system.md`](prompts/system.md), ein Abschnitt zur Session (Datum, Sprache des Projekts, Sandbox-Image, Netzwerk ja/nein) und, falls vorhanden, `AGENTS.md` aus dem Workspace-Root, gekürzt nach 20'000 Zeichen. Der Modus steht nicht darin; das Modell erfährt ihn beim Start und bei jedem Wechsel über eine System-Nachricht. `AGENTS.md` ist als Inhalt des Repos gekennzeichnet und kann keine Rechte gewähren; eine Prompt Injection darüber bleibt trotzdem ein Restrisiko, die Grenze sind Sandbox und Berechtigungen. Die Tool-Beschreibungen liegen in [`prompts/tools/`](prompts/tools/).
 
+### Kontext
+
+Der Verlauf an das Modell wird nur angehängt: System-Prompt, Tool-Liste und frühere Nachrichten bleiben byte-gleich, damit Thinking-Blöcke gültig bleiben und der Prompt-Cache trifft. Tool-Ergebnisse über 40'000 Zeichen werden beim Anhängen auf Anfang und Ende gekürzt. Beim Backend `api` cacht ein Breakpoint auf dem System-Prompt Tools und System-Prompt, automatisches Caching auf Ebene der Anfrage den Verlauf.
+
+Erreicht der Kontext der letzten Anfrage den Schwellwert (`WERKBANK_COMPACT_THRESHOLD_TOKENS`, Standard 150'000; Input + Cache-Lesen + Cache-Schreiben), greift `WERKBANK_COMPACTION`:
+
+| Modus | Verhalten |
+|---|---|
+| `client` (Standard) | Werkbank lässt das Modell den Verlauf mit [`prompts/compact.md`](prompts/compact.md) zusammenfassen (Ziel, Entscheide, geänderte Dateien, offene Todos, letzte Fehler) und ersetzt ihn durch die Zusammenfassung und die aktuelle Todo-Liste. Geprüft wird vor jeder Eingabe und nach jeder Tool-Runde, nie zwischen Aufruf und Ergebnis. |
+| `server` | Die API kompaktiert selbst (Beta), mit `prompts/compact.md` als Instruktion. Nur Backend `api`, Schwellwert ab 50'000; gedacht als Vergleich in der Kontext-Ablation. |
+| `off` | Keine Kompaktierung; über dem Schwellwert endet der Lauf mit Status «Abbruch wegen Kontext». |
+
+Jede Kompaktierung steht im Transkript; `resume` macht mit dem kompaktierten Verlauf weiter.
+
 ### Transkripte und Replays
 
 Jede Session wird als JSONL-Transkript in `~/.werkbank/sessions/<session-id>.jsonl` gespeichert: System-Prompt und Tool-Definitionen wörtlich, jede Nachricht, jede Modellantwort mit Usage und Kosten, jeder Tool-Aufruf und das Ende jedes Laufs. Die Transkripte liegen bewusst ausserhalb des Workspace, weil der Workspace in die Sandbox gemountet ist. Der API-Key steht nie darin.

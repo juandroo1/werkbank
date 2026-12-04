@@ -193,7 +193,9 @@ public class AnthropicModelClientTests
         Assert.Equal("claude-sonnet-5-5", (string?)body["model"]);
         Assert.Equal(64_000, (int?)body["max_tokens"]);
         Assert.True((bool?)body["stream"]);
-        Assert.Equal("""[{"type":"text","text":"Du bist Werkbank."}]""", body["system"]!.ToJsonString());
+        Assert.Equal("""[{"type":"text","text":"Du bist Werkbank.","cache_control":{"type":"ephemeral"}}]""", body["system"]!.ToJsonString());
+        Assert.Equal("""{"type":"ephemeral"}""", body["cache_control"]!.ToJsonString());
+        Assert.Null(body["context_management"]);
         Assert.Equal("""{"type":"adaptive","display":"summarized"}""", body["thinking"]!.ToJsonString());
         Assert.Equal("""{"effort":"xhigh"}""", body["output_config"]!.ToJsonString());
         Assert.Null(body["fallbacks"]);
@@ -224,6 +226,61 @@ public class AnthropicModelClientTests
         var sent = Assert.Single(api.Requests);
         Assert.Equal(RequestBuilder.FallbackBeta, sent.Headers["anthropic-beta"]);
         Assert.Equal("default", (string?)sent.Json["fallbacks"]);
+    }
+
+    [Fact]
+    public async Task Server_compaction_adds_the_beta_header_and_the_edit()
+    {
+        var api = new FakeAnthropicApi().Stream(SseScript.Start().Text("ok").End());
+        using var client = api.CreateClient();
+
+        await client.SendAsync(Request() with { ServerCompaction = new ServerCompaction(60_000, "Summarize.") }, cancellationToken: Token);
+
+        var sent = Assert.Single(api.Requests);
+        Assert.Equal(RequestBuilder.CompactionBeta, sent.Headers["anthropic-beta"]);
+        AssertJson(
+            """{"edits":[{"type":"compact_20260112","trigger":{"type":"input_tokens","value":60000},"instructions":"Summarize."}]}""",
+            sent.Json["context_management"]);
+    }
+
+    [Fact]
+    public async Task Both_betas_go_together()
+    {
+        var api = new FakeAnthropicApi().Stream(SseScript.Start().Text("ok").End());
+        using var client = api.CreateClient();
+
+        await client.SendAsync(Request() with { RefusalFallback = true, ServerCompaction = new ServerCompaction(60_000, "x") }, cancellationToken: Token);
+
+        Assert.Equal(
+            [RequestBuilder.FallbackBeta, RequestBuilder.CompactionBeta],
+            Assert.Single(api.Requests).Headers["anthropic-beta"].Split(',').Select(beta => beta.Trim()));
+    }
+
+    [Fact]
+    public async Task A_compaction_block_is_assembled_from_its_delta_and_goes_back_unchanged()
+    {
+        var iterations = new JsonArray(
+            new JsonObject { ["type"] = "compaction", ["input_tokens"] = 160_000, ["output_tokens"] = 900 },
+            new JsonObject { ["type"] = "message", ["input_tokens"] = 1_200, ["output_tokens"] = 50, ["cache_read_input_tokens"] = 300 });
+        var api = new FakeAnthropicApi()
+            .Stream(SseScript.Start()
+                .Raw(
+                    new JsonObject { ["type"] = "compaction", ["content"] = "" },
+                    new JsonObject { ["type"] = "compaction_delta", ["content"] = "## Goal\nFix the test." })
+                .Text("Weiter.")
+                .End(iterations: iterations))
+            .Stream(SseScript.Start().Text("ok").End());
+        using var client = api.CreateClient();
+
+        var first = await client.SendAsync(Request() with { ServerCompaction = new ServerCompaction(150_000, "x") }, cancellationToken: Token);
+        await client.SendAsync(Request() with { Messages = [ChatMessage.User("Hallo"), first.ToMessage(), ChatMessage.User("Und?")] }, cancellationToken: Token);
+
+        Assert.Equal(1, first.ServerCompactions);
+        Assert.Equal(1_500, first.ContextTokens);
+        Assert.Equal(new TokenUsage(161_200, 950, 300, 0), first.TotalUsage);
+        AssertJson(
+            """{"type":"compaction","content":"## Goal\nFix the test."}""",
+            api.Requests[1].Json["messages"]![1]!["content"]![0]);
     }
 
     [Fact]

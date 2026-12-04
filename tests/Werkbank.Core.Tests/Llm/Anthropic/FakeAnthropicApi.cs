@@ -164,6 +164,8 @@ internal sealed class SseScript
 
     public SseScript Raw(JsonObject contentBlock) => Block(contentBlock, []);
 
+    public SseScript Raw(JsonObject contentBlock, params JsonObject[] deltas) => Block(contentBlock, deltas);
+
     public SseScript Ping() => Add("ping", new JsonObject { ["type"] = "ping" });
 
     public SseScript ErrorEvent(string type, string message) =>

@@ -91,6 +91,19 @@ public static class WerkbankConfiguration
         };
 
         reader.Errors.AddRange(ModelPricing.ParseOverrides(settings.ModelPrices).Errors);
+        if (settings.Compaction == CompactionMode.Server)
+        {
+            // Server-side compaction is a feature of the API (beta) with a minimum trigger (plan.md, section 5).
+            if (settings.Backend != LlmBackend.Api)
+            {
+                reader.Errors.Add("WERKBANK_COMPACTION=server braucht WERKBANK_LLM_BACKEND=api.");
+            }
+
+            if (settings.CompactThresholdTokens < Llm.ServerCompaction.MinTriggerTokens)
+            {
+                reader.Errors.Add($"WERKBANK_COMPACTION=server braucht WERKBANK_COMPACT_THRESHOLD_TOKENS von mindestens {Llm.ServerCompaction.MinTriggerTokens}.");
+            }
+        }
 
         return reader.Errors.Count == 0
             ? new ConfigurationResult(settings, [], loadedFiles)

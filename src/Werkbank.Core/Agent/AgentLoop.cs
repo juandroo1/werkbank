@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -25,6 +27,9 @@ public sealed class Conversation
         ArgumentNullException.ThrowIfNull(message);
         messages.Add(message);
     }
+
+    /// <summary>Only for a compaction, the one exception to append-only (spec AK-5.4).</summary>
+    internal void Clear() => messages.Clear();
 }
 
 /// <summary>Fixed settings of a session.</summary>
@@ -44,6 +49,22 @@ public sealed record AgentOptions
 
     /// <summary>Cost limit in USD for the whole session; null means no limit.</summary>
     public decimal? MaxCostUsd { get; init; }
+
+    /// <summary>What happens when the context reaches the threshold (plan.md, section 5).</summary>
+    public CompactionSettings Compaction { get; init; } = CompactionSettings.Default;
+
+    /// <summary>The current todo list for the summary of a compaction; null or empty for none.</summary>
+    public Func<string?>? TodoState { get; init; }
+}
+
+/// <param name="Mode">client, server or off.</param>
+/// <param name="ThresholdTokens">Input + cache read + cache write of the last request.</param>
+/// <param name="Model">Model of the summary in mode client; null for the model of the session.</param>
+public sealed record CompactionSettings(CompactionMode Mode, int ThresholdTokens, string? Model = null)
+{
+    public const int DefaultThresholdTokens = 150_000;
+
+    public static CompactionSettings Default { get; } = new(CompactionMode.Client, DefaultThresholdTokens);
 }
 
 public enum AgentRunStatus
@@ -62,6 +83,9 @@ public enum AgentRunStatus
 
     /// <summary>Cancelled by the person (Ctrl+C); the session goes on.</summary>
     Cancelled,
+
+    /// <summary>The context reached the threshold and compaction is off or failed.</summary>
+    ContextLimit,
 
     Error,
 }
@@ -94,6 +118,9 @@ public sealed record AgentRunResult
     public bool CostIsEstimate { get; init; }
 
     public required TimeSpan Duration { get; init; }
+
+    /// <summary>Compactions during this run, client or server side.</summary>
+    public int Compactions { get; init; }
 }
 
 /// <summary>Tokens and cost of the whole session (spec AK-5.2, <c>/cost</c>).</summary>
@@ -132,6 +159,11 @@ public interface IAgentObserver : IModelStreamObserver
     void OnTurnCompleted(ModelResponse response, decimal? costUsd)
     {
     }
+
+    /// <summary>The history was replaced by a summary (compaction in mode client).</summary>
+    void OnCompacted(long tokensBefore, string summary)
+    {
+    }
 }
 
 /// <summary>
@@ -147,6 +179,12 @@ public sealed class AgentLoop
         "This session was resumed in a new sandbox container. Files in the workspace are kept, but everything else in the sandbox "
         + "(installed packages, files outside the workspace, running processes) is lost. Files may have changed since; read them again before editing.";
 
+    /// <summary>Tool results longer than this are cut when appended (plan.md, section 5).</summary>
+    public const int MaxToolResultChars = 40_000;
+
+    /// <summary>The summarization prompt of both compaction modes, from <c>prompts/compact.md</c>.</summary>
+    public static string CompactPrompt { get; } = LoadPrompt("compact.md");
+
     private readonly IModelClient model;
     private readonly ToolDispatcher tools;
     private readonly AgentOptions options;
@@ -154,6 +192,8 @@ public sealed class AgentLoop
     private readonly TimeProvider time;
     private readonly TranscriptWriter? transcript;
     private readonly List<string> notices = [];
+    private int sentNotices;
+    private long contextTokens;
 
     /// <param name="model">Model backend.</param>
     /// <param name="tools">Tools of the session, fixed from the start.</param>
@@ -204,7 +244,9 @@ public sealed class AgentLoop
         ModelPricing pricing,
         int maxTurns,
         decimal? maxCostUsd,
-        TimeProvider? time = null)
+        TimeProvider? time = null,
+        CompactionSettings? compaction = null,
+        Func<string?>? todoState = null)
     {
         ArgumentNullException.ThrowIfNull(saved);
         ArgumentNullException.ThrowIfNull(transcript);
@@ -224,12 +266,16 @@ public sealed class AgentLoop
             RefusalFallback = saved.Header.RefusalFallback,
             MaxTurns = maxTurns,
             MaxCostUsd = maxCostUsd,
+            Compaction = compaction ?? CompactionSettings.Default,
+            TodoState = todoState,
         };
         var loop = new AgentLoop(model, tools, options, pricing, transcript, time);
         foreach (var message in saved.Messages)
         {
             loop.Conversation.Append(message);
         }
+
+        loop.contextTokens = saved.ContextTokens;
 
         foreach (var response in saved.Responses)
         {
@@ -250,9 +296,11 @@ public sealed class AgentLoop
     public Conversation Conversation { get; } = new();
 
     /// <summary>
-    /// Queues a notice for the model, such as a mode change (plan.md, section 3). With the next input, all queued notices
-    /// go into the history as one system message right after the user message: the API wants a system message to follow
-    /// a user message and to be last or followed by an assistant turn. System prompt and tools stay unchanged.
+    /// Queues a notice for the model, such as a mode change (plan.md, section 3). The next request whose history ends
+    /// with a user message carries all queued notices as one system message at its end: the API wants a system message
+    /// to follow a user message and to be last or followed by an assistant turn. The message goes into the history only
+    /// together with the response; without one (refusal, error, cancel) the notices wait for the next request.
+    /// System prompt and tools stay unchanged.
     /// </summary>
     public void Notify(string text)
     {
@@ -265,6 +313,9 @@ public sealed class AgentLoop
 
     public SessionUsage Usage { get; } = new();
 
+    /// <summary>Compactions of the session so far, client or server side.</summary>
+    public int Compactions { get; private set; }
+
     /// <summary>
     /// Runs one user input. Cancelling <paramref name="cancellationToken"/> (Ctrl+C) stops only this run: a model
     /// call in progress is discarded, running and remaining tool calls get the result «cancelled».
@@ -274,15 +325,14 @@ public sealed class AgentLoop
         ArgumentException.ThrowIfNullOrWhiteSpace(userText);
 
         var run = new RunState(time.GetTimestamp());
-        Append(ChatMessage.User(userText));
-        lock (notices)
+
+        // Before the input: the history ends with a complete turn, so a summary can replace it.
+        if (await CompactIfNeededAsync(run, observer, null, cancellationToken) is { } stoppedBefore)
         {
-            if (notices.Count > 0)
-            {
-                Append(ChatMessage.System(string.Join("\n\n", notices)));
-                notices.Clear();
-            }
+            return stoppedBefore;
         }
+
+        Append(ChatMessage.User(userText));
 
         while (true)
         {
@@ -294,7 +344,7 @@ public sealed class AgentLoop
             ModelResponse response;
             try
             {
-                response = await model.SendAsync(Request(), observer, cancellationToken);
+                response = await model.SendAsync(Request(withNotices: true), observer, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -309,16 +359,30 @@ public sealed class AgentLoop
             var cost = pricing.Cost(response);
             run.Add(response, cost);
             Usage.Add(response, cost);
-            transcript?.Write(new ModelResponseEvent(response, cost, Appended: response.StopReason != StopReason.Refusal));
+            var appended = response.StopReason != StopReason.Refusal;
+            if (appended)
+            {
+                // The notices sent with this request go into the history right before the response.
+                CommitNotices();
+            }
+            else
+            {
+                ForgetSentNotices();
+            }
+
+            transcript?.Write(new ModelResponseEvent(response, cost, Appended: appended));
             observer?.OnTurnCompleted(response, cost);
 
-            if (response.StopReason == StopReason.Refusal)
+            if (!appended)
             {
                 // Not appended: a declined response may end in an unfinished tool call.
                 return Finish(run, AgentRunStatus.Refused, response, stopDetails: response.StopDetails);
             }
 
             Conversation.Append(response.ToMessage());
+            contextTokens = response.ContextTokens;
+            run.Compactions += response.ServerCompactions;
+            Compactions += response.ServerCompactions;
             var calls = response.ToolUses.ToList();
 
             if (calls.Count == 0)
@@ -344,7 +408,104 @@ public sealed class AgentLoop
             {
                 return Finish(run, AgentRunStatus.MaxTurns, response);
             }
+
+            // Between tool rounds: every call has its result, so a summary can replace the history.
+            if (await CompactIfNeededAsync(run, observer, response, cancellationToken) is { } stoppedBetween)
+            {
+                return stoppedBetween;
+            }
         }
+    }
+
+    /// <summary>
+    /// Compaction in mode client (spec AK-5.3), or the stop in mode off, once the last request reached the threshold.
+    /// The summary comes from a fork of the current request (same system prompt, tools and settings, plus
+    /// <c>prompts/compact.md</c> as a user message), so it reads the prompt cache. Null if the run goes on.
+    /// </summary>
+    private async Task<AgentRunResult?> CompactIfNeededAsync(RunState run, IAgentObserver? observer, ModelResponse? last, CancellationToken cancellationToken)
+    {
+        var settings = options.Compaction;
+        if (settings.Mode == CompactionMode.Server || contextTokens < settings.ThresholdTokens || Conversation.Count == 0)
+        {
+            return null;
+        }
+
+        if (settings.Mode == CompactionMode.Off)
+        {
+            return Finish(run, AgentRunStatus.ContextLimit, last,
+                error: $"Der Kontext hat {contextTokens} Tokens erreicht (Schwellwert {settings.ThresholdTokens}); die Kompaktierung ist aus.");
+        }
+
+        var request = Request(withNotices: false) with
+        {
+            Model = settings.Model ?? options.Model,
+            Messages = [.. Conversation.Messages, ChatMessage.User(CompactPrompt)],
+        };
+
+        ModelResponse response;
+        try
+        {
+            response = await model.SendAsync(request, null, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return Finish(run, AgentRunStatus.Cancelled, last);
+        }
+        catch (Exception exception) when (IsModelFailure(exception))
+        {
+            return Finish(run, AgentRunStatus.ContextLimit, last, error: $"Die Kompaktierung ist fehlgeschlagen: {exception.Message}");
+        }
+
+        var cost = pricing.Cost(response);
+        run.Add(response, cost);
+        Usage.Add(response, cost);
+        transcript?.Write(new ModelResponseEvent(response, cost, Appended: false) { Compaction = true });
+
+        var summary = string.Concat(response.Content.OfType<TextBlock>().Select(block => block.Text)).Trim();
+        if (response.StopReason == StopReason.Refusal || summary.Length == 0)
+        {
+            return Finish(run, AgentRunStatus.ContextLimit, last,
+                error: $"Die Kompaktierung ist fehlgeschlagen: keine Zusammenfassung (Stop-Grund {response.StopReason}).");
+        }
+
+        var tokensBefore = contextTokens;
+        transcript?.Write(new CompactionEvent { TokensBefore = tokensBefore, Summary = summary });
+        Conversation.Clear();
+        Append(ChatMessage.User(SummaryMessage(summary, options.TodoState?.Invoke())));
+        contextTokens = 0;
+        run.Compactions++;
+        Compactions++;
+        observer?.OnCompacted(tokensBefore, summary);
+        return null;
+    }
+
+    /// <summary>The first message of the history after a compaction.</summary>
+    public static string SummaryMessage(string summary, string? todos)
+    {
+        var text = new StringBuilder("This session was compacted to save context. The earlier conversation is replaced by this summary:\n\n<summary>\n")
+            .Append(summary.Trim())
+            .Append("\n</summary>\n\n");
+        if (!string.IsNullOrWhiteSpace(todos))
+        {
+            text.Append("Current todo list:\n").Append(todos.Trim()).Append("\n\n");
+        }
+
+        return text.Append("Continue the work from here.").ToString();
+    }
+
+    /// <summary>Cuts a long tool result to its start and end, with a note how to get less (plan.md, section 5).</summary>
+    public static string TruncateResult(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (content.Length <= MaxToolResultChars)
+        {
+            return content;
+        }
+
+        const int keep = MaxToolResultChars / 2;
+        var cut = content.Length - (2 * keep);
+        return string.Create(CultureInfo.InvariantCulture,
+            $"{content[..keep]}\n\n[… {cut} characters cut. The result was too long; narrow the request, e.g. read a line range or filter the command output.]\n\n{content[^keep..]}");
     }
 
     /// <summary>Runs the calls in order and appends all results in one message. True if cancelled.</summary>
@@ -397,7 +558,8 @@ public sealed class AgentLoop
 
     private ToolResultBlock Finished(ToolUseBlock call, ToolOutcome outcome, IAgentObserver? observer, bool executed, long? started)
     {
-        var result = new ToolResultBlock(call.Id, outcome.Content, outcome.IsError);
+        // Cut when appended, never later: the history stays append-only (spec AK-5.3).
+        var result = new ToolResultBlock(call.Id, TruncateResult(outcome.Content), outcome.IsError);
         var duration = started is { } start ? (long)time.GetElapsedTime(start).TotalMilliseconds : 0;
         transcript?.Write(new ToolCallEvent(call.Id, call.Name, executed, outcome.IsError, duration));
         observer?.OnToolCallFinished(call, result);
@@ -409,15 +571,69 @@ public sealed class AgentLoop
             JsonSerializer.SerializeToNode(saved, ModelJson.Options),
             JsonSerializer.SerializeToNode(current, ModelJson.Options));
 
-    private ModelRequest Request() => new()
+    /// <param name="withNotices">Carry the queued notices if the history ends with a user message.</param>
+    private ModelRequest Request(bool withNotices)
     {
-        Model = options.Model,
-        System = options.SystemPrompt,
-        Tools = tools.Definitions,
-        Messages = Conversation.Messages,
-        Effort = options.Effort,
-        RefusalFallback = options.RefusalFallback,
-    };
+        var messages = Conversation.Messages;
+        lock (notices)
+        {
+            sentNotices = 0;
+            if (withNotices && notices.Count > 0 && messages.Count > 0 && messages[^1].Role == ChatRole.User)
+            {
+                sentNotices = notices.Count;
+                messages = [.. messages, ChatMessage.System(string.Join("\n\n", notices))];
+            }
+        }
+
+        return new()
+        {
+            Model = options.Model,
+            System = options.SystemPrompt,
+            Tools = tools.Definitions,
+            Messages = messages,
+            Effort = options.Effort,
+            RefusalFallback = options.RefusalFallback,
+            ServerCompaction = options.Compaction.Mode == CompactionMode.Server
+                ? new ServerCompaction(options.Compaction.ThresholdTokens, CompactPrompt)
+                : null,
+        };
+    }
+
+    /// <summary>Appends the notices the last request carried, exactly as sent.</summary>
+    private void CommitNotices()
+    {
+        string text;
+        lock (notices)
+        {
+            if (sentNotices == 0)
+            {
+                return;
+            }
+
+            text = string.Join("\n\n", notices.Take(sentNotices));
+            notices.RemoveRange(0, sentNotices);
+            sentNotices = 0;
+        }
+
+        Append(ChatMessage.System(text));
+    }
+
+    private void ForgetSentNotices()
+    {
+        lock (notices)
+        {
+            sentNotices = 0;
+        }
+    }
+
+    private static string LoadPrompt(string file)
+    {
+        var name = $"Werkbank.Prompts.{file}";
+        using var stream = typeof(AgentLoop).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"Prompt {name} fehlt.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd().ReplaceLineEndings("\n").TrimEnd();
+    }
 
     private static bool IsModelFailure(Exception exception) => exception is not (OutOfMemoryException or StackOverflowException);
 
@@ -442,6 +658,7 @@ public sealed class AgentLoop
             CostUsd = run.Cost,
             CostIsEstimate = run.CostIsEstimate,
             Duration = time.GetElapsedTime(run.Started),
+            Compactions = run.Compactions,
         };
         transcript?.Write(new RunEndEvent
         {
@@ -455,6 +672,7 @@ public sealed class AgentLoop
             Truncated = result.Truncated,
             StopDetails = result.StopDetails,
             Error = result.Error,
+            Compactions = result.Compactions,
         });
         return result;
     }
@@ -466,6 +684,8 @@ public sealed class AgentLoop
         public int Turns { get; set; }
 
         public int ToolCalls { get; set; }
+
+        public int Compactions { get; set; }
 
         public TokenUsage Tokens { get; private set; } = TokenUsage.Zero;
 

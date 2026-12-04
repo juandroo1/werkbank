@@ -46,7 +46,7 @@ public sealed class WerkbankConfigurationTests : IDisposable
             ("ANTHROPIC_API_KEY", "sk-ant-test"),
             ("WERKBANK_EFFORT", "xhigh"),
             ("WERKBANK_COMPACTION", "server"),
-            ("WERKBANK_COMPACT_THRESHOLD_TOKENS", "30000"),
+            ("WERKBANK_COMPACT_THRESHOLD_TOKENS", "60000"),
             ("WERKBANK_DEFAULT_MODE", "auto-edit"),
             ("WERKBANK_REFUSAL_FALLBACK", "false"),
             ("BENCH_REPEATS", "5"),
@@ -57,7 +57,7 @@ public sealed class WerkbankConfigurationTests : IDisposable
         Assert.True(settings.HasApiKey);
         Assert.Equal(Effort.XHigh, settings.Effort);
         Assert.Equal(CompactionMode.Server, settings.Compaction);
-        Assert.Equal(30_000, settings.CompactThresholdTokens);
+        Assert.Equal(60_000, settings.CompactThresholdTokens);
         Assert.Equal(SessionMode.AutoEdit, settings.DefaultMode);
         Assert.False(settings.RefusalFallback);
         Assert.Equal(5, settings.BenchRepeats);
@@ -122,6 +122,22 @@ public sealed class WerkbankConfigurationTests : IDisposable
 
         Assert.False(result.IsValid);
         Assert.Equal([message], result.Errors);
+    }
+
+    [Theory]
+    [InlineData("claude-code", "150000", "WERKBANK_COMPACTION=server braucht WERKBANK_LLM_BACKEND=api.")]
+    [InlineData("api", "49999", "WERKBANK_COMPACTION=server braucht WERKBANK_COMPACT_THRESHOLD_TOKENS von mindestens 50000.")]
+    public void Server_compaction_needs_the_api_and_the_minimum_threshold(string backend, string threshold, string message)
+    {
+        var result = Load([("WERKBANK_LLM_BACKEND", backend), ("WERKBANK_COMPACTION", "server"), ("WERKBANK_COMPACT_THRESHOLD_TOKENS", threshold)]);
+
+        Assert.Equal([message], result.Errors);
+    }
+
+    [Fact]
+    public void Client_compaction_allows_a_small_threshold()
+    {
+        Assert.True(Load([("WERKBANK_COMPACTION", "client"), ("WERKBANK_COMPACT_THRESHOLD_TOKENS", "20000")]).IsValid);
     }
 
     [Fact]
