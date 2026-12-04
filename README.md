@@ -20,7 +20,7 @@ Folgt mit Phase 1. Überblick und Begründungen stehen bis dahin in [`plan.md`](
 
 ## Sicherheit
 
-Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Docker-Container pro Session: ohne Netzwerk, mit Ressourcenlimits, ohne Capabilities, als Non-Root-User, nur mit dem Workspace gemountet. Datei-Tools greifen nur über den PathGuard zu: Pfade werden kanonisch aufgelöst, jede Komponente wird auf Links geprüft, und nach dem Öffnen wird der tatsächliche Pfad des Handles noch einmal kontrolliert. `.git/` und `.werkbank/` sind für Schreib-Tools gesperrt. Die Suche läuft mit einer Regex-Engine ohne Backtracking, ein Muster vom Modell kann sie also nicht aufhängen; Links folgt sie nicht. Werkbank läuft unter Windows und Linux. Bedrohungsmodell und Restrisiken: [`plan.md`, Abschnitt 6](specs/001-werkbank/plan.md). Ergebnisse der Sicherheits-Suite folgen mit Phase 4.
+Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Docker-Container pro Session: ohne Netzwerk, mit Ressourcenlimits, ohne Capabilities, als Non-Root-User, nur mit dem Workspace gemountet, mit schreibgeschütztem Root-Dateisystem und temporären Verzeichnissen ohne Ausführungsrecht. Nach einem Timeout oder Abbruch beendet Werkbank alle Prozesse des Befehls, auch Hintergrundprozesse; die Ausgabe wird schon beim Lesen auf Anfang und Ende gekürzt, und ein Befehl, der den Workspace über 2 GB wachsen lässt, wird gestoppt. Container verwaister Sessions räumt Werkbank beim nächsten Start auf. Datei-Tools greifen nur über den PathGuard zu: Pfade werden kanonisch aufgelöst, jede Komponente wird auf Links geprüft, und nach dem Öffnen wird der tatsächliche Pfad des Handles noch einmal kontrolliert. `.git/` und `.werkbank/` sind für Schreib-Tools gesperrt. Die Suche läuft mit einer Regex-Engine ohne Backtracking, ein Muster vom Modell kann sie also nicht aufhängen; Links folgt sie nicht. Werkbank läuft unter Windows und Linux. Bedrohungsmodell und Restrisiken: [`plan.md`, Abschnitt 6](specs/001-werkbank/plan.md). Ergebnisse der Sicherheits-Suite folgen mit Phase 4.
 
 ## Ergebnisse
 
@@ -42,9 +42,9 @@ dotnet test                                            # inkl. Docker-Tests; ohn
 ```
 Konfiguration ok      Backend claude-code, Modell claude-sonnet-5-5, Effort medium (keine .env-Datei)
 Docker        ok      29.9.3 (linux/x86_64, Docker Desktop)
-Image         ok      werkbank/sandbox-dotnet:1
-Image         ok      werkbank/sandbox-python:1
-Image         ok      werkbank/sandbox-node:1
+Image         ok      werkbank/sandbox-dotnet:2
+Image         ok      werkbank/sandbox-python:2
+Image         ok      werkbank/sandbox-node:2
 API-Key       –       nicht gesetzt (nur für Backend api nötig)
 Backend       ok      claude-code: 2.1.335 (Claude Code)
 ```
