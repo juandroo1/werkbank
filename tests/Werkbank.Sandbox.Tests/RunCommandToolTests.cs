@@ -4,6 +4,7 @@ using Werkbank.Core.Agent;
 using Werkbank.Core.Llm;
 using Werkbank.Core.Llm.Costs;
 using Werkbank.Core.Llm.Replay;
+using Werkbank.Core.Processes;
 
 namespace Werkbank.Sandbox.Tests;
 
@@ -153,6 +154,9 @@ public sealed class RunCommandToolTests
         public SandboxOptions Options { get; } = new() { Image = SandboxImages.Python };
 
         public List<(string Command, TimeSpan Timeout)> Calls { get; } = [];
+
+        public Task<ProcessResult> GitAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
 
         public Task<CommandResult> RunAsync(string command, TimeSpan timeout, Action<string>? onOutput = null, CancellationToken cancellationToken = default)
         {

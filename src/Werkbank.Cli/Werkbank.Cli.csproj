@@ -7,12 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Spectre.Console" />
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Werkbank.Core\Werkbank.Core.csproj" />
+    <ProjectReference Include="..\Werkbank.Permissions\Werkbank.Permissions.csproj" />
     <ProjectReference Include="..\Werkbank.Sandbox\Werkbank.Sandbox.csproj" />
+    <ProjectReference Include="..\Werkbank.Tools\Werkbank.Tools.csproj" />
   </ItemGroup>
 
 </Project>

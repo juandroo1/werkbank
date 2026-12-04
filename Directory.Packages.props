@@ -20,6 +20,8 @@
 
   <ItemGroup Label="Tools">
     <PackageVersion Include="DiffPlex" Version="1.9.0" />
+    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="Spectre.Console.Testing" Version="0.57.2" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">

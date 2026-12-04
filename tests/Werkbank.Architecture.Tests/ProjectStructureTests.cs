@@ -88,6 +88,20 @@ public class ProjectStructureTests
     }
 
     [Fact]
+    public void The_terminal_ui_package_is_used_only_by_the_cli()
+    {
+        var users = Repository.ProjectFiles()
+            .Where(project => Repository.ReadXml(project)
+                .Descendants("PackageReference")
+                .Any(reference => reference.Attribute("Include")?.Value == "Spectre.Console"))
+            .Select(project => Path.GetFileName(project))
+            .ToList();
+
+        // Everything shown in the terminal passes the cleaning of the CLI (spec AK-1.5).
+        Assert.Equal(["Werkbank.Cli.csproj"], users);
+    }
+
+    [Fact]
     public void Sdk_is_pinned_in_global_json()
     {
         var globalJson = Repository.ReadText("global.json");

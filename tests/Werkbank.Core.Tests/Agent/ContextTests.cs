@@ -296,6 +296,37 @@ public sealed class ContextTests : IDisposable
         Assert.Contains(compaction, loop.Conversation.Messages[^1].Content);
     }
 
+    [Theory]
+    [InlineData(CompactionMode.Client)]
+    [InlineData(CompactionMode.Off)]
+    public async Task Compact_on_request_works_below_the_threshold(CompactionMode mode)
+    {
+        var replay = Replay(Answer(1_000, "Erste."), Answer(500, "## Goal\nX."), Answer(800, "Zweite."));
+        var loop = Loop(replay, Options() with { Compaction = new CompactionSettings(mode, Threshold) });
+        await loop.RunAsync("Eins", cancellationToken: Token);
+
+        var compacted = await loop.CompactAsync(cancellationToken: Token);
+        await loop.RunAsync("Zwei", cancellationToken: Token);
+
+        Assert.Equal((AgentRunStatus.Completed, 1), (compacted.Status, compacted.Compactions));
+        Assert.Equal(AgentLoop.CompactPrompt, Text(replay.Requests[1].Messages[^1]));
+        Assert.Equal(2, replay.Requests[2].Messages.Count);
+        Assert.Equal(1, loop.Compactions);
+    }
+
+    [Fact]
+    public async Task Compact_on_request_does_nothing_with_an_empty_history_and_refuses_mode_server()
+    {
+        var replay = Replay();
+
+        var empty = await Loop(replay).CompactAsync(cancellationToken: Token);
+        var server = Loop(replay, Options() with { Compaction = new CompactionSettings(CompactionMode.Server, 60_000) });
+
+        Assert.Equal((AgentRunStatus.Completed, 0), (empty.Status, empty.Compactions));
+        Assert.Empty(replay.Requests);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => server.CompactAsync(cancellationToken: Token));
+    }
+
     [Fact]
     public void The_compaction_prompt_comes_from_the_prompts_folder()
     {

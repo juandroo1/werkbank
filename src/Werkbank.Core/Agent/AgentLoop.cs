@@ -422,15 +422,32 @@ public sealed class AgentLoop
     /// The summary comes from a fork of the current request (same system prompt, tools and settings, plus
     /// <c>prompts/compact.md</c> as a user message), so it reads the prompt cache. Null if the run goes on.
     /// </summary>
-    private async Task<AgentRunResult?> CompactIfNeededAsync(RunState run, IAgentObserver? observer, ModelResponse? last, CancellationToken cancellationToken)
+    /// <summary>
+    /// Compacts the history now, whatever the threshold (slash command <c>/compact</c>). Works in the modes client and
+    /// off; in mode server only the API compacts. With an empty history nothing happens.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The compaction mode is server.</exception>
+    public async Task<AgentRunResult> CompactAsync(IAgentObserver? observer = null, CancellationToken cancellationToken = default)
+    {
+        if (options.Compaction.Mode == CompactionMode.Server)
+        {
+            throw new InvalidOperationException("Im Modus server kompaktiert die API selbst.");
+        }
+
+        var run = new RunState(time.GetTimestamp());
+        return await CompactIfNeededAsync(run, observer, null, cancellationToken, force: true) ?? Finish(run, AgentRunStatus.Completed);
+    }
+
+    private async Task<AgentRunResult?> CompactIfNeededAsync(
+        RunState run, IAgentObserver? observer, ModelResponse? last, CancellationToken cancellationToken, bool force = false)
     {
         var settings = options.Compaction;
-        if (settings.Mode == CompactionMode.Server || contextTokens < settings.ThresholdTokens || Conversation.Count == 0)
+        if (settings.Mode == CompactionMode.Server || (!force && contextTokens < settings.ThresholdTokens) || Conversation.Count == 0)
         {
             return null;
         }
 
-        if (settings.Mode == CompactionMode.Off)
+        if (settings.Mode == CompactionMode.Off && !force)
         {
             return Finish(run, AgentRunStatus.ContextLimit, last,
                 error: $"Der Kontext hat {contextTokens} Tokens erreicht (Schwellwert {settings.ThresholdTokens}); die Kompaktierung ist aus.");

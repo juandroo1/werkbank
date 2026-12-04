@@ -1,5 +1,7 @@
 using System.CommandLine;
 
+using Spectre.Console;
+
 using Werkbank.Core.Configuration;
 using Werkbank.Core.Processes;
 using Werkbank.Core.Sessions;
@@ -12,7 +14,7 @@ public static class ExitCodes
     public const int Error = 1;
 }
 
-/// <summary>Command tree of <c>werkbank</c>. So far <c>doctor</c> and <c>record</c>; sessions follow in phase 3.</summary>
+/// <summary>Command tree of <c>werkbank</c>: the interactive session, <c>resume</c>, <c>doctor</c> and <c>record</c>.</summary>
 public static class WerkbankCli
 {
     /// <param name="args">Command-line arguments.</param>
@@ -22,24 +24,55 @@ public static class WerkbankCli
     /// <param name="runner">Starts docker and claude on the host; tests pass a fake.</param>
     /// <param name="sessions">Where transcripts are stored; tests pass a temporary directory.</param>
     /// <param name="cancellationToken">Cancels the command.</param>
-    public static async Task<int> RunAsync(
+    public static Task<int> RunAsync(
         string[] args,
         TextWriter output,
         TextWriter error,
         ConfigurationResult configuration,
         IProcessRunner runner,
         SessionStore sessions,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        RunAsync(
+            args,
+            new CliContext
+            {
+                Output = output,
+                Error = error,
+                Console = AnsiConsole.Create(new AnsiConsoleSettings { Out = new AnsiConsoleOutput(output) }),
+                Configuration = configuration,
+                Runner = runner,
+                Sessions = sessions,
+            },
+            cancellationToken);
+
+    public static async Task<int> RunAsync(string[] args, CliContext context, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(context);
+        var (output, error, configuration, runner, sessions) = (context.Output, context.Error, context.Configuration, context.Runner, context.Sessions);
 
         var root = new RootCommand(
             "Werkbank: ein Coding-Agent für das Terminal mit Docker-Sandbox, Berechtigungen und Kontextverwaltung.");
-        root.SetAction(async (_, _) =>
+        var workspace = new Option<string?>("--workspace", "-w") { Description = "Ordner des Git-Repos, an dem Werkbank arbeitet; am besten eine Kopie." };
+        var allowNetwork = new Option<bool>("--allow-network") { Description = "Netzwerk in der Sandbox erlauben (z. B. für dotnet restore). Standard: aus." };
+        root.Options.Add(workspace);
+        root.Options.Add(allowNetwork);
+        root.SetAction(async (result, token) =>
         {
-            await output.WriteLineAsync("Noch keine interaktive Session (siehe specs/001-werkbank/tasks.md). Umgebung prüfen mit: werkbank doctor");
-            return ExitCodes.Ok;
+            if (result.GetValue(workspace) is not { Length: > 0 } path)
+            {
+                await error.WriteLineAsync("Workspace angeben: werkbank --workspace <pfad>. Umgebung prüfen mit: werkbank doctor");
+                return ExitCodes.Error;
+            }
+
+            return await WithSettingsAsync(context, settings =>
+                new InteractiveSession(context, settings).StartAsync(path, result.GetValue(allowNetwork), token));
         });
+
+        var resumeId = new Argument<string>("session-id") { Description = "ID der Session, z. B. 20261203-142501-a1b2c3." };
+        var resume = new Command("resume", "Setzt eine Session fort: gleicher System-Prompt und Verlauf, neue Sandbox.") { resumeId };
+        resume.SetAction((result, token) => WithSettingsAsync(context, settings =>
+            new InteractiveSession(context, settings).ResumeAsync(result.GetRequiredValue(resumeId), token)));
+        root.Subcommands.Add(resume);
 
         var doctor = new Command(
             "doctor",
@@ -73,5 +106,21 @@ public static class WerkbankCli
         }
 
         return await parseResult.InvokeAsync(new InvocationConfiguration { Output = output, Error = error }, cancellationToken);
+    }
+
+    private static async Task<int> WithSettingsAsync(CliContext context, Func<WerkbankSettings, Task<int>> session)
+    {
+        if (context.Configuration.Settings is not { } settings)
+        {
+            foreach (var problem in context.Configuration.Errors)
+            {
+                await context.Error.WriteLineAsync(problem);
+            }
+
+            await context.Error.WriteLineAsync("Die Konfiguration ist ungültig; Details mit werkbank doctor.");
+            return ExitCodes.Error;
+        }
+
+        return await session(settings);
     }
 }

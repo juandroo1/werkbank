@@ -55,6 +55,33 @@ public sealed class SessionStoreTests : IDisposable
     }
 
     [Fact]
+    public void Records_the_sandbox_image_and_takes_a_given_session_id()
+    {
+        var sessionId = SessionId.New();
+        using (var writer = Store.Create(LlmBackend.Replay, Workspace, Options(), Tools().Definitions, sandboxImage: "werkbank/sandbox-node:2", sessionId: sessionId))
+        {
+            Assert.Equal(sessionId, writer.SessionId);
+        }
+
+        Assert.Equal("werkbank/sandbox-node:2", Store.Load(sessionId).Header.SandboxImage);
+        Assert.Throws<SessionException>(() => Store.Create(LlmBackend.Replay, Workspace, Options(), Tools().Definitions, sessionId: sessionId));
+        Assert.Throws<ArgumentException>(() => Store.Create(LlmBackend.Replay, Workspace, Options(), Tools().Definitions, sessionId: "../escape"));
+    }
+
+    [Fact]
+    public void Without_an_image_the_field_is_left_out()
+    {
+        string sessionId;
+        using (var writer = Create())
+        {
+            sessionId = writer.SessionId;
+        }
+
+        Assert.DoesNotContain("sandbox_image", File.ReadLines(Path.Combine(directory, sessionId + ".jsonl")).First(), StringComparison.Ordinal);
+        Assert.Null(Store.Load(sessionId).Header.SandboxImage);
+    }
+
+    [Fact]
     public void Older_transcripts_without_the_network_field_load_as_without_network()
     {
         string sessionId;

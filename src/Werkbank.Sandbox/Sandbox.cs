@@ -29,6 +29,9 @@ public interface ISandbox
     /// <exception cref="SandboxException">Docker failed, for example because the container is gone.</exception>
     /// <exception cref="OperationCanceledException">Cancelled; all processes of the command were stopped.</exception>
     Task<CommandResult> RunAsync(string command, TimeSpan timeout, Action<string>? onOutput = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Git with fixed arguments in the sandbox, never on the host (spec AK-1.4, plan.md, section 6).</summary>
+    Task<ProcessResult> GitAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
