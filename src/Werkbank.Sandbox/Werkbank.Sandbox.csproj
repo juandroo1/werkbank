@@ -1,7 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <!-- Source-generated P/Invoke (LibraryImport) for getuid/getgid on Linux; see SandboxUser.cs. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Werkbank.Core\Werkbank.Core.csproj" />
+    <!-- Tool descriptions (prompts/tools/run_command.md is embedded there with the others). -->
+    <ProjectReference Include="..\Werkbank.Tools\Werkbank.Tools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Werkbank.Sandbox.Tests" />
   </ItemGroup>
 
 </Project>
