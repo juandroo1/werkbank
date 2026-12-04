@@ -14,13 +14,15 @@ namespace Werkbank.Tools.Files;
 /// at most 200. The regex runs with the non-backtracking engine, so its run time is linear in the input and a regex
 /// from the model cannot hang the session (ReDoS). Every file is opened through the guard.
 /// </summary>
-public sealed class SearchTool(PathGuard guard) : ITool
+/// <param name="guard">The guard of the workspace.</param>
+/// <param name="hidden">Files a deny rule forbids (task 2.5); they are not read.</param>
+public sealed class SearchTool(PathGuard guard, Func<string, bool>? hidden = null) : ITool
 {
     public const int MaxMatches = 200;
     public const int MaxLineLength = 500;
     public const long MaxFileSize = 10 * 1024 * 1024;
 
-    private readonly WorkspaceWalker walker = new(guard);
+    private readonly WorkspaceWalker walker = new(guard, hidden);
 
     public ToolDefinition Definition { get; } = new(
         "search",

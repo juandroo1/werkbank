@@ -18,6 +18,9 @@ public sealed record Transcript
     /// <summary>Every model response in order, including refusals that were not appended.</summary>
     public required IReadOnlyList<RecordedResponse> Responses { get; init; }
 
+    /// <summary>The audit log of the permissions: <see cref="RulesLoadedEvent"/>, <see cref="PermissionEvent"/> and <see cref="ModeChangedEvent"/> in order.</summary>
+    public IReadOnlyList<TranscriptEvent> Audit { get; init; } = [];
+
     /// <summary>Total cost of the session; null as soon as one response had no price.</summary>
     public decimal? CostUsd => Responses.Aggregate((decimal?)0m, (sum, entry) => sum is { } total && entry.CostUsd is { } add ? total + add : null);
 
@@ -32,6 +35,7 @@ public sealed record Transcript
         SessionStartEvent? header = null;
         var messages = new List<ChatMessage>();
         var responses = new List<RecordedResponse>();
+        var audit = new List<TranscriptEvent>();
 
         // The last element is empty or a line cut off by a crash.
         for (var index = 0; index < lines.Length - 1; index++)
@@ -73,12 +77,15 @@ public sealed record Transcript
                     }
 
                     break;
+                case PermissionEvent or RulesLoadedEvent or ModeChangedEvent:
+                    audit.Add(entry);
+                    break;
             }
         }
 
         return header is null
             ? throw new SessionException($"Transkript {sessionId} ist leer.")
-            : new Transcript { Header = header, Messages = messages, Responses = responses };
+            : new Transcript { Header = header, Messages = messages, Responses = responses, Audit = audit };
     }
 
     private static TranscriptEvent? ParseLine(string sessionId, string line, int number)
@@ -97,6 +104,9 @@ public sealed record Transcript
                 "tool_call" => typeof(ToolCallEvent),
                 "run_end" => typeof(RunEndEvent),
                 "session_resumed" => typeof(SessionResumedEvent),
+                "permission" => typeof(PermissionEvent),
+                "rules_loaded" => typeof(RulesLoadedEvent),
+                "mode_changed" => typeof(ModeChangedEvent),
                 _ => null,
             };
             return eventType is null

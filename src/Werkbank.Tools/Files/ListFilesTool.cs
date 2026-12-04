@@ -9,11 +9,13 @@ using Werkbank.Tools.Paths;
 namespace Werkbank.Tools.Files;
 
 /// <summary><c>list_files</c> (spec AK-2.2): files matching a glob, sorted, without ignored files, at most 500.</summary>
-public sealed class ListFilesTool(PathGuard guard) : ITool
+/// <param name="guard">The guard of the workspace.</param>
+/// <param name="hidden">Files a deny rule forbids (task 2.5); they are left out.</param>
+public sealed class ListFilesTool(PathGuard guard, Func<string, bool>? hidden = null) : ITool
 {
     public const int MaxResults = 500;
 
-    private readonly WorkspaceWalker walker = new(guard);
+    private readonly WorkspaceWalker walker = new(guard, hidden);
 
     public ToolDefinition Definition { get; } = new(
         "list_files",
