@@ -112,7 +112,8 @@ public sealed class PermissionGate : IToolCallGate
         var kind = ToolKinds.Of(call.Name);
         string? target = null;
         string? path = null;
-        if (kind != ToolKind.Command && Text(call.Input, "path") is var rawPath)
+        var rawPath = Text(call.Input, "path");
+        if (kind != ToolKind.Command && (rawPath is not null || ToolKinds.ListsWorkspace(call.Name)))
         {
             try
             {

@@ -314,3 +314,6 @@ BENCH_WORK_DIR=
 | 2026-12-04 | `path:`-Deny-Regeln gelten auch für die Lese-Tools; `list_files` und `search` blenden solche Dateien aus. `run_command` kann sie weiterhin lesen (Befehle sind keine Sicherheitsgrenze, README) | Sonst läse `search` z. B. eine verbotene `.env` |
 | 2026-12-04 | Ungültiges JSON in einer Regeldatei verhindert den Start der Session; unbekannte Einträge geben Warnungen | Eine still ignorierte Deny-Datei würde unbemerkt Schutz wegnehmen |
 | 2026-12-04 | Unbekannte Tools gelten für die Berechtigungen wie Befehle (Nachfrage) | Fail-safe für Tools späterer Tasks, die noch nicht eingeordnet sind |
+| 2026-12-04 | `todo_write` prüft nur Anzahl (höchstens 100) und Text (nicht leer, höchstens 500 Zeichen); mehrere Einträge `in_progress` sind erlaubt, die Beschreibung empfiehlt einen | Eine harte Regel würde das Modell eher behindern als führen |
+| 2026-12-04 | Die Todo-Liste wird nach `resume` aus dem Verlauf wiederhergestellt (letzter `todo_write`-Aufruf ohne Fehler-Ergebnis), nichts Zusätzliches im Transkript | Der Verlauf enthält den Stand bereits |
+| 2026-12-04 | `todo_write` gilt für die Berechtigungen als Lese-Tool; Pfadprüfung und `path:`-Regeln gelten nur für Tools mit `path` und für `list_files`/`search` (Standard: Workspace-Root) | Sonst würde `deny path:**` auch die Todo-Liste sperren |

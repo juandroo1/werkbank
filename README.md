@@ -73,7 +73,7 @@ dotnet run --project src/Werkbank.Cli -- record 20261203-142501-a1b2c3 -o tests/
 
 Vor jedem Tool-Aufruf entscheidet das Berechtigungssystem, in dieser Reihenfolge: PathGuard und Schreibschutz, Deny-Regel, Modus `plan`, Allow-Regel, Freigabe für die Session, Modus, dann eine Nachfrage. Headless wird abgelehnt, was eine Nachfrage bräuchte.
 
-| Modus | Lesen | Dateien ändern | Befehle |
+| Modus | Lesen und Todo-Liste | Dateien ändern | Befehle |
 |---|---|---|---|
 | `plan` | ja | nein | nein |
 | `default` | ja | Nachfrage | Nachfrage |
