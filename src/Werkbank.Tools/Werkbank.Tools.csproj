@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="DiffPlex" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Tool descriptions live in prompts/tools/ (CLAUDE.md) and are compiled in, fixed for a session. -->
     <EmbeddedResource Include="..\..\prompts\tools\*.md" LogicalName="Werkbank.Prompts.Tools.%(Filename).md" />
   </ItemGroup>
