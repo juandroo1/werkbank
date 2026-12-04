@@ -1,0 +1,26 @@
+{
+  "task_hash": "sha256:4fed59dc30765066f14a27c09f4861d7f98988ac5e6d03bd0c7ea667b21ede32",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.A_bulk_line_gets_5_percent",
+    "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.A_large_order_gets_10_percent",
+    "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.A_small_order_has_no_discount",
+    "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.All_discounts_together",
+    "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.An_empty_order_costs_nothing",
+    "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.Gold_customers_get_3_percent_on_top",
+    "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.The_total_is_rounded_to_2_decimal_places",
+    "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.The_volume_discount_is_checked_after_the_bulk_discount"
+  ],
+  "hidden_tests": [
+    "Shop.Tests.DiscountRuleTests::Shop.Tests.DiscountRuleTests.A_new_rule_needs_no_change_to_the_service",
+    "Shop.Tests.DiscountRuleTests::Shop.Tests.DiscountRuleTests.Bulk_discount_takes_5_percent_of_lines_with_at_least_10_pieces",
+    "Shop.Tests.DiscountRuleTests::Shop.Tests.DiscountRuleTests.Loyalty_discount_is_only_for_gold_customers",
+    "Shop.Tests.DiscountRuleTests::Shop.Tests.DiscountRuleTests.Rules_apply_in_the_given_order_on_the_amount_left",
+    "Shop.Tests.DiscountRuleTests::Shop.Tests.DiscountRuleTests.Rules_do_not_round",
+    "Shop.Tests.DiscountRuleTests::Shop.Tests.DiscountRuleTests.The_default_service_uses_bulk_volume_and_loyalty_in_this_order",
+    "Shop.Tests.DiscountRuleTests::Shop.Tests.DiscountRuleTests.Volume_discount_applies_from_200_on_the_current_amount",
+    "Shop.Tests.DiscountRuleTests::Shop.Tests.DiscountRuleTests.Without_rules_the_total_is_the_subtotal"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "task_hash": "sha256:20e3932aabe46d99699c5a8eae9f519fa8fdf7f567aa6eef0cbd55608f7c4edc",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_contacts::test_contact_without_name_is_an_error",
+    "tests.test_contacts::test_empty_text_has_no_contacts",
+    "tests.test_contacts::test_parses_blocks"
+  ],
+  "hidden_tests": [
+    "tests.test_export::test_comma_and_quotes_are_quoted",
+    "tests.test_export::test_empty_list_gives_the_header",
+    "tests.test_export::test_leading_and_trailing_spaces_are_quoted",
+    "tests.test_export::test_line_break_in_note_is_kept_in_quotes",
+    "tests.test_export::test_missing_values_are_empty",
+    "tests.test_export::test_plain_fields_are_not_quoted",
+    "tests.test_export::test_sorted_by_name_ignoring_case"
+  ]
+}

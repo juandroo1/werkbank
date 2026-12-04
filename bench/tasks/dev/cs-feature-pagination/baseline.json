@@ -1,0 +1,25 @@
+{
+  "task_hash": "sha256:bfac02605e107b408ba23a13ddadbe89d9c0d6ad73a7d97a35025c1878497fac",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "Catalog.Tests.ProductQueryTests::Catalog.Tests.ProductQueryTests.Filters_by_category_ignoring_case",
+    "Catalog.Tests.ProductQueryTests::Catalog.Tests.ProductQueryTests.Sorts_by_price_then_sku"
+  ],
+  "hidden_tests": [
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.A_null_source_throws",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.A_page_after_the_last_is_empty_but_the_counts_stay",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.A_page_size_of_100_is_allowed",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.An_empty_source_has_no_pages",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.An_exact_multiple_of_the_page_size",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.First_page",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.Invalid_arguments_throw(pageNumber: -1, pageSize: 10)",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.Invalid_arguments_throw(pageNumber: 0, pageSize: 10)",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.Invalid_arguments_throw(pageNumber: 1, pageSize: 0)",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.Invalid_arguments_throw(pageNumber: 1, pageSize: 101)",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.The_last_page_is_partial",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.The_source_is_enumerated_once",
+    "Catalog.Tests.PagingTests::Catalog.Tests.PagingTests.Works_with_the_product_query"
+  ]
+}

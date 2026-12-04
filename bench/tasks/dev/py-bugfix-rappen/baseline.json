@@ -1,0 +1,24 @@
+{
+  "task_hash": "sha256:dee165baa8a76b871a87aa7087713d3cd347d0e76f829078e3e4af1a30df393b",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_invoice::test_empty_invoice",
+    "tests.test_invoice::test_format",
+    "tests.test_invoice::test_rounds_down_to_5_rappen",
+    "tests.test_invoice::test_rounds_up_to_5_rappen",
+    "tests.test_invoice::test_total_of_several_lines"
+  ],
+  "hidden_tests": [
+    "tests.test_rappen_rounding::test_half_way_amounts_round_up[0.024-0.00]",
+    "tests.test_rappen_rounding::test_half_way_amounts_round_up[0.025-0.05]",
+    "tests.test_rappen_rounding::test_half_way_amounts_round_up[1.075-1.10]",
+    "tests.test_rappen_rounding::test_half_way_amounts_round_up[19.975-20.00]",
+    "tests.test_rappen_rounding::test_half_way_amounts_round_up[2.025-2.05]",
+    "tests.test_rappen_rounding::test_half_way_amounts_round_up[7.10-7.10]",
+    "tests.test_rappen_rounding::test_invoice_total_rounds_half_way_up",
+    "tests.test_rappen_rounding::test_large_amounts_stay_exact",
+    "tests.test_rappen_rounding::test_result_has_two_decimal_places"
+  ]
+}

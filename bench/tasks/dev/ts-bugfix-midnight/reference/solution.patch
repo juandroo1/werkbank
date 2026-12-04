@@ -1,0 +1,22 @@
+diff --git a/src/time.ts b/src/time.ts
+index 0180d5c..fa82cd0 100644
+--- a/src/time.ts
++++ b/src/time.ts
+@@ -1,5 +1,7 @@
+ // Times of day as "HH:MM", as the timetable export writes them.
+ 
++const MinutesPerDay = 24 * 60;
++
+ export function parseTime(text: string): number {
+   const match = /^(\d{2}):(\d{2})$/.exec(text);
+   if (!match) {
+@@ -13,7 +15,7 @@ export function parseTime(text: string): number {
+   return hours * 60 + minutes;
+ }
+ 
+-/** Minutes from `now` until `departure`. */
++/** Minutes from `now` until `departure`; a departure earlier than now is the one on the next day. */
+ export function minutesUntil(departure: string, now: string): number {
+-  return parseTime(departure) - parseTime(now);
++  return (parseTime(departure) - parseTime(now) + MinutesPerDay) % MinutesPerDay;
+ }

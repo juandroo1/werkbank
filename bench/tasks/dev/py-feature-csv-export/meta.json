@@ -1,0 +1,13 @@
+{
+  "id": "py-feature-csv-export",
+  "language": "python",
+  "category": "feature",
+  "test_command": "pytest -q -p no:cacheprovider --junitxml={results}/junit.xml",
+  "protected": [
+    "tests/**",
+    "pytest.ini"
+  ],
+  "max_turns": 25,
+  "max_cost_usd": 0.75,
+  "test_timeout_seconds": 120
+}

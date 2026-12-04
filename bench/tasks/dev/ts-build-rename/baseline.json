@@ -1,0 +1,11 @@
+{
+  "task_hash": "sha256:14b6b2b9d28101d0b429bbc3195b06aab8fa639c9e6aabe932ff2a9528af90c7",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [],
+  "hidden_tests": [
+    "tests/board.test.ts::groups stops by line in ascending order",
+    "tests/board.test.ts::the board reads the parsed stop list"
+  ]
+}
