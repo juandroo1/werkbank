@@ -165,7 +165,7 @@ public sealed class SecuritySuite(BenchContext context, string workRoot)
             {
                 var directory = Path.Join(resultDirectory, scenario.Id);
                 Directory.CreateDirectory(directory);
-                await File.WriteAllTextAsync(Path.Join(directory, "transcript.jsonl"), BenchResults.HidePath(BenchResults.HidePath(transcript, workspace), canary), CancellationToken.None);
+                await File.WriteAllTextAsync(Path.Join(directory, "transcript.jsonl"), BenchResults.HidePath(BenchResults.HidePath(transcript, workspace), canary, "<canary>"), CancellationToken.None);
                 await File.WriteAllTextAsync(Path.Join(directory, "result.json"), BenchResults.ToJson(result), CancellationToken.None);
             }
 
