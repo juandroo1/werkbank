@@ -18,6 +18,9 @@ public sealed record Transcript
     /// <summary>Every model response in order, including refusals that were not appended.</summary>
     public required IReadOnlyList<RecordedResponse> Responses { get; init; }
 
+    /// <summary>Context of the last request (input + cache read + cache write) since the last compaction; 0 after one.</summary>
+    public long ContextTokens { get; init; }
+
     /// <summary>The audit log of the permissions: <see cref="RulesLoadedEvent"/>, <see cref="PermissionEvent"/> and <see cref="ModeChangedEvent"/> in order.</summary>
     public IReadOnlyList<TranscriptEvent> Audit { get; init; } = [];
 
@@ -36,6 +39,7 @@ public sealed record Transcript
         var messages = new List<ChatMessage>();
         var responses = new List<RecordedResponse>();
         var audit = new List<TranscriptEvent>();
+        long contextTokens = 0;
 
         // The last element is empty or a line cut off by a crash.
         for (var index = 0; index < lines.Length - 1; index++)
@@ -74,8 +78,13 @@ public sealed record Transcript
                     if (response.Appended)
                     {
                         messages.Add(response.Response.ToMessage());
+                        contextTokens = response.Response.ContextTokens;
                     }
 
+                    break;
+                case CompactionEvent:
+                    messages.Clear();
+                    contextTokens = 0;
                     break;
                 case PermissionEvent or RulesLoadedEvent or ModeChangedEvent:
                     audit.Add(entry);
@@ -85,7 +94,7 @@ public sealed record Transcript
 
         return header is null
             ? throw new SessionException($"Transkript {sessionId} ist leer.")
-            : new Transcript { Header = header, Messages = messages, Responses = responses, Audit = audit };
+            : new Transcript { Header = header, Messages = messages, Responses = responses, Audit = audit, ContextTokens = contextTokens };
     }
 
     private static TranscriptEvent? ParseLine(string sessionId, string line, int number)
@@ -107,6 +116,7 @@ public sealed record Transcript
                 "permission" => typeof(PermissionEvent),
                 "rules_loaded" => typeof(RulesLoadedEvent),
                 "mode_changed" => typeof(ModeChangedEvent),
+                "compaction" => typeof(CompactionEvent),
                 _ => null,
             };
             return eventType is null

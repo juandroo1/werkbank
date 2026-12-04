@@ -6,6 +6,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The summarization prompt of the compaction (plan.md, section 5). -->
+    <EmbeddedResource Include="..\..\prompts\compact.md" LogicalName="Werkbank.Prompts.compact.md" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Werkbank.Core.Tests" />
   </ItemGroup>
 

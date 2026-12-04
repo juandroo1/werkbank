@@ -66,6 +66,23 @@ public sealed record MessageEvent(ChatMessage Message) : TranscriptEvent
 public sealed record ModelResponseEvent(ModelResponse Response, decimal? CostUsd, bool Appended) : TranscriptEvent
 {
     public override string Type => "model_response";
+
+    /// <summary>The response is the summary of a compaction in mode client, not a turn of the session.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Compaction { get; init; }
+}
+
+/// <summary>
+/// Compaction in mode client (spec AK-5.3): the history starts anew here; the following message is its first.
+/// </summary>
+public sealed record CompactionEvent : TranscriptEvent
+{
+    public override string Type => "compaction";
+
+    /// <summary>Context of the last request before the compaction, in tokens.</summary>
+    public required long TokensBefore { get; init; }
+
+    public required string Summary { get; init; }
 }
 
 /// <summary>Metadata of one tool call; its result is in the following <see cref="MessageEvent"/>.</summary>
@@ -99,6 +116,9 @@ public sealed record RunEndEvent : TranscriptEvent
     public StopDetails? StopDetails { get; init; }
 
     public string? Error { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Compactions { get; init; }
 }
 
 /// <summary>
