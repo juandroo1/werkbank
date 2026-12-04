@@ -1,0 +1,4 @@
+# Smoke suite: one task per language, 1 repetition (plan.md, decision log 2026-12-04).
+py-bugfix-rappen
+ts-bugfix-midnight
+cs-feature-pagination

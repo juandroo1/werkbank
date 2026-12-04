@@ -58,10 +58,10 @@ public sealed class SandboxTaskTestRunner(Func<string, SandboxOptions, Cancellat
                 Copy(task.HiddenTests, work);
             }
 
-            Directory.CreateDirectory(Path.Join(work, ResultsDirectory));
             var reference = state is TaskState.Reference or TaskState.ReferenceWithHidden;
             if (reference)
             {
+                Directory.CreateDirectory(Path.Join(work, BenchDirectory));
                 File.Copy(task.Patch, Path.Join(work, BenchDirectory, "solution.patch"));
             }
 
@@ -95,11 +95,24 @@ public sealed class SandboxTaskTestRunner(Func<string, SandboxOptions, Cancellat
             }
         }
 
-        var command = task.Meta.TestCommand.Replace(TaskMeta.ResultsPlaceholder, $"{PathGuard.SandboxRoot}/{ResultsDirectory}", StringComparison.Ordinal);
-        var result = await sandbox.RunAsync(command, TimeSpan.FromSeconds(task.Meta.TestTimeoutSeconds), cancellationToken: cancellationToken);
+        return await RunTestsAsync(sandbox, work, task.Meta, cancellationToken);
+    }
+
+    /// <summary>
+    /// Runs the test command of a task in a sandbox and reads its JUnit files. The sandbox empties the results directory
+    /// first, so files a model left there do not count; the host reads the results through the PathGuard.
+    /// </summary>
+    public static async Task<TestRun> RunTestsAsync(ISandbox sandbox, string workspace, TaskMeta meta, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(sandbox);
+        ArgumentNullException.ThrowIfNull(meta);
+
+        var results = $"{PathGuard.SandboxRoot}/{ResultsDirectory}";
+        var command = $"rm -rf {results} && mkdir -p {results} && ({meta.TestCommand.Replace(TaskMeta.ResultsPlaceholder, results, StringComparison.Ordinal)})";
+        var result = await sandbox.RunAsync(command, TimeSpan.FromSeconds(meta.TestTimeoutSeconds), cancellationToken: cancellationToken);
         if (result.Status == CommandStatus.TimedOut)
         {
-            return new TestRun(result.ExitCode, new Dictionary<string, TestStatus>(), string.Create(CultureInfo.InvariantCulture, $"Zeitüberschreitung nach {task.Meta.TestTimeoutSeconds} s."), result.Output);
+            return new TestRun(result.ExitCode, new Dictionary<string, TestStatus>(), string.Create(CultureInfo.InvariantCulture, $"Zeitüberschreitung nach {meta.TestTimeoutSeconds} s."), result.Output);
         }
 
         if (result.Status != CommandStatus.Completed)
@@ -109,7 +122,7 @@ public sealed class SandboxTaskTestRunner(Func<string, SandboxOptions, Cancellat
 
         try
         {
-            return new TestRun(result.ExitCode, ReadResults(work), Output: result.Output);
+            return new TestRun(result.ExitCode, ReadResults(workspace), Output: result.Output);
         }
         catch (Exception exception) when (exception is FormatException or PathGuardException or IOException or UnauthorizedAccessException)
         {

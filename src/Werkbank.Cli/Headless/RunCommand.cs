@@ -34,9 +34,40 @@ public sealed class RunCommand(CliContext context)
         ArgumentNullException.ThrowIfNull(request);
 
         var progress = new HeadlessProgress(context.Error);
+        string? text = null;
+        Func<SessionRuntime, string, RunResult, Task>? describe = request.Json
+            ? null
+            : async (runtime, baseCommit, result) => text = await TextAsync(result, runtime, baseCommit, progress);
+        var output = await ExecuteAsync(request, progress, describe, cancellationToken);
+        if (request.Json)
+        {
+            await context.Output.WriteLineAsync(output.ToJson());
+        }
+        else if (text is not null)
+        {
+            await context.Output.WriteAsync(text);
+        }
+
+        return output.ExitCode;
+    }
+
+    /// <summary>
+    /// The run as <c>werkbank run --json</c> does it, with the diff against the commit at the start, but returned
+    /// instead of written: for the bench (task 4.2), which runs the agent in its own process.
+    /// </summary>
+    public Task<RunResult> ExecuteAsync(RunRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ExecuteAsync(request with { Json = true }, new HeadlessProgress(context.Error), null, cancellationToken);
+    }
+
+    /// <param name="describe">For the text output: called while the sandbox still runs; null computes the diff instead.</param>
+    private async Task<RunResult> ExecuteAsync(
+        RunRequest request, HeadlessProgress progress, Func<SessionRuntime, string, RunResult, Task>? describe, CancellationToken cancellationToken)
+    {
         if (context.Configuration.Settings is not { } settings)
         {
-            return await FailAsync(request, null, string.Join(" ", context.Configuration.Errors), progress);
+            return Fail(request, null, string.Join(" ", context.Configuration.Errors), progress);
         }
 
         var mode = request.Mode ?? SessionRuntime.DefaultMode(settings);
@@ -48,11 +79,11 @@ public sealed class RunCommand(CliContext context)
         }
         catch (SessionStartException exception)
         {
-            return await FailAsync(request with { Mode = mode }, settings, exception.Message, progress);
+            return Fail(request with { Mode = mode }, settings, exception.Message, progress);
         }
         catch (OperationCanceledException)
         {
-            return await FailAsync(request with { Mode = mode }, settings, "Abgebrochen, bevor die Session begann.", progress, AgentRunStatus.Cancelled);
+            return Fail(request with { Mode = mode }, settings, "Abgebrochen, bevor die Session begann.", progress, AgentRunStatus.Cancelled);
         }
 
         await using (runtime)
@@ -82,34 +113,30 @@ public sealed class RunCommand(CliContext context)
                     Metrics = Metrics(result),
                 };
 
-                if (request.Json)
+                if (describe is not null)
                 {
-                    try
-                    {
-                        var diff = await runtime.DiffAsync(baseCommit, CancellationToken.None);
-                        output = output with { Diff = diff.Text, DiffTruncated = diff.Truncated };
-                    }
-                    catch (SessionStartException exception)
-                    {
-                        progress.Write("Der Diff liess sich nicht ermitteln: " + exception.Message);
-                    }
-
-                    await context.Output.WriteLineAsync(output.ToJson());
-                }
-                else
-                {
-                    await context.Output.WriteAsync(await TextAsync(output, runtime, baseCommit, progress));
+                    await describe(runtime, baseCommit, output);
+                    return output;
                 }
 
-                return output.ExitCode;
+                try
+                {
+                    var diff = await runtime.DiffAsync(baseCommit, CancellationToken.None);
+                    return output with { Diff = diff.Text, DiffTruncated = diff.Truncated };
+                }
+                catch (SessionStartException exception)
+                {
+                    progress.Write("Der Diff liess sich nicht ermitteln: " + exception.Message);
+                    return output;
+                }
             }
         }
     }
 
-    private async Task<int> FailAsync(RunRequest request, WerkbankSettings? settings, string message, HeadlessProgress progress, AgentRunStatus status = AgentRunStatus.Error)
+    private static RunResult Fail(RunRequest request, WerkbankSettings? settings, string message, HeadlessProgress progress, AgentRunStatus status = AgentRunStatus.Error)
     {
         progress.Write(message);
-        var output = new RunResult
+        return new RunResult
         {
             Status = RunResult.StatusName(status),
             ExitCode = RunResult.ExitCodeOf(status),
@@ -117,12 +144,6 @@ public sealed class RunCommand(CliContext context)
             Model = settings?.Model,
             Error = message,
         };
-        if (request.Json)
-        {
-            await context.Output.WriteLineAsync(output.ToJson());
-        }
-
-        return output.ExitCode;
     }
 
     private static RunMetrics Metrics(AgentRunResult result) => new()

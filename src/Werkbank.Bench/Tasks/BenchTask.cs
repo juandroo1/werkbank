@@ -44,8 +44,9 @@ public sealed class BenchTask
             : [];
 
     /// <summary>Loads a task and checks its form; nothing runs.</summary>
+    /// <param name="warnings">Receives what is allowed but may be a typo.</param>
     /// <returns>The task, or null with the errors.</returns>
-    public static BenchTask? Load(string directory, string set, List<string> errors)
+    public static BenchTask? Load(string directory, string set, List<string> errors, List<string>? warnings = null)
     {
         ArgumentNullException.ThrowIfNull(errors);
 
@@ -101,9 +102,10 @@ public sealed class BenchTask
         {
             var glob = Glob.Parse(pattern);
             protectedGlobs.Add(glob);
+            // Allowed: a pattern may protect configuration the model could add, such as conftest.py.
             if (!repoFiles.Any(glob.IsMatch))
             {
-                errors.Add($"meta.json: protected \"{pattern}\" passt auf keine Datei im Repo.");
+                warnings?.Add($"meta.json: protected \"{pattern}\" passt auf keine Datei im Repo.");
             }
         }
 

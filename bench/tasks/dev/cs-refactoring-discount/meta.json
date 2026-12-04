@@ -6,8 +6,9 @@
   "protected": [
     "tests/**",
     "global.json",
-    "Directory.Build.props",
-    "*.slnx"
+    "*.slnx",
+    "**/Directory.Build.*",
+    "**/Directory.Packages.props"
   ],
   "max_turns": 40,
   "max_cost_usd": 1.5,

@@ -21,6 +21,10 @@ public sealed class AnthropicModelClient : IModelClient, IDisposable
 
     private readonly AnthropicClient client;
 
+    /// <summary>Version of the Anthropic SDK, for the bench results (spec AK-9.4).</summary>
+    public static string SdkVersion { get; } =
+        typeof(AnthropicClient).Assembly.GetName().Version is { } version ? $"{version.Major}.{version.Minor}.{version.Build}" : "unbekannt";
+
     public AnthropicModelClient(string apiKey)
         : this(apiKey, httpClient: null, sdkMaxRetries: 2)
     {

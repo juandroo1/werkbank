@@ -1,7 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <!-- The link helper of the tool tests creates junctions through source-generated P/Invoke. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
   <ItemGroup>
-    <Compile Include="..\Shared\BenchTaskFolder.cs" LinkBase="Shared" />
+    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+    <Compile Include="..\Werkbank.Tools.Tests\Paths\Links.cs" LinkBase="Shared" />
   </ItemGroup>
 
   <ItemGroup>

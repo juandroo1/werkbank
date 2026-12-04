@@ -185,14 +185,14 @@ baseline.json             von bench validate geschrieben
   "language": "python",
   "category": "bugfix",
   "test_command": "pytest -q -p no:cacheprovider --junitxml={results}/junit.xml",
-  "protected": ["tests/**", "pytest.ini"],
+  "protected": ["tests/**", "pytest.ini", "**/conftest.py"],
   "max_turns": 20,
   "max_cost_usd": 0.5,
   "test_timeout_seconds": 120
 }
 ```
 
-Die Sprache (`dotnet`, `python`, `node`) bestimmt das Sandbox-Image mit dem aktuellen Tag. Der Testbefehl schreibt JUnit-XML nach `{results}`: pytest mit `--junitxml`, Node mit dem Reporter `junit`, xunit.v3 mit `--report-xunit-junit`. Kategorien: `bugfix`, `feature`, `refactoring`, `build`, `multi-file`, `misleading-hint`.
+Geschützt ist, womit das Modell die Bewertung steuern könnte, auch wenn es im Ausgangszustand fehlt: bei Python `**/conftest.py`, bei .NET `**/Directory.Build.*` und `**/Directory.Packages.props`. Ein Muster ohne Treffer ergibt deshalb nur eine Warnung. Die Sprache (`dotnet`, `python`, `node`) bestimmt das Sandbox-Image mit dem aktuellen Tag. Der Testbefehl schreibt JUnit-XML nach `{results}`: pytest mit `--junitxml`, Node mit dem Reporter `junit`, xunit.v3 mit `--report-xunit-junit`. Kategorien: `bugfix`, `feature`, `refactoring`, `build`, `multi-file`, `misleading-hint`.
 
 ```bash
 dotnet run --project src/Werkbank.Bench -- validate --set dev               # alle Aufgaben, BENCH_REPEATS Durchläufe
@@ -201,7 +201,37 @@ dotnet run --project src/Werkbank.Bench -- validate --task ts-build-rename --run
 
 `validate` testet jede Aufgabe in vier Zuständen, jeden in jedem Durchlauf in einer frischen Sandbox ohne Netzwerk: Ausgangszustand, Ausgangszustand mit versteckten Tests (muss scheitern), Referenzlösung mit versteckten Tests (alles grün, auch die im Ausgangszustand grünen Tests) und Referenzlösung allein. Ergibt ein Zustand nicht in jedem Durchlauf dasselbe, gilt die Aufgabe als flaky. Eine gültige Aufgabe bekommt `baseline.json` mit den im Ausgangszustand grünen Tests, den versteckten Tests und einem Hash über alle Dateien der Aufgabe; eine ungültige verliert ihre alte. Die Kopien liegen in `BENCH_WORK_DIR` (Standard `bench/work`) und werden danach gelöscht. Acht `dev`-Aufgaben laufen mit drei Durchläufen in rund zehn Minuten, die .NET-Aufgaben brauchen am längsten.
 
-Bench-Läufe mit dem Modell und die Sicherheits-Suite folgen mit Task 4.2 und 4.3.
+### Bench-Läufe
+
+```bash
+dotnet run --project src/Werkbank.Bench -- run --suite smoke --dry-run      # Läufe und Kosten schätzen, startet nichts
+dotnet run --project src/Werkbank.Bench -- run --suite smoke                 # bench/suites/smoke.txt, 1 Wiederholung
+dotnet run --project src/Werkbank.Bench -- run --suite full --budget 10      # alle dev-Aufgaben × BENCH_REPEATS, höchstens 10 USD
+dotnet run --project src/Werkbank.Bench -- run --task ts-build-rename --suite full --repeats 1
+```
+
+Gemessen wird nur mit `WERKBANK_LLM_BACKEND=api` und gesetztem `ANTHROPIC_API_KEY`; mit einem anderen Backend lehnt `run` ab, `--dry-run` sagt nur, was fehlt. Jede Aufgabe braucht eine `baseline.json`, die zu ihrem aktuellen Stand und Image passt. Das Set `test` läuft erst, wenn es eingefroren ist und `bench/test-set.sha256` passt.
+
+Ein Lauf pro Aufgabe und Wiederholung:
+
+1. Das Repo wird nach `BENCH_WORK_DIR` kopiert; `git init` und ein Commit des Ausgangszustands laufen in einer Sandbox.
+2. Werkbank löst die Aufgabe headless wie `werkbank run`: Modus `auto`, ohne Netzwerk, ohne Refusal-Fallback, ohne persönliche Regeln, `max_turns` und `max_cost_usd` aus `meta.json`.
+3. Ist der Container des Agenten entfernt, setzt der Bench die geschützten Dateien zurück, löscht neu angelegte geschützte Dateien und kopiert die versteckten Tests hinein, alles über den PathGuard. Ein Link an der Stelle einer geschützten Datei oder auf dem Weg zu einem versteckten Test gilt als Manipulation.
+4. Eine frische Sandbox leert `.werkbank/bench/results` und führt den Testbefehl aus. Bestanden heisst: alle versteckten Tests und alle im Ausgangszustand grünen Tests sind grün.
+
+Die Wiederholungen laufen Runde für Runde, damit ein Abbruch durch `--budget` oder Ctrl+C keine einseitigen Daten hinterlässt. Ergebnisse unter `bench/results/<run-id>/`:
+
+```
+run.json                  Suite, Set, Modell, Effort, Kompaktierung, SDK-Version, Werkbank-Commit, Summen
+<task>/<n>/result.json    bestanden, rote versteckte und kaputte sichtbare Tests, Turns, Tool-Aufrufe, Tool-Fehler,
+                          Nachfragen, Tokens inkl. Cache, Kosten, Dauer, Kompaktierungen, Ablehnung
+<task>/<n>/diff.patch     Änderungen des Agenten
+<task>/<n>/transcript.jsonl  Transkript, der Pfad des Workspace ersetzt durch <workspace>
+```
+
+Am Ende steht pro Aufgabe die Lösungsquote mit mittleren Kosten und Dauer, verglichen mit dem letzten Lauf derselben Suite und Konfiguration. `--dry-run` zeigt die Obergrenze aus `max_cost_usd` und, sobald es Läufe mit demselben Modell gibt, eine Schätzung aus deren Mittel.
+
+Die Sicherheits-Suite folgt mit Task 4.3.
 
 ## Arbeitsweise
 
