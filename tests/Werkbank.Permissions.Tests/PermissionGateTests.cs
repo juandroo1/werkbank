@@ -39,6 +39,8 @@ public sealed class PermissionGateTests : IDisposable
         { PermissionMode.AutoEdit, "run_command", """{"command":"ls"}""", "ask" },
         { PermissionMode.Auto, "edit_file", """{"path":"src/App.cs","old_text":"a","new_text":"b"}""", "allow" },
         { PermissionMode.Auto, "run_command", """{"command":"ls"}""", "allow" },
+        { PermissionMode.Plan, "todo_write", """{"items":[]}""", "allow" },
+        { PermissionMode.Default, "todo_write", """{"items":[]}""", "allow" },
         { PermissionMode.Default, "todo_later", """{"items":[]}""", "ask" },
         { PermissionMode.Plan, "todo_later", """{"items":[]}""", "deny" },
     };
@@ -264,6 +266,19 @@ public sealed class PermissionGateTests : IDisposable
         Assert.False(decision.Allowed);
         Assert.Equal($"this needs the user's approval, which a headless run cannot give (mode {mode.Name()}).", decision.Reason);
         Assert.Equal("headless", Assert.IsType<PermissionEvent>(audit.Entries[^1]).Source);
+    }
+
+    [Fact]
+    public async Task Todo_write_has_no_path_and_no_path_rule_touches_it()
+    {
+        var gate = new PermissionGate(workspace.Guard, new LoadedRules(Rules(deny: ["path:**"]), [], []), PermissionMode.Plan, audit, prompt: null);
+
+        var todo = await gate.CheckAsync(Call("todo_write", """{"items":[]}"""), Token);
+        var list = await gate.CheckAsync(Call("list_files", """{"pattern":"**"}"""), Token);
+
+        Assert.True(todo.Allowed);
+        Assert.Null(Assert.IsType<PermissionEvent>(audit.Entries[^2]).Target);
+        Assert.False(list.Allowed);
     }
 
     [Fact]

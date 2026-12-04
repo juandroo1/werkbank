@@ -64,10 +64,14 @@ public static class ToolKinds
         ["read_file"] = ToolKind.Read,
         ["list_files"] = ToolKind.Read,
         ["search"] = ToolKind.Read,
+        ["todo_write"] = ToolKind.Read,
         ["edit_file"] = ToolKind.Edit,
         ["write_file"] = ToolKind.Edit,
         ["run_command"] = ToolKind.Command,
     };
+
+    /// <summary>Tools whose <c>path</c> is optional and defaults to the workspace root; path rules apply to them without one.</summary>
+    public static bool ListsWorkspace(string tool) => tool is "list_files" or "search";
 
     /// <summary>The kind of a tool; unknown tools count as commands, so they are asked about (fail safe).</summary>
     public static ToolKind Of(string tool) => Known.GetValueOrDefault(tool, ToolKind.Command);
