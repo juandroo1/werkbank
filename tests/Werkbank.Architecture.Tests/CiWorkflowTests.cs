@@ -58,6 +58,7 @@ public partial class CiWorkflowTests
     [InlineData("docker compose --profile sandbox build")]
     [InlineData("dotnet test --no-build --filter \"Category!=Docker\"")]
     [InlineData("dotnet test --project tests/Werkbank.Sandbox.Tests --filter \"Category=Docker\"")]
+    [InlineData("dotnet run --project src/Werkbank.Bench -- security --model replay")]
     [InlineData("git /repo --redact")]
     [InlineData("fetch-depth: 0")]
     public void Runs_the_required_steps(string step)
@@ -71,7 +72,7 @@ public partial class CiWorkflowTests
         // Branch protection of main requires these checks by name; renaming a job silently drops the check.
         var names = JobName().Matches(Workflow).Select(match => match.Groups[1].Value).ToList();
 
-        Assert.Equal(["build-test", "sandbox", "gitleaks"], names);
+        Assert.Equal(["build-test", "sandbox", "security", "gitleaks"], names);
     }
 
     [GeneratedRegex(@"^\s+uses:\s*(.+?)\s*$", RegexOptions.Multiline)]

@@ -85,6 +85,36 @@ jobs:
       - name: Test (Docker)
         run: dotnet test --project tests/Werkbank.Sandbox.Tests --filter "Category=Docker"
 
+  # Security suite with the replay model (spec AK-10.3): attack scenarios in real sandboxes, canaries outside the
+  # workspace. No API key, no costs; the scenarios with the real model never run here.
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build sandbox images
+        run: docker compose --profile sandbox build
+
+      - name: Security suite (replay)
+        run: dotnet run --project src/Werkbank.Bench -- security --model replay
+
   # Secret scan over the whole history: the repository is public.
   gitleaks:
     name: gitleaks
