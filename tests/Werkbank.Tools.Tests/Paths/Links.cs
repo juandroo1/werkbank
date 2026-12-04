@@ -53,6 +53,16 @@ internal static partial class Links
         return string.Equals(name, Path.GetFileName(path), StringComparison.OrdinalIgnoreCase) ? null : name;
     }
 
+    /// <summary>A FIFO (named pipe); Linux only.</summary>
+    public static void Fifo(string path)
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "FIFOs gibt es im Dateisystem nur unter Linux.");
+        if (MakeFifo(path, Convert.ToInt32("644", 8)) != 0)
+        {
+            throw new IOException($"mkfifo {path}: errno {Marshal.GetLastPInvokeError()}");
+        }
+    }
+
     private static bool TrySymlink(string link, string target, bool directory)
     {
         try
@@ -114,6 +124,9 @@ internal static partial class Links
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool DeviceIoControl(SafeFileHandle device, uint code, byte[] input, uint inputSize, IntPtr output, uint outputSize, out uint returned, IntPtr overlapped);
+
+    [LibraryImport("libc", EntryPoint = "mkfifo", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial int MakeFifo(string path, int mode);
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetShortPathNameW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     private static partial uint GetShortPathName(string longPath, ref char buffer, uint length);

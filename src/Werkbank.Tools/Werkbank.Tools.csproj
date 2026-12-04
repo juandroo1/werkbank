@@ -6,6 +6,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Werkbank.Core\Werkbank.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Tool descriptions live in prompts/tools/ (CLAUDE.md) and are compiled in, fixed for a session. -->
+    <EmbeddedResource Include="..\..\prompts\tools\*.md" LogicalName="Werkbank.Prompts.Tools.%(Filename).md" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Werkbank.Tools.Tests" />
   </ItemGroup>
 
