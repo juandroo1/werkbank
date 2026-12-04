@@ -29,7 +29,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 - [x] 3.1 Kürzung beim Anhängen, Kompaktierung (`client`, `server`, `off`) mit absolutem Schwellwert, Prompt Caching; Append-only-Test und Tests mit Replay für lange Sessions (AK-5.3, AK-5.4)
 - [x] 3.2 Terminal-UI: Streaming, Diffs, Nachfragen, Slash-Befehle, Zusammenfassung am Ende, Bereinigung aller Ausgaben; CLI-Befehl `werkbank resume <session-id>` auf Basis von `AgentLoop.Resume` aus 1.3 (AK-1.1 bis AK-1.5, AK-7.4)
-- [ ] 3.3 Headless-Modus mit JSON-Ausgabe, Status «vom Modell abgelehnt» und Exit-Codes (AK-7.1 bis AK-7.3)
+- [x] 3.3 Headless-Modus mit JSON-Ausgabe, Status «vom Modell abgelehnt» und Exit-Codes (AK-7.1 bis AK-7.3)
 - [ ] 3.4 Erste echte Sessions an einer Kopie eines eigenen Repos (z. B. Bern Tram Roulette); Auffälligkeiten notieren und als Aufgaben in `spec.md` unter «Offene Fragen» oder als Bugs festhalten. Transkripte dieser Sessions nicht committen
 
 ## Phase 4 – Bench und Sicherheit

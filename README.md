@@ -78,6 +78,28 @@ Braucht eine Aktion eine Freigabe, erscheint ein gelber Rahmen mit Tool, Ziel un
 
 Ctrl+C bricht den laufenden Schritt ab (Modellanfrage, Befehl, Nachfrage), nicht die Session; ein weiteres Ctrl+C, während der Abbruch noch läuft, beendet Werkbank. Mit `--allow-network` hat die Sandbox Netzwerk; das steht während der ganzen Session vor jeder Eingabe und im Transkript. `resume` übernimmt Workspace, Netzwerk und Sandbox-Image aus dem Transkript, startet einen neuen Container und beginnt im Standardmodus (`WERKBANK_DEFAULT_MODE`).
 
+### Headless
+
+`werkbank run` führt einen Auftrag ohne Interaktion aus, etwa in Skripten und im Bench:
+
+```bash
+dotnet run --project src/Werkbank.Cli -- run --workspace ../kopie-eines-repos \
+  --task "Fix the failing test in OrderService" --mode auto --max-turns 30 --max-cost 2 --json
+```
+
+- `--mode` gilt wie interaktiv (Standard `WERKBANK_DEFAULT_MODE`); was dort eine Nachfrage bräuchte, wird abgelehnt, und das Modell erfährt das zu Beginn. Mit `default` wird also jede Änderung abgelehnt; für echte Arbeit braucht es `auto-edit` oder `auto`.
+- `--max-turns` begrenzt die Modellanfragen (Standard 50), `--max-cost` die Kosten in USD. `--allow-network` gibt der Sandbox Netzwerk.
+- Der Fortschritt (Tool-Aufrufe, Exit-Codes, Fehler) steht auf stderr, das Ergebnis allein auf stdout: ohne `--json` als Text, mit `--json` als ein JSON-Objekt mit `status`, `exit_code`, `session_id`, `mode`, `model`, `summary` (letzte Antwort), `truncated`, `error`, `refusal` (`category`, `explanation`), `diff`, `diff_truncated` und `metrics` (`turns`, `tool_calls`, Tokens inkl. Cache, `cost_usd`, `cost_is_estimate`, `duration_ms`, `compactions`).
+- Der Diff vergleicht mit dem Commit beim Start und enthält auch, was das Modell committet oder gestaged hat, und neue Dateien. Git läuft dafür in der Sandbox, ohne externe Diff-Programme aus der Repo-Konfiguration; höchstens 1 MB.
+- Ein Lauf wird wie jede Session gespeichert und lässt sich mit `werkbank resume` interaktiv fortsetzen.
+
+| Exit-Code | `status` |
+|---|---|
+| 0 | `completed` |
+| 1 | `error`: Aufruf, Konfiguration, Start, Modellfehler |
+| 2 | `max_turns`, `budget`, `context_limit`, `cancelled` (Ctrl+C) |
+| 3 | `refused`: vom Modell abgelehnt |
+
 ### Modell-Backends
 
 `WERKBANK_LLM_BACKEND` wählt das Backend:

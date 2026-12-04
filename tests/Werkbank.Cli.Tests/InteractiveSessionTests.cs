@@ -41,7 +41,7 @@ public sealed class InteractiveSessionTests : IDisposable
 
         var sandbox = Assert.Single(session.Sandboxes);
         Assert.True(sandbox.Disposed);
-        Assert.Equal(["rev-parse --show-toplevel", "diff --stat", "ls-files --others --exclude-standard"], sandbox.Git);
+        Assert.Equal(["rev-parse --show-toplevel", "diff --stat --no-color --no-ext-diff --no-textconv", "ls-files --others --exclude-standard -z"], sandbox.Git);
         var start = Assert.Single(session.Starts);
         Assert.Equal((id, session.Workspace, false), (start.SessionId, start.Workspace, start.Options.AllowNetwork));
         Assert.Equal(2048L * 1024 * 1024, start.Options.WorkspaceLimit);

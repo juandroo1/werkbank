@@ -144,6 +144,9 @@ public sealed class SessionHarness : IDisposable
 
         public List<string> Git { get; } = [];
 
+        /// <summary>Answers to further git commands, by their arguments joined with spaces.</summary>
+        public Dictionary<string, ProcessResult> GitAnswers { get; } = [];
+
         public bool Disposed { get; private set; }
 
         public Task<CommandResult> RunAsync(string command, TimeSpan timeout, Action<string>? onOutput = null, CancellationToken cancellationToken = default)
@@ -157,11 +160,16 @@ public sealed class SessionHarness : IDisposable
         {
             var command = string.Join(' ', arguments);
             Git.Add(command);
+            if (GitAnswers.TryGetValue(command, out var answer))
+            {
+                return Task.FromResult(answer);
+            }
+
             return Task.FromResult(command switch
             {
                 "rev-parse --show-toplevel" => TopLevel.Length == 0 ? new ProcessResult(128, "", "fatal: not a git repository") : new ProcessResult(0, TopLevel + "\n", ""),
-                "diff --stat" => new ProcessResult(0, DiffStat, ""),
-                "ls-files --others --exclude-standard" => new ProcessResult(0, Untracked, ""),
+                "diff --stat --no-color --no-ext-diff --no-textconv" => new ProcessResult(0, DiffStat, ""),
+                "ls-files --others --exclude-standard -z" => new ProcessResult(0, Untracked.Replace('\n', '\0'), ""),
                 _ => new ProcessResult(1, "", "unexpected"),
             });
         }

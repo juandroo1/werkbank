@@ -2,19 +2,31 @@ using System.CommandLine;
 
 using Spectre.Console;
 
+using Werkbank.Cli.Headless;
 using Werkbank.Core.Configuration;
 using Werkbank.Core.Processes;
 using Werkbank.Core.Sessions;
+using Werkbank.Permissions;
 
 namespace Werkbank.Cli;
 
+/// <summary>Exit codes (spec AK-7.3); <c>run</c> uses all four, the other commands 0 and 1.</summary>
 public static class ExitCodes
 {
+    /// <summary>Success.</summary>
     public const int Ok = 0;
+
+    /// <summary>Error: usage, configuration, start, model.</summary>
     public const int Error = 1;
+
+    /// <summary>Abort: max_turns, budget, context or Ctrl+C.</summary>
+    public const int Aborted = 2;
+
+    /// <summary>The model declined.</summary>
+    public const int Refused = 3;
 }
 
-/// <summary>Command tree of <c>werkbank</c>: the interactive session, <c>resume</c>, <c>doctor</c> and <c>record</c>.</summary>
+/// <summary>Command tree of <c>werkbank</c>: the interactive session, <c>run</c>, <c>resume</c>, <c>doctor</c> and <c>record</c>.</summary>
 public static class WerkbankCli
 {
     /// <param name="args">Command-line arguments.</param>
@@ -67,6 +79,44 @@ public static class WerkbankCli
             return await WithSettingsAsync(context, settings =>
                 new InteractiveSession(context, settings).StartAsync(path, result.GetValue(allowNetwork), token));
         });
+
+        var task = new Option<string>("--task", "-t") { Description = "Auftrag an das Modell.", Required = true };
+        var runWorkspace = new Option<string>("--workspace", "-w") { Description = "Ordner des Git-Repos; am besten eine Kopie.", Required = true };
+        var mode = new Option<string?>("--mode") { Description = "Berechtigungsmodus (Standard: WERKBANK_DEFAULT_MODE). Was eine Nachfrage bräuchte, wird abgelehnt." };
+        mode.AcceptOnlyFromAmong("plan", "default", "auto-edit", "auto");
+        var maxTurns = new Option<int>("--max-turns") { Description = "Höchstens so viele Modellanfragen.", DefaultValueFactory = _ => RunRequest.DefaultMaxTurns };
+        maxTurns.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<int>() <= 0)
+            {
+                result.AddError("--max-turns muss grösser als 0 sein.");
+            }
+        });
+        var maxCost = new Option<decimal?>("--max-cost") { Description = "Kostenbudget in USD." };
+        maxCost.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<decimal?>() is <= 0)
+            {
+                result.AddError("--max-cost muss grösser als 0 sein.");
+            }
+        });
+        var runNetwork = new Option<bool>("--allow-network") { Description = "Netzwerk in der Sandbox erlauben. Standard: aus." };
+        var json = new Option<bool>("--json") { Description = "Ergebnis als JSON auf stdout; der Fortschritt steht auf stderr." };
+        var run = new Command("run", "Führt einen Auftrag ohne Interaktion aus (headless).")
+        {
+            task, runWorkspace, mode, maxTurns, maxCost, runNetwork, json,
+        };
+        run.SetAction((result, token) => new RunCommand(context).RunAsync(
+            new RunRequest(
+                result.GetRequiredValue(task),
+                result.GetRequiredValue(runWorkspace),
+                PermissionModes.TryParse(result.GetValue(mode), out var parsed) ? parsed : null,
+                result.GetValue(maxTurns),
+                result.GetValue(maxCost),
+                result.GetValue(runNetwork),
+                result.GetValue(json)),
+            token));
+        root.Subcommands.Add(run);
 
         var resumeId = new Argument<string>("session-id") { Description = "ID der Session, z. B. 20261203-142501-a1b2c3." };
         var resume = new Command("resume", "Setzt eine Session fort: gleicher System-Prompt und Verlauf, neue Sandbox.") { resumeId };
