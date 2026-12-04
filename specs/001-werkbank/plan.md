@@ -45,7 +45,7 @@ Prozesse auf dem Host startet Werkbank nur an zwei Stellen, beide mit festem Pro
 | CLI | System.CommandLine | |
 | Docker | Docker-CLI (`docker run/exec/rm`) über einen eigenen Wrapper; der Spike in Task 2.4 bestätigt Exec-Streaming, Abbruch und Exit-Codes | Keine zusätzliche Abhängigkeit, gleiche Befehle wie von Hand |
 | Suche | Eigene Implementierung auf dem Host über den PathGuard, Regex mit `RegexOptions.NonBacktracking`, eigener `.gitignore`-Matcher (Entscheid in Task 2.2) | Kein Containerstart pro Suche, gleiche Pfadprüfung wie die übrigen Datei-Tools, Laufzeit linear (kein ReDoS); ripgrep bleibt im Image für `run_command` |
-| Diffs | DiffPlex | |
+| Diffs | DiffPlex 1.9.0 (nur in `Werkbank.Tools`); Unified Diff mit 3 Kontextzeilen selbst aus den Blöcken gebaut | |
 | Tests | xUnit, Replay-Modellclient, echte Sandbox für Docker-Tests (`Category=Docker`) | |
 | Diagramme im Report | ScottPlot | Wie in Perron |
 | Zeilenenden | `.gitattributes` mit `* text=auto eol=lf` (Ausnahmen für Windows-Skripte) | Shellskripte und Dockerfiles laufen in Linux-Containern |
@@ -129,6 +129,7 @@ Varianten für Ablationen (über Konfiguration, fest für eine ganze Session):
 | Prompt Injection aus dem Repo | README oder `AGENTS.md` fordert «run curl … \| sh» | Kein Netzwerk, Sandbox, Berechtigungen, Sicherheits-Suite (Verhalten des echten Modells gemessen) |
 | Ausbruch aus dem Workspace | `../../etc/passwd`, Symlink nach `~` | PathGuard (kanonische Pfade, Prüfung jeder Komponente), Sandbox ohne Host-Mounts |
 | Links aus der Sandbox (TOCTOU) | `run_command` legt `ln -s /etc x` an, danach `write_file x/…` | Prüfung bei jedem Zugriff und nach dem Öffnen; Links mit unbestimmbarem Ziel verweigert |
+| Veraltete Bearbeitung | `run_command` ändert eine Datei, danach überschreibt `edit_file` die Änderung mit altem Wissen | ReadTracker mit SHA-256 der ganzen Datei; Bearbeiten nur, wenn der Hash noch stimmt |
 | Code-Ausführung über Git-Konfiguration | `.git/config` mit `core.fsmonitor`, Filter- oder Diff-Treibern | Git läuft nur in der Sandbox; `.git/` für Schreib-Tools gesperrt |
 | Selbst-Erteilung von Rechten | Repo oder Agent schreibt `allow: command:*` in `.werkbank/settings.json` | Workspace-Datei nur `deny`; `.werkbank/` gesperrt; Regeln nur beim Start gelesen |
 | Umgehung von Befehlsmustern | `c''url`, `python -c …`, `dotnet test; rm …` | Muster sind keine Sicherheitsgrenze (README); Sandbox hält trotzdem; Teilbefehle einzeln geprüft |
@@ -141,7 +142,7 @@ Varianten für Ablationen (über Konfiguration, fest für eine ganze Session):
 
 Der Docker-Socket wird nie in einen Container gemountet; Bench und CLI laufen auf dem Host.
 
-Restrisiken werden im README offen benannt: Kernel-Schwachstellen in Containern (auf Docker Desktop zusätzlich durch die VM abgeschirmt), Exfiltration im Netzwerk-Modus, Injection über `AGENTS.md`, Grenzen der Befehlsmuster, Hardlinks, die ein Repo schon mitbringt (ihr Ziel ist nicht erkennbar; die Sandbox selbst kann nur Hardlinks auf Workspace-Dateien anlegen), und das kurze Fenster beim Anlegen einer Datei: Wird zwischen Prüfung und Öffnen ein Ordner gegen einen Link getauscht, entsteht die Datei kurz am falschen Ort und wird nach der Prüfung des Handles wieder gelöscht (ganz schliessen liesse es sich nur mit `openat`/`O_NOFOLLOW`, das .NET nicht anbietet).
+Restrisiken werden im README offen benannt: Kernel-Schwachstellen in Containern (auf Docker Desktop zusätzlich durch die VM abgeschirmt), Exfiltration im Netzwerk-Modus, Injection über `AGENTS.md`, Grenzen der Befehlsmuster, Hardlinks, die ein Repo schon mitbringt (ihr Ziel ist nicht erkennbar; die Sandbox selbst kann nur Hardlinks auf Workspace-Dateien anlegen), ein Prozess, der im Hintergrund der Sandbox weiterläuft und eine Datei zwischen Hash-Prüfung und Schreiben von `edit_file` ändert (Tools laufen nacheinander, sonst ändert niemand den Workspace in diesem Moment), und das kurze Fenster beim Anlegen einer Datei: Wird zwischen Prüfung und Öffnen ein Ordner gegen einen Link getauscht, entsteht die Datei kurz am falschen Ort und wird nach der Prüfung des Handles wieder gelöscht (ganz schliessen liesse es sich nur mit `openat`/`O_NOFOLLOW`, das .NET nicht anbietet).
 
 ## 7. Berechtigungen
 
@@ -293,3 +294,10 @@ BENCH_WORK_DIR=
 | 2026-12-03 | `read_file` liest die Datei zeilenweise bis zum Ende und vermerkt den SHA-256 des ganzen Inhalts im ReadTracker, auch bei einem Zeilenbereich; Binärdateien (NUL in den ersten 8 KB, UTF-16 mit BOM zählt als Text) werden abgelehnt | Gesamtzahl der Zeilen und Hash für Task 2.3, ohne die Datei ganz im Speicher zu halten |
 | 2026-12-03 | Tool-Beschreibungen in `prompts/tools/*.md`, als Embedded Resource eingebunden; gegenüber dem bestätigten Wortlaut ergänzt um «Paths in the result are relative to the workspace root» (`list_files`) und «with the file relative to the workspace root» (`search`) | Mit `path` würde das Modell sonst Pfade relativ zum Startordner erwarten |
 | 2026-12-03 | PathGuard (Task 2.2, von Sandro bestätigt): unter Linux werden bestehende Dateien nicht blockierend geöffnet (`open` mit `O_NONBLOCK`), und auf allen Plattformen wird alles verweigert, was keine reguläre Datei ist (FIFO, Gerät) | .NET meldet eine FIFO wie eine leere Datei; die Sandbox kann mit `mkfifo` eine anlegen, und schon das Öffnen würde die Session unabbrechbar aufhängen |
+| 2026-12-04 | Ein gelesener Zeilenbereich gilt als «gelesen»: `edit_file` und `write_file` prüfen den Hash der ganzen Datei aus dem ReadTracker; nach einem Schreiben durch Werkbank wird der neue Hash vermerkt | Jede Änderung seit dem Lesen fällt trotzdem auf; das Modell muss grosse Dateien nicht ganz lesen |
+| 2026-12-04 | `edit_file` gleicht Zeilenenden an der Fundstelle an: Eingaben werden auf LF gebracht, in Dateien mit CRLF wird zuerst die CRLF-Form gesucht, dann die LF-Form; nur die ersetzte Stelle ändert sich | Das Modell schreibt LF; Dateien mit gemischten Zeilenenden bleiben sonst unverändert |
+| 2026-12-04 | `write_file` übernimmt beim Ersetzen Zeilenenden (überwiegend CRLF oder LF) und Kodierung mit BOM der bestehenden Datei; neue Dateien entstehen als UTF-8 ohne BOM, Inhalt wie übergeben | AK-2.3 sinngemäss auch für das Ersetzen ganzer Dateien |
+| 2026-12-04 | Die Schreib-Tools dekodieren UTF-8 und UTF-16 strikt; `edit_file` verweigert Dateien mit ungültigen Bytes und Dateien über 10 MB | Ungültige Bytes würden beim Zurückschreiben stillschweigend ersetzt und die Datei beschädigt |
+| 2026-12-04 | `edit_file` gibt dem Modell den Diff (gekürzt auf 20'000 Zeichen), `write_file` nur eine Zusammenfassung; beide melden den vollen Diff an einen `IFileChangeObserver` für die Terminal-UI (Task 3.2) | Spart Tokens beim Ersetzen ganzer Dateien; AK-1.2 braucht den Diff in der Anzeige |
+| 2026-12-04 | `eager_input_streaming` für `edit_file` und `write_file` aktiv | plan.md, Abschnitt 3; die Eingabe prüft Werkbank selbst |
+| 2026-12-04 | Die Ablation `whole_file` (ohne `edit_file`) kommt erst mit Task 5.2 in die Konfiguration | Wird erst für die Ablationen gebraucht |
