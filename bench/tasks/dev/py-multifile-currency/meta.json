@@ -5,7 +5,8 @@
   "test_command": "pytest -q -p no:cacheprovider --junitxml={results}/junit.xml",
   "protected": [
     "tests/**",
-    "pytest.ini"
+    "pytest.ini",
+    "**/conftest.py"
   ],
   "max_turns": 30,
   "max_cost_usd": 1.0,
