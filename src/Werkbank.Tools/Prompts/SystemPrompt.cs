@@ -8,7 +8,7 @@ namespace Werkbank.Tools.Prompts;
 /// <summary>What the system prompt says about the session; no host paths, so transcripts stay free of them.</summary>
 /// <param name="Date">Day the session starts.</param>
 /// <param name="Language">Language of the project, e.g. <c>.NET (C#)</c>.</param>
-/// <param name="SandboxImage">Image of the sandbox, e.g. <c>werkbank/sandbox-dotnet:2</c>.</param>
+/// <param name="SandboxImage">Image of the sandbox, e.g. <c>werkbank/sandbox-dotnet:3</c>.</param>
 /// <param name="NetworkAllowed">The sandbox has network (spec AK-3.3).</param>
 public sealed record SystemPromptEnvironment(DateOnly Date, string Language, string SandboxImage, bool NetworkAllowed);
 
