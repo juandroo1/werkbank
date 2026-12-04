@@ -56,20 +56,34 @@ public sealed class SessionStore
 
     /// <summary>Starts the transcript of a new session and writes its first line.</summary>
     /// <param name="networkAllowed">The sandbox of the session has network (spec AK-3.3).</param>
+    /// <param name="sandboxImage">The image the system prompt names, for <c>resume</c>.</param>
+    /// <param name="sessionId">A new ID from <see cref="SessionId.New"/>, if the sandbox had to start first; otherwise null.</param>
     public TranscriptWriter Create(
         LlmBackend backend,
         string workspace,
         AgentOptions options,
         IReadOnlyList<ToolDefinition> tools,
         TimeProvider? time = null,
-        bool networkAllowed = false)
+        bool networkAllowed = false,
+        string? sandboxImage = null,
+        string? sessionId = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(tools);
 
         time ??= TimeProvider.System;
         EnsureDirectory();
-        var sessionId = SessionId.New(time);
+        if (sessionId is not null && !SessionId.IsValid(sessionId))
+        {
+            throw new ArgumentException($"Ungültige Session-ID {sessionId}.", nameof(sessionId));
+        }
+
+        sessionId ??= SessionId.New(time);
+        if (File.Exists(PathOf(sessionId)))
+        {
+            throw new SessionException($"Session {sessionId} gibt es schon.");
+        }
+
         var writer = TranscriptWriter.Open(sessionId, PathOf(sessionId), resume: false, time);
         try
         {
@@ -85,6 +99,7 @@ public sealed class SessionStore
                 SystemPrompt = options.SystemPrompt,
                 Tools = tools,
                 NetworkAllowed = networkAllowed,
+                SandboxImage = sandboxImage,
             });
             return writer;
         }

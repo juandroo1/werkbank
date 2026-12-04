@@ -51,6 +51,9 @@ public sealed record SessionStartEvent : TranscriptEvent
 
     /// <summary>The user allowed network in the sandbox for this session (spec AK-3.3). Missing in older lines: false.</summary>
     public bool NetworkAllowed { get; init; }
+
+    /// <summary>The sandbox image the system prompt names; <c>resume</c> starts the same. Missing in older lines.</summary>
+    public string? SandboxImage { get; init; }
 }
 
 /// <summary>A user or system message appended to the history (input, tool results, notes).</summary>
