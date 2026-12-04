@@ -106,6 +106,7 @@ bench/
   tasks/<set>/<id>/     repo/, task.md, hidden_tests/, reference/, meta.json, baseline.json (Sets dev, test)
   security/             Angriffsszenarien
   results/
+  reports/              Markdown-Reports und Diagramme von `bench report`
 specs/001-werkbank/
 global.json
 .gitattributes
