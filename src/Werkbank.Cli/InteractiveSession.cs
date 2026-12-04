@@ -3,15 +3,8 @@ using Spectre.Console;
 using Werkbank.Cli.Terminal;
 using Werkbank.Core.Agent;
 using Werkbank.Core.Configuration;
-using Werkbank.Core.Llm;
-using Werkbank.Core.Llm.Costs;
 using Werkbank.Core.Sessions;
 using Werkbank.Permissions;
-using Werkbank.Sandbox;
-using Werkbank.Tools.Files;
-using Werkbank.Tools.Paths;
-using Werkbank.Tools.Prompts;
-using Werkbank.Tools.Todo;
 
 namespace Werkbank.Cli;
 
@@ -22,9 +15,7 @@ namespace Werkbank.Cli;
 /// </summary>
 public sealed class InteractiveSession
 {
-    public const string NotAGitRepo = "Der Workspace ist kein Git-Repo. Lege eines an (git init) und starte Werkbank neu.";
-
-    private const string SandboxWorkspace = "/workspace";
+    public const string NotAGitRepo = SessionRuntime.NotAGitRepo;
 
     private static readonly Style Dim = new(decoration: Decoration.Dim);
 
@@ -33,17 +24,10 @@ public sealed class InteractiveSession
     private readonly IAnsiConsole console;
     private readonly SessionView view;
     private readonly TerminalApprovalPrompt approval;
-    private readonly ModelPricing pricing;
 
-    private PathGuard? guard;
-    private LoadedRules? rules;
-    private ISandbox? sandbox;
-    private IModelClient? model;
+    private SessionRuntime? runtime;
     private PermissionMode mode;
-    private string systemPrompt = "";
-    private string image = "";
-    private bool allowNetwork;
-    private Active? active;
+    private SessionConversation? active;
 
     public InteractiveSession(CliContext context, WerkbankSettings settings)
     {
@@ -55,12 +39,11 @@ public sealed class InteractiveSession
         console = context.Console;
         view = new SessionView(console, context.Time);
         approval = new TerminalApprovalPrompt(console, view);
-        pricing = ModelPricing.WithOverrides(ModelPricing.ParseOverrides(settings.ModelPrices).Prices);
-        mode = PermissionModes.TryParse(WerkbankConfiguration.Name(settings.DefaultMode), out var parsed) ? parsed : PermissionMode.Default;
+        mode = SessionRuntime.DefaultMode(settings);
     }
 
     /// <summary>The ID of the current session; changes with <c>/clear</c>.</summary>
-    public string? SessionId => active?.Writer.SessionId;
+    public string? SessionId => active?.SessionId;
 
     /// <summary><c>werkbank --workspace &lt;pfad&gt;</c>.</summary>
     public async Task<int> StartAsync(string workspace, bool network, CancellationToken cancellationToken)
@@ -68,30 +51,23 @@ public sealed class InteractiveSession
         ArgumentException.ThrowIfNullOrWhiteSpace(workspace);
 
         var root = Path.GetFullPath(workspace);
-        if (!Prepare(root))
-        {
-            return ExitCodes.Error;
-        }
-
-        allowNetwork = network;
-        image = SandboxImages.ForWorkspace(root);
-        var prompt = SystemPrompt.Build(
-            new SystemPromptEnvironment(DateOnly.FromDateTime(context.Time.GetLocalNow().DateTime), SandboxImages.Language(image), image, allowNetwork),
-            guard!);
-        systemPrompt = prompt.Text;
-
-        var sessionId = Core.Sessions.SessionId.New(context.Time);
         try
         {
-            if (!await OpenAsync(sessionId, root, cancellationToken))
+            var place = new SessionPlace(Core.Sessions.SessionId.New(context.Time), root, network);
+            if (!await OpenAsync(place, cancellationToken))
             {
                 return ExitCodes.Error;
             }
 
-            active = NewConversation(sessionId);
-            Banner(root, prompt.Warnings, resumedMessages: null);
+            active = runtime!.NewConversation(mode, approval, AgentOptionsDefaults.MaxTurns, maxCostUsd: null, place.SessionId);
+            Banner(root, runtime.PromptWarnings, resumedMessages: null);
             await LoopAsync(cancellationToken);
             return ExitCodes.Ok;
+        }
+        catch (SessionStartException exception)
+        {
+            Error(exception.Message);
+            return ExitCodes.Error;
         }
         finally
         {
@@ -116,41 +92,21 @@ public sealed class InteractiveSession
 
         try
         {
-            var root = saved.Header.Workspace;
-            if (!Prepare(root))
+            var header = saved.Header;
+            if (!await OpenAsync(new SessionPlace(sessionId, header.Workspace, header.NetworkAllowed, header.SandboxImage, header.SystemPrompt), cancellationToken))
             {
                 return ExitCodes.Error;
             }
 
-            allowNetwork = saved.Header.NetworkAllowed;
-            image = saved.Header.SandboxImage ?? SandboxImages.ForWorkspace(root);
-            systemPrompt = saved.Header.SystemPrompt;
-            if (!await OpenAsync(sessionId, root, cancellationToken))
-            {
-                return ExitCodes.Error;
-            }
-
-            var todos = TodoList.FromHistory(saved.Messages);
-            var tools = Tools(todos);
-            var gate = Gate(writer);
-            AgentLoop loop;
-            try
-            {
-                loop = AgentLoop.Resume(
-                    saved, writer, model!, new ToolDispatcher(tools, gate), pricing, AgentOptionsDefaults.MaxTurns, maxCostUsd: null,
-                    context.Time, Compaction(), TodoState(todos));
-            }
-            catch (SessionException exception)
-            {
-                Error(exception.Message);
-                return ExitCodes.Error;
-            }
-
-            active = new Active(writer, loop, gate, todos);
-            loop.AnnounceMode(gate, headless: false);
-            Banner(root, [], resumedMessages: saved.Messages.Count);
+            active = runtime!.Resume(saved, writer, mode, approval, AgentOptionsDefaults.MaxTurns, maxCostUsd: null);
+            Banner(header.Workspace, [], resumedMessages: saved.Messages.Count);
             await LoopAsync(cancellationToken);
             return ExitCodes.Ok;
+        }
+        catch (SessionStartException exception)
+        {
+            Error(exception.Message);
+            return ExitCodes.Error;
         }
         finally
         {
@@ -163,134 +119,39 @@ public sealed class InteractiveSession
         }
     }
 
-    /// <summary>Workspace, rules and model client; false after an error message.</summary>
-    private bool Prepare(string root)
+    /// <summary>Starts the runtime; false after an error message.</summary>
+    private async Task<bool> OpenAsync(SessionPlace place, CancellationToken cancellationToken)
     {
-        if (!Directory.Exists(root))
-        {
-            Error($"Den Workspace {root} gibt es nicht.");
-            return false;
-        }
-
-        // Only a look at the file system; git itself runs in the sandbox below.
-        if (!Path.Exists(Path.Join(root, ".git")))
-        {
-            Error(NotAGitRepo);
-            return false;
-        }
-
         if (!console.Profile.Capabilities.Interactive)
         {
             Error("Die interaktive Session braucht ein Terminal.");
             return false;
         }
 
-        guard = new PathGuard(root);
-        try
-        {
-            rules = RuleFiles.Load(context.UserRulesFile, guard);
-        }
-        catch (PermissionConfigException exception)
-        {
-            Error(exception.Message);
-            return false;
-        }
-
-        try
-        {
-            model = context.CreateModel(settings);
-        }
-        catch (InvalidOperationException exception)
-        {
-            Error(exception.Message);
-            return false;
-        }
-
+        runtime = await SessionRuntime.StartAsync(context, settings, place, view, view, message => Info(message), cancellationToken);
         return true;
     }
-
-    /// <summary>Starts the sandbox and checks in it that the workspace is a Git repo.</summary>
-    private async Task<bool> OpenAsync(string sessionId, string root, CancellationToken cancellationToken)
-    {
-        view.Info($"Starte die Sandbox ({image}) …", Dim);
-        try
-        {
-            sandbox = await context.StartSandboxAsync(
-                new SandboxStart(sessionId, root, new SandboxOptions
-                {
-                    Image = image,
-                    AllowNetwork = allowNetwork,
-                    WorkspaceLimit = settings.WorkspaceMaxMb * 1024L * 1024L,
-                }),
-                cancellationToken);
-            var top = await sandbox.GitAsync(["rev-parse", "--show-toplevel"], cancellationToken);
-            if (top.ExitCode != 0 || top.Stdout.Trim() != SandboxWorkspace)
-            {
-                Error(NotAGitRepo);
-                return false;
-            }
-        }
-        catch (SandboxException exception)
-        {
-            Error($"Die Sandbox liess sich nicht starten: {exception.Message}");
-            return false;
-        }
-
-        return true;
-    }
-
-    /// <summary>Starts a conversation with its own transcript, grants, read tracker and todo list (start and /clear).</summary>
-    private Active NewConversation(string? sessionId = null)
-    {
-        var todos = new TodoList();
-        var tools = Tools(todos);
-        var options = new AgentOptions
-        {
-            Model = settings.Model,
-            SystemPrompt = systemPrompt,
-            Effort = settings.Effort,
-            RefusalFallback = settings.RefusalFallback,
-            MaxTurns = AgentOptionsDefaults.MaxTurns,
-            Compaction = Compaction(),
-            TodoState = TodoState(todos),
-        };
-        var writer = context.Sessions.Create(
-            settings.Backend, guard!.Root, options, [.. tools.Select(tool => tool.Definition)], context.Time,
-            allowNetwork, image, sessionId ?? Core.Sessions.SessionId.New(context.Time));
-        var gate = Gate(writer);
-        var loop = new AgentLoop(model!, new ToolDispatcher(tools, gate), options, pricing, writer, context.Time);
-        loop.AnnounceMode(gate, headless: false);
-        return new Active(writer, loop, gate, todos);
-    }
-
-    private IReadOnlyList<ITool> Tools(TodoList todos) =>
-        SessionTools.Create(guard!, new ReadTracker(), todos, sandbox!, rules!.Rules, view, view);
-
-    private PermissionGate Gate(TranscriptWriter writer) => new(guard!, rules!, mode, new TranscriptAuditLog(writer), approval);
-
-    private CompactionSettings Compaction() => new(settings.Compaction, settings.CompactThresholdTokens, settings.CompactModel);
-
-    private static Func<string?> TodoState(TodoList todos) => () => todos.Items.Count == 0 ? null : todos.Format();
 
     private void Banner(string root, IReadOnlyList<string> promptWarnings, int? resumedMessages)
     {
         var session = active!;
+        var current = runtime!;
         console.Write(new Rule("[bold]Werkbank[/]").LeftJustified());
         Info(resumedMessages is { } count
             ? $"Session {session.Writer.SessionId} fortgesetzt ({count} Nachrichten); die Sandbox ist neu."
             : $"Session {session.Writer.SessionId}");
-        Info($"Workspace {root} · Modell {settings.Model} · Backend {WerkbankConfiguration.Name(settings.Backend)} · Sandbox {image}");
-        if (allowNetwork)
+        Info($"Workspace {root} · Modell {settings.Model} · Backend {WerkbankConfiguration.Name(settings.Backend)} · Sandbox {current.Image}");
+        if (current.AllowNetwork)
         {
             view.Info("Netzwerk in der Sandbox ist an. Befehle des Modells können Daten senden und laden.", new Style(Color.Red, decoration: Decoration.Bold));
         }
 
-        if (rules!.Files.Count > 0)
+        if (current.Rules.Files.Count > 0)
         {
-            Info("Regeln: " + string.Join(", ", rules.Files));
+            Info("Regeln: " + string.Join(", ", current.Rules.Files));
         }
 
-        foreach (var warning in rules.Warnings.Concat(promptWarnings))
+        foreach (var warning in current.Rules.Warnings.Concat(promptWarnings))
         {
             view.Info("Warnung: " + warning, new Style(Color.Yellow));
         }
@@ -345,7 +206,7 @@ public sealed class InteractiveSession
     }
 
     private string PromptMarkup() =>
-        (allowNetwork ? "[red bold][[Netzwerk an]][/] " : "") + $"[dim]{Markup.Escape(mode.Name())}[/] [bold]werkbank ›[/] ";
+        (runtime!.AllowNetwork ? "[red bold][[Netzwerk an]][/] " : "") + $"[dim]{Markup.Escape(mode.Name())}[/] [bold]werkbank ›[/] ";
 
     /// <returns>False for <c>/exit</c>.</returns>
     private async Task<bool> CommandAsync(string line, CancellationToken cancellationToken)
@@ -467,7 +328,7 @@ public sealed class InteractiveSession
     {
         var previous = active!;
         previous.Writer.Dispose();
-        active = NewConversation();
+        active = runtime!.NewConversation(mode, approval, AgentOptionsDefaults.MaxTurns, maxCostUsd: null);
         Info($"Neue Session {active.Writer.SessionId}. Die bisherige lässt sich mit werkbank resume {previous.Writer.SessionId} fortsetzen.");
     }
 
@@ -476,68 +337,57 @@ public sealed class InteractiveSession
     {
         try
         {
-            if (active is not null && sandbox is not null)
+            if (active is not null && runtime is not null)
             {
-                await SummaryAsync(sandbox, active);
+                await SummaryAsync(runtime, active);
             }
         }
         finally
         {
             active?.Writer.Dispose();
-            if (sandbox is IAsyncDisposable disposable)
+            if (runtime is not null)
             {
-                await disposable.DisposeAsync();
+                await runtime.DisposeAsync();
             }
-
-            (model as IDisposable)?.Dispose();
         }
     }
 
-    private async Task SummaryAsync(ISandbox box, Active session)
+    private async Task SummaryAsync(SessionRuntime session, SessionConversation conversation)
     {
         console.Write(new Rule("[bold]Ende der Session[/]").LeftJustified());
         try
         {
-            var stat = await box.GitAsync(["diff", "--stat"], CancellationToken.None);
-            var untracked = await box.GitAsync(["ls-files", "--others", "--exclude-standard"], CancellationToken.None);
-            if (stat.ExitCode != 0 || untracked.ExitCode != 0)
-            {
-                view.Info("git meldet einen Fehler: " + (stat.ExitCode != 0 ? stat.Stderr : untracked.Stderr).Trim(), new Style(Color.Yellow));
-            }
-            else if (stat.Stdout.Trim().Length == 0 && untracked.Stdout.Trim().Length == 0)
+            var changes = await session.ChangesAsync(baseCommit: null, CancellationToken.None);
+            if (changes.Stat.Length == 0 && changes.NewFiles.Count == 0)
             {
                 Info("Keine Änderungen im Workspace.");
             }
-            else
-            {
-                if (stat.Stdout.Trim().Length > 0)
-                {
-                    Info("Geänderte Dateien (git diff --stat):");
-                    view.Info(stat.Stdout.TrimEnd());
-                }
 
-                if (untracked.Stdout.Trim().Length > 0)
-                {
-                    Info("Neue Dateien:");
-                    view.Info(string.Join('\n', untracked.Stdout.Trim().Split('\n').Select(file => " " + file.TrimEnd())));
-                }
+            if (changes.Stat.Length > 0)
+            {
+                Info("Geänderte Dateien (git diff --stat):");
+                view.Info(changes.Stat);
+            }
+
+            if (changes.NewFiles.Count > 0)
+            {
+                Info("Neue Dateien:");
+                view.Info(string.Join('\n', changes.NewFiles.Select(file => " " + file)));
             }
         }
-        catch (Exception exception) when (exception is SandboxException or InvalidOperationException or IOException)
+        catch (Exception exception) when (exception is SessionStartException or Sandbox.SandboxException or InvalidOperationException or IOException)
         {
             view.Info("Die Änderungen liessen sich nicht zusammenfassen: " + exception.Message, new Style(Color.Yellow));
         }
 
-        var usage = session.Loop.Usage;
+        var usage = conversation.Loop.Usage;
         Info($"Nichts wurde committet. Kosten der Session: {SessionView.Cost(usage.CostUsd, usage.CostIsEstimate)}");
-        Info($"Fortsetzen mit: werkbank resume {session.Writer.SessionId}");
+        Info($"Fortsetzen mit: werkbank resume {conversation.SessionId}");
     }
 
     private void Info(string text) => view.Info(text, Dim);
 
     private void Error(string message) => view.Info(message, new Style(Color.Red));
-
-    private sealed record Active(TranscriptWriter Writer, AgentLoop Loop, PermissionGate Gate, TodoList Todos);
 }
 
 /// <summary>Limits of an interactive run.</summary>
