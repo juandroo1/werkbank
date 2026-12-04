@@ -17,6 +17,9 @@ public sealed class InteractiveSession
 {
     public const string NotAGitRepo = SessionRuntime.NotAGitRepo;
 
+    public const string NetworkQuestion =
+        "Netzwerk in der Sandbox erlauben? Befehle des Modells können dann Daten laden und senden, auch Inhalte des Workspace. Nötig z. B. für npm ci oder dotnet restore.";
+
     private static readonly Style Dim = new(decoration: Decoration.Dim);
 
     private readonly CliContext context;
@@ -53,6 +56,25 @@ public sealed class InteractiveSession
         var root = Path.GetFullPath(workspace);
         try
         {
+            if (!console.Profile.Capabilities.Interactive)
+            {
+                Error("Die interaktive Session braucht ein Terminal.");
+                return ExitCodes.Error;
+            }
+
+            if (!network)
+            {
+                // The workspace first: nobody answers a question that an error message follows.
+                SessionRuntime.CheckWorkspace(root);
+                if (await AskNetworkAsync(cancellationToken) is not { } allowed)
+                {
+                    Error("Abgebrochen.");
+                    return ExitCodes.Error;
+                }
+
+                network = allowed;
+            }
+
             var place = new SessionPlace(Core.Sessions.SessionId.New(context.Time), root, network);
             if (!await OpenAsync(place, cancellationToken))
             {
@@ -119,6 +141,35 @@ public sealed class InteractiveSession
         }
     }
 
+    /// <summary>
+    /// Network in the sandbox only after a clear yes (spec AK-3.3); Enter means no. Null if the question was cancelled
+    /// or the input ended.
+    /// </summary>
+    private async Task<bool?> AskNetworkAsync(CancellationToken cancellationToken)
+    {
+        var question = new ConfirmationPrompt(Markup.Escape(NetworkQuestion))
+        {
+            DefaultValue = false,
+            Yes = 'j',
+            No = 'n',
+            InvalidChoiceMessage = "[yellow]Bitte j oder n eingeben.[/]",
+        };
+        using var scope = context.Interrupts.Begin(cancellationToken);
+        try
+        {
+            return await question.ShowAsync(console, scope.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
+        catch (InvalidOperationException)
+        {
+            // No input available: redirected or, in tests, used up.
+            return null;
+        }
+    }
+
     /// <summary>Starts the runtime; false after an error message.</summary>
     private async Task<bool> OpenAsync(SessionPlace place, CancellationToken cancellationToken)
     {
@@ -168,7 +219,7 @@ public sealed class InteractiveSession
             {
                 try
                 {
-                    line = await TerminalInput.ReadLineAsync(console, PromptMarkup(), input.Token);
+                    line = await TerminalInput.ReadLineAsync(console, PromptMarkup(), input.Token, SlashCommands.All);
                 }
                 catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
                 {
@@ -254,13 +305,11 @@ public sealed class InteractiveSession
     private void Help()
     {
         var table = new Table().NoBorder().HideHeaders().AddColumn("Befehl").AddColumn("Wirkung");
-        table.AddRow("/mode [[plan|default|auto-edit|auto]]", "Berechtigungsmodus anzeigen oder wechseln");
-        table.AddRow("/cost", "Tokens und Kosten dieser Session");
-        table.AddRow("/compact", "Verlauf jetzt durch eine Zusammenfassung ersetzen");
-        table.AddRow("/clear", "Neue Session im selben Container beginnen");
-        table.AddRow("/todo", "Todo-Liste des Modells anzeigen");
-        table.AddRow("/help", "Diese Hilfe");
-        table.AddRow("/exit", "Session beenden und Änderungen zusammenfassen");
+        foreach (var command in SlashCommands.All)
+        {
+            table.AddRow(Markup.Escape(command.Name + (command.Argument is null ? "" : " " + command.Argument)), Markup.Escape(command.Description));
+        }
+
         console.Write(table);
     }
 

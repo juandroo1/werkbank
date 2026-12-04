@@ -9,6 +9,9 @@ namespace Werkbank.Cli.Tests;
 
 public sealed class InteractiveSessionTests : IDisposable
 {
+    /// <summary>The first sentence of the network question; the rest wraps with the width of the console.</summary>
+    private const string NetworkQuestion = "Netzwerk in der Sandbox erlauben?";
+
     private readonly SessionHarness session = new();
 
     public void Dispose() => session.Dispose();
@@ -144,6 +147,12 @@ public sealed class InteractiveSessionTests : IDisposable
         foreach (var command in new[] { "/mode", "/cost", "/compact", "/clear", "/todo", "/help", "/exit" })
         {
             Assert.Contains(command + " ", screen, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("/mode [plan|default|auto-edit|auto]", screen, StringComparison.Ordinal);
+        foreach (var command in Werkbank.Cli.Terminal.SlashCommands.All)
+        {
+            Assert.Contains(command.Description, screen, StringComparison.Ordinal);
         }
 
         Assert.Contains("Keine Todos.", screen, StringComparison.Ordinal);
@@ -283,6 +292,101 @@ public sealed class InteractiveSessionTests : IDisposable
         var saved = session.Store.Load(Assert.Single(session.SessionIds()));
         Assert.True(saved.Header.NetworkAllowed);
         Assert.Contains("- Network in the sandbox: yes", saved.Header.SystemPrompt, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("n")]
+    public async Task Without_a_clear_yes_the_sandbox_has_no_network(string answer)
+    {
+        session.NetworkAnswer = answer;
+        session.Replay(Answer("ok"));
+        session.Type("Hallo");
+
+        Assert.Equal(ExitCodes.Ok, await session.StartAsync());
+
+        Assert.Contains(NetworkQuestion, session.Screen, StringComparison.Ordinal);
+        Assert.Contains("[j/n] (n):", session.Screen, StringComparison.Ordinal);
+        Assert.False(session.Starts[0].Options.AllowNetwork);
+        Assert.DoesNotContain("[Netzwerk an]", session.Screen, StringComparison.Ordinal);
+        Assert.False(session.Store.Load(Assert.Single(session.SessionIds())).Header.NetworkAllowed);
+    }
+
+    [Fact]
+    public async Task A_yes_gives_the_sandbox_network()
+    {
+        session.NetworkAnswer = "j";
+        session.Replay(Answer("ok"));
+        session.Type("Hallo");
+
+        Assert.Equal(ExitCodes.Ok, await session.StartAsync());
+
+        Assert.True(session.Starts[0].Options.AllowNetwork);
+        Assert.Contains("Netzwerk in der Sandbox ist an.", session.Screen, StringComparison.Ordinal);
+        Assert.Contains("[Netzwerk an] default werkbank ›", session.Screen, StringComparison.Ordinal);
+        Assert.True(session.Store.Load(Assert.Single(session.SessionIds())).Header.NetworkAllowed);
+    }
+
+    [Fact]
+    public async Task An_invalid_answer_is_asked_again()
+    {
+        session.NetworkAnswer = "ja bitte";
+        session.Replay(Answer("ok"));
+        session.Type("n", "Hallo");
+
+        Assert.Equal(ExitCodes.Ok, await session.StartAsync());
+
+        Assert.Contains("Bitte j oder n eingeben.", session.Screen, StringComparison.Ordinal);
+        Assert.False(session.Starts[0].Options.AllowNetwork);
+    }
+
+    [Fact]
+    public async Task With_allow_network_there_is_no_question()
+    {
+        session.Replay(Answer("ok"));
+        session.Type("Hallo");
+
+        await session.StartAsync("--allow-network");
+
+        Assert.DoesNotContain(NetworkQuestion, session.Screen, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Without_git_directory_there_is_no_question()
+    {
+        Directory.Delete(Path.Join(session.Workspace, ".git"));
+
+        await session.StartAsync();
+
+        Assert.DoesNotContain(NetworkQuestion, session.Screen, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Without_an_answer_nothing_starts()
+    {
+        session.NetworkAnswer = null;
+
+        Assert.Equal(ExitCodes.Error, await session.StartAsync());
+
+        Assert.Contains("Abgebrochen.", session.Screen, StringComparison.Ordinal);
+        Assert.Empty(session.Starts);
+        Assert.Empty(session.SessionIds());
+    }
+
+    [Fact]
+    public async Task Resume_does_not_ask_about_network()
+    {
+        session.Replay(Answer("Erste Antwort."));
+        session.Type("Erste Aufgabe");
+        await session.StartAsync();
+        var id = Assert.Single(session.SessionIds());
+
+        session.Replay(Answer("Weiter."));
+        session.Type("Weiter");
+        Assert.Equal(ExitCodes.Ok, await session.RunAsync("resume", id));
+
+        Assert.Equal(2, session.Screen.Split(NetworkQuestion).Length);
+        Assert.False(session.Starts[1].Options.AllowNetwork);
     }
 
     [Fact]

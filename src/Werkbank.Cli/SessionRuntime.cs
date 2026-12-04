@@ -108,16 +108,7 @@ public sealed class SessionRuntime : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(place);
 
         var root = Path.GetFullPath(place.Workspace);
-        if (!Directory.Exists(root))
-        {
-            throw new SessionStartException($"Den Workspace {root} gibt es nicht.");
-        }
-
-        // Only a look at the file system; git itself runs in the sandbox below.
-        if (!Path.Exists(Path.Join(root, ".git")))
-        {
-            throw new SessionStartException(NotAGitRepo);
-        }
+        CheckWorkspace(root);
 
         var guard = new PathGuard(root);
         LoadedRules rules;
@@ -187,6 +178,23 @@ public sealed class SessionRuntime : IAsyncDisposable
             AllowNetwork = place.AllowNetwork,
             PromptWarnings = prompt.Warnings,
         };
+    }
+
+    /// <summary>The workspace exists and has <c>.git</c>; git itself checks it later in the sandbox.</summary>
+    /// <exception cref="SessionStartException">It does not.</exception>
+    public static void CheckWorkspace(string workspace)
+    {
+        var root = Path.GetFullPath(workspace);
+        if (!Directory.Exists(root))
+        {
+            throw new SessionStartException($"Den Workspace {root} gibt es nicht.");
+        }
+
+        // Only a look at the file system; git itself runs in the sandbox.
+        if (!Path.Exists(Path.Join(root, ".git")))
+        {
+            throw new SessionStartException(NotAGitRepo);
+        }
     }
 
     /// <summary>A new conversation with its own transcript, grants, read tracker and todo list (start and /clear).</summary>
