@@ -12,7 +12,9 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends git ripgrep \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 1000 --create-home --shell /bin/bash agent \
-    && git config --system --add safe.directory /workspace
+    && git config --system --add safe.directory /workspace \
+    && git config --system core.autocrlf input \
+    && git config --system core.safecrlf false
 COPY --from=packages /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \

@@ -303,7 +303,8 @@ public sealed class SessionView(IAnsiConsole console, TimeProvider? time = null)
         var summary = call.Name switch
         {
             "read_file" => Get("path") + (GetInt("start_line") is { } start ? $":{start}-{(GetInt("end_line") is { } end ? end.ToString(CultureInfo.InvariantCulture) : "")}" : ""),
-            "list_files" or "search" => Get("pattern") + (Get("path") is { Length: > 0 } path ? $" in {path}" : ""),
+            "list_files" => Get("pattern") + In(Get("path")),
+            "search" => Get("regex") + In(Get("path")) + (Get("glob") is { Length: > 0 } glob ? $" ({glob})" : ""),
             "edit_file" or "write_file" => Get("path"),
             RunCommand => FirstLine(Get("command")),
             "todo_write" when input.ValueKind == JsonValueKind.Object && input.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array =>
@@ -311,6 +312,8 @@ public sealed class SessionView(IAnsiConsole console, TimeProvider? time = null)
             _ => null,
         };
         return Shorten(summary ?? "", 200);
+
+        static string In(string? path) => path is { Length: > 0 } ? $" in {path}" : "";
     }
 
     private static string? FirstLine(string? text)

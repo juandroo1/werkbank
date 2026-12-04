@@ -70,6 +70,16 @@ public sealed class SandboxImageTests : IAsyncDisposable
         Assert.Equal([SandboxUser.ForHost().Uid.ToString(System.Globalization.CultureInfo.InvariantCulture), "tools", "read-only"], result.Output.Trim().Split('\n'));
     }
 
+    [Theory]
+    [MemberData(nameof(Images))]
+    public async Task Git_trusts_the_workspace_and_normalizes_line_endings_only_when_comparing(string image)
+    {
+        var result = await RunAsync(image, "git config --system --get-all safe.directory; git config --system --get core.autocrlf; git config --system --get core.safecrlf");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(["/workspace", "input", "false"], result.Output.Trim().Split('\n'));
+    }
+
     private async Task<CommandResult> RunAsync(string image, string command)
     {
         var manager = new SandboxManager(new ProcessRunner());

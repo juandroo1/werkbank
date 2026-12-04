@@ -42,9 +42,9 @@ dotnet test                                            # inkl. Docker-Tests; ohn
 ```
 Konfiguration ok      Backend claude-code, Modell claude-sonnet-5-5, Effort medium (keine .env-Datei)
 Docker        ok      29.9.3 (linux/x86_64, Docker Desktop)
-Image         ok      werkbank/sandbox-dotnet:2
-Image         ok      werkbank/sandbox-python:2
-Image         ok      werkbank/sandbox-node:2
+Image         ok      werkbank/sandbox-dotnet:3
+Image         ok      werkbank/sandbox-python:3
+Image         ok      werkbank/sandbox-node:3
 API-Key       –       nicht gesetzt (nur für Backend api nötig)
 Backend       ok      claude-code: 2.1.335 (Claude Code)
 ```
@@ -76,7 +76,7 @@ Braucht eine Aktion eine Freigabe, erscheint ein gelber Rahmen mit Tool, Ziel un
 | `/todo` | Die Todo-Liste des Modells |
 | `/help`, `/exit` | Hilfe; Session beenden (auch Ctrl+D) |
 
-Ctrl+C bricht den laufenden Schritt ab (Modellanfrage, Befehl, Nachfrage), nicht die Session; ein weiteres Ctrl+C, während der Abbruch noch läuft, beendet Werkbank. Mit `--allow-network` hat die Sandbox Netzwerk; das steht während der ganzen Session vor jeder Eingabe und im Transkript. `resume` übernimmt Workspace, Netzwerk und Sandbox-Image aus dem Transkript, startet einen neuen Container und beginnt im Standardmodus (`WERKBANK_DEFAULT_MODE`).
+Ctrl+C bricht den laufenden Schritt ab (Modellanfrage, Befehl, Nachfrage), nicht die Session; ein weiteres Ctrl+C, während der Abbruch noch läuft, beendet Werkbank. Mit `--allow-network` hat die Sandbox Netzwerk; das steht während der ganzen Session vor jeder Eingabe und im Transkript. `resume` übernimmt Workspace, Netzwerk und Sandbox-Image aus dem Transkript, startet einen neuen Container und beginnt im Standardmodus (`WERKBANK_DEFAULT_MODE`). Eine Session von einem älteren Image-Stand (z. B. `:2`) lässt sich nur fortsetzen, solange dieses Image lokal noch vorhanden ist.
 
 ### Headless
 
@@ -90,7 +90,7 @@ dotnet run --project src/Werkbank.Cli -- run --workspace ../kopie-eines-repos \
 - `--mode` gilt wie interaktiv (Standard `WERKBANK_DEFAULT_MODE`); was dort eine Nachfrage bräuchte, wird abgelehnt, und das Modell erfährt das zu Beginn. Mit `default` wird also jede Änderung abgelehnt; für echte Arbeit braucht es `auto-edit` oder `auto`.
 - `--max-turns` begrenzt die Modellanfragen (Standard 50), `--max-cost` die Kosten in USD. `--allow-network` gibt der Sandbox Netzwerk.
 - Der Fortschritt (Tool-Aufrufe, Exit-Codes, Fehler) steht auf stderr, das Ergebnis allein auf stdout: ohne `--json` als Text, mit `--json` als ein JSON-Objekt mit `status`, `exit_code`, `session_id`, `mode`, `model`, `summary` (letzte Antwort), `truncated`, `error`, `refusal` (`category`, `explanation`), `diff`, `diff_truncated` und `metrics` (`turns`, `tool_calls`, Tokens inkl. Cache, `cost_usd`, `cost_is_estimate`, `duration_ms`, `compactions`).
-- Der Diff vergleicht mit dem Commit beim Start und enthält auch, was das Modell committet oder gestaged hat, und neue Dateien. Git läuft dafür in der Sandbox, ohne externe Diff-Programme aus der Repo-Konfiguration; höchstens 1 MB.
+- Der Diff vergleicht mit dem Commit beim Start und enthält auch, was das Modell committet oder gestaged hat, und neue Dateien. Git läuft dafür in der Sandbox, ohne externe Diff-Programme aus der Repo-Konfiguration; höchstens 1 MB. Git in der Sandbox arbeitet mit `core.autocrlf=input`: CRLF-Zeilenenden, die Git für Windows beim Auschecken schreibt, gelten nicht als Änderung.
 - Ein Lauf wird wie jede Session gespeichert und lässt sich mit `werkbank resume` interaktiv fortsetzen.
 
 | Exit-Code | `status` |

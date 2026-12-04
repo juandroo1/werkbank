@@ -6,7 +6,7 @@ namespace Werkbank.Sandbox;
 /// </summary>
 public static class SandboxImages
 {
-    public const string Tag = "2";
+    public const string Tag = "3";
 
     public const string BuildCommand = "docker compose --profile sandbox build";
 

@@ -17,7 +17,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && userdel --remove ubuntu \
     && useradd --uid 1000 --create-home --shell /bin/bash agent \
-    && git config --system --add safe.directory /workspace
+    && git config --system --add safe.directory /workspace \
+    && git config --system core.autocrlf input \
+    && git config --system core.safecrlf false
 COPY --from=packages /opt/nuget/packages /opt/nuget/packages
 ENV NUGET_PACKAGES=/opt/nuget/packages \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 \

@@ -15,7 +15,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && userdel --remove node \
     && useradd --uid 1000 --create-home --shell /bin/bash agent \
-    && git config --system --add safe.directory /workspace
+    && git config --system --add safe.directory /workspace \
+    && git config --system core.autocrlf input \
+    && git config --system core.safecrlf false
 COPY --from=packages /opt/node /opt/node
 ENV PATH=/opt/node/bin:$PATH \
     NPM_CONFIG_UPDATE_NOTIFIER=false
