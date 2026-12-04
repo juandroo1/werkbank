@@ -49,6 +49,35 @@ API-Key       –       nicht gesetzt (nur für Backend api nötig)
 Backend       ok      claude-code: 2.1.335 (Claude Code)
 ```
 
+### Interaktive Session
+
+```bash
+dotnet run --project src/Werkbank.Cli -- --workspace ../kopie-eines-repos   # Session starten
+dotnet run --project src/Werkbank.Cli -- --workspace ../kopie --allow-network
+dotnet run --project src/Werkbank.Cli -- resume 20261204-101500-a1b2c3       # Session fortsetzen
+```
+
+Der Workspace muss ein Git-Repo sein; am besten eine Kopie, nie dieses Repo selbst und nie ein Repo mit Secrets. Werkbank startet dafür einen Sandbox-Container und zeigt dann:
+
+- die Antwort des Modells gestreamt, sein Thinking gedimmt als Zusammenfassung;
+- jeden Tool-Aufruf als eine Zeile, jede Dateiänderung als farbigen Diff (höchstens 200 Zeilen);
+- die Ausgabe jedes Befehls live (höchstens 100 Zeilen, das Modell bekommt seine eigene, gekürzte Fassung) mit Exit-Code und Dauer;
+- nach jeder Eingabe Status, Anfragen, Tokens, Kosten und Dauer;
+- am Ende `git diff --stat` und die neuen Dateien, beides aus der Sandbox ermittelt. Committet wird nichts.
+
+Braucht eine Aktion eine Freigabe, erscheint ein gelber Rahmen mit Tool, Ziel und Vorschau, darunter die Wahl mit den Pfeiltasten: einmal erlauben, für diese Session erlauben, ablehnen oder ablehnen mit Begründung für das Modell. Alles, was Modell und Tools ausgeben, wird vorher bereinigt: Escape-Sequenzen (z. B. OSC 52 für die Zwischenablage, Fenstertitel, Farben) und andere Steuer- und unsichtbare Zeichen erscheinen sichtbar als `␛`, `␇` oder `<U+202E>`, Markup bleibt wörtlich. So kann das Modell weder das Terminal steuern noch eine Nachfrage vortäuschen.
+
+| Befehl | Wirkung |
+|---|---|
+| `/mode [plan\|default\|auto-edit\|auto]` | Berechtigungsmodus anzeigen oder wechseln; das Modell erfährt den Wechsel |
+| `/cost` | Tokens, Kosten und Kompaktierungen dieser Session |
+| `/compact` | Verlauf sofort durch eine Zusammenfassung ersetzen (Modi `client` und `off`) |
+| `/clear` | Neue Session im selben Container: neues Transkript, Freigaben und Todo-Liste zurückgesetzt; die bisherige bleibt mit `resume` fortsetzbar |
+| `/todo` | Die Todo-Liste des Modells |
+| `/help`, `/exit` | Hilfe; Session beenden (auch Ctrl+D) |
+
+Ctrl+C bricht den laufenden Schritt ab (Modellanfrage, Befehl, Nachfrage), nicht die Session; ein weiteres Ctrl+C, während der Abbruch noch läuft, beendet Werkbank. Mit `--allow-network` hat die Sandbox Netzwerk; das steht während der ganzen Session vor jeder Eingabe und im Transkript. `resume` übernimmt Workspace, Netzwerk und Sandbox-Image aus dem Transkript, startet einen neuen Container und beginnt im Standardmodus (`WERKBANK_DEFAULT_MODE`).
+
 ### Modell-Backends
 
 `WERKBANK_LLM_BACKEND` wählt das Backend:
