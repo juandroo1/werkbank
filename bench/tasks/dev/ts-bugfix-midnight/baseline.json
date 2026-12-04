@@ -1,0 +1,18 @@
+{
+  "task_hash": "sha256:41bb2c276eec688d60fa3456be3960b715736e4727aa1007fcf8e2666f821b92",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/time.test.ts::minutes until a later departure",
+    "tests/time.test.ts::next departures during the day",
+    "tests/time.test.ts::parses times",
+    "tests/time.test.ts::rejects invalid times"
+  ],
+  "hidden_tests": [
+    "tests/midnight.test.ts::a departure after midnight is minutes away, not a day ago",
+    "tests/midnight.test.ts::a departure now is 0 minutes away",
+    "tests/midnight.test.ts::a departure that just left is the one tomorrow",
+    "tests/midnight.test.ts::the board shows departures after midnight in order"
+  ]
+}

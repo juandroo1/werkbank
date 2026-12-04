@@ -1,0 +1,15 @@
+{
+  "id": "cs-feature-pagination",
+  "language": "dotnet",
+  "category": "feature",
+  "test_command": "dotnet test --report-xunit-junit --report-xunit-junit-filename junit.xml --results-directory {results}",
+  "protected": [
+    "tests/**",
+    "global.json",
+    "Directory.Build.props",
+    "*.slnx"
+  ],
+  "max_turns": 30,
+  "max_cost_usd": 1.0,
+  "test_timeout_seconds": 600
+}

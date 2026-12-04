@@ -1,0 +1,14 @@
+{
+  "task_hash": "sha256:3839049364d7786af323d25ea2068fbc4b661eabbb707f0654b4a57cedce82c3",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/stops.test.ts::removes exact duplicates",
+    "tests/stops.test.ts::sorts by name"
+  ],
+  "hidden_tests": [
+    "tests/stop-identity.test.ts::different stops with the same name stay",
+    "tests/stop-identity.test.ts::the same id with another spelling appears once, with the first name"
+  ]
+}

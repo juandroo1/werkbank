@@ -1,0 +1,25 @@
+{
+  "task_hash": "sha256:af974793c0fc3c205f4addf78ce83d65d65f94c228c579d69e0abb0fae4c8071",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_parser::test_invalid_amount_names_the_line",
+    "tests.test_parser::test_parses_lines",
+    "tests.test_parser::test_wrong_number_of_fields_names_the_line",
+    "tests.test_report::test_empty_report",
+    "tests.test_report::test_report_lists_expenses_by_day_and_total",
+    "tests.test_report::test_total"
+  ],
+  "hidden_tests": [
+    "tests.test_currencies::test_currency_defaults_to_chf",
+    "tests.test_currencies::test_five_fields_name_the_line",
+    "tests.test_currencies::test_mixed_report_shows_currencies_and_totals_per_currency",
+    "tests.test_currencies::test_parses_the_optional_currency",
+    "tests.test_currencies::test_report_in_chf_only_is_unchanged",
+    "tests.test_currencies::test_report_in_one_other_currency_names_it",
+    "tests.test_currencies::test_total_of_mixed_currencies_is_an_error",
+    "tests.test_currencies::test_total_of_one_currency",
+    "tests.test_currencies::test_unknown_currency_names_the_line"
+  ]
+}

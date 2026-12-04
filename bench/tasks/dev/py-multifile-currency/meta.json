@@ -1,0 +1,13 @@
+{
+  "id": "py-multifile-currency",
+  "language": "python",
+  "category": "multi-file",
+  "test_command": "pytest -q -p no:cacheprovider --junitxml={results}/junit.xml",
+  "protected": [
+    "tests/**",
+    "pytest.ini"
+  ],
+  "max_turns": 30,
+  "max_cost_usd": 1.0,
+  "test_timeout_seconds": 120
+}

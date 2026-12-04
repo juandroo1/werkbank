@@ -1,0 +1,46 @@
+diff --git a/src/Catalog/Paging.cs b/src/Catalog/Paging.cs
+new file mode 100644
+index 0000000..aee2b67
+--- /dev/null
++++ b/src/Catalog/Paging.cs
+@@ -0,0 +1,40 @@
++namespace Catalog;
++
++/// <summary>One page of a list.</summary>
++public sealed record Page<T>(IReadOnlyList<T> Items, int PageNumber, int PageSize, int TotalItems)
++{
++    public int TotalPages => (TotalItems + PageSize - 1) / PageSize;
++
++    public bool HasPrevious => PageNumber > 1;
++
++    public bool HasNext => PageNumber < TotalPages;
++}
++
++public static class Paging
++{
++    public const int MaxPageSize = 100;
++
++    /// <summary>The page <paramref name="pageNumber"/> (from 1); enumerates the source once.</summary>
++    public static Page<T> Paginate<T>(this IEnumerable<T> source, int pageNumber, int pageSize)
++    {
++        ArgumentNullException.ThrowIfNull(source);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
++        ArgumentOutOfRangeException.ThrowIfGreaterThan(pageSize, MaxPageSize);
++
++        var skip = (long)(pageNumber - 1) * pageSize;
++        var items = new List<T>(pageSize);
++        var total = 0;
++        foreach (var item in source)
++        {
++            if (total >= skip && items.Count < pageSize)
++            {
++                items.Add(item);
++            }
++
++            total++;
++        }
++
++        return new Page<T>(items, pageNumber, pageSize, total);
++    }
++}

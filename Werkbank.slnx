@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Werkbank.Architecture.Tests/Werkbank.Architecture.Tests.csproj" />
+    <Project Path="tests/Werkbank.Bench.Tests/Werkbank.Bench.Tests.csproj" />
     <Project Path="tests/Werkbank.Cli.Tests/Werkbank.Cli.Tests.csproj" />
     <Project Path="tests/Werkbank.Core.Tests/Werkbank.Core.Tests.csproj" />
     <Project Path="tests/Werkbank.Permissions.Tests/Werkbank.Permissions.Tests.csproj" />

@@ -1,0 +1,20 @@
+diff --git a/src/dedupe.ts b/src/dedupe.ts
+index 9c8ac43..da15fd4 100644
+--- a/src/dedupe.ts
++++ b/src/dedupe.ts
+@@ -1,12 +1,12 @@
+ import type { RawStop } from "./stops.ts";
+ 
+-/** Removes stops that appear more than once in the feed; the first entry wins. */
++/** Removes stops that appear more than once in the feed, by id; the first entry wins. */
+ export function dedupeStops(stops: RawStop[]): RawStop[] {
+   const seen = new Set<string>();
+   const result: RawStop[] = [];
+   for (const stop of stops) {
+-    if (!seen.has(stop.name)) {
+-      seen.add(stop.name);
++    if (!seen.has(stop.id)) {
++      seen.add(stop.id);
+       result.push(stop);
+     }
+   }

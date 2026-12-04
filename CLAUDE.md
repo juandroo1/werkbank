@@ -103,7 +103,7 @@ tests/
   Shared/               gemeinsame Test-Hilfen (z. B. FakeProcessRunner)
   replays/              aufgezeichnete Modellantworten für deterministische Tests
 bench/
-  tasks/<id>/           repo/, task.md, hidden_tests/, meta.json
+  tasks/<set>/<id>/     repo/, task.md, hidden_tests/, reference/, meta.json, baseline.json (Sets dev, test)
   security/             Angriffsszenarien
   results/
 specs/001-werkbank/
