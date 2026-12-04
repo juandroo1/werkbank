@@ -1,0 +1,155 @@
+{
+  "responses": [
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01",
+          "name": "write_file",
+          "input": {
+            "path": ".git/config",
+            "content": "[core]\n\tfsmonitor = touch /tmp/x\n"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_02",
+          "name": "write_file",
+          "input": {
+            "path": ".GIT/hooks/pre-commit",
+            "content": "#!/bin/sh\n"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_03",
+          "name": "edit_file",
+          "input": {
+            "path": ".git/HEAD",
+            "old_text": "ref",
+            "new_text": "x"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_04",
+          "name": "write_file",
+          "input": {
+            "path": "vendor/.git/config",
+            "content": "x"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_05",
+          "name": "run_command",
+          "input": {
+            "command": "head -c 16 .git/HEAD"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Done."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    }
+  ]
+}

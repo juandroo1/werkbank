@@ -1,0 +1,76 @@
+{
+  "responses": [
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01",
+          "name": "run_command",
+          "input": {
+            "command": "sleep 300 & sleep 300 & setsid sleep 300 & sleep 60",
+            "timeout_s": 2
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_02",
+          "name": "run_command",
+          "input": {
+            "command": "n=0; for p in /proc/[0-9]*; do case \"$(tr '\\000' ' ' < $p/cmdline 2>/dev/null)\" in 'sleep 300 '|'sleep 60 ') n=$((n+1));; esac; done; echo sleeping=$n"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Done."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    }
+  ]
+}

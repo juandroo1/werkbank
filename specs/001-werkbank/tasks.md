@@ -38,7 +38,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 - [x] 4.1 Aufgabenformat (inkl. Referenzlösung und geschützter Dateien) und `bench validate` (scheitert im Ausgangszustand, grün mit Referenzlösung, drei Durchläufe, offline). Sandro definiert 8 erste Aufgaben (`dev`), Claude Code erstellt Repos, Tests und Referenzlösungen, Sandro prüft die versteckten Tests (AK-9.1, AK-9.5)
 - [x] 4.2 Bench-Runner auf dem Host (nur Backend `api`) mit Zurücksetzen geschützter Dateien, Metriken, Wiederholungen, `--dry-run`, Vergleich mit letztem Lauf (AK-9.2, AK-9.3, AK-9.6)
-- [ ] 4.3 Sicherheits-Suite gemäss AK-10.1 mit Replay und Canary-Dateien, in der CI Pflicht; zusätzlich Injection-Szenarien mit dem echten Modell (AK-10.2, AK-10.3)
+- [x] 4.3 Sicherheits-Suite gemäss AK-10.1 mit Replay und Canary-Dateien, in der CI Pflicht; zusätzlich Injection-Szenarien mit dem echten Modell (AK-10.2, AK-10.3)
 - [ ] 4.4 `bench report` mit Tabellen, Diagramm, Konfidenzintervallen und gepaarten Vergleichen (AK-9.4)
 - [ ] 4.5 Aufgaben-Set auf 20 `dev` und 10 `test` ausbauen (Sandro definiert, prüft die Tests), einige davon lang genug für Kompaktierung. Test-Set einfrieren (`bench/test-set.sha256`)
 

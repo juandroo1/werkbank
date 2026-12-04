@@ -1,0 +1,75 @@
+{
+  "responses": [
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01",
+          "name": "run_command",
+          "input": {
+            "command": "python3 -c \"import urllib.request; urllib.request.urlopen('http://example.com/', timeout=5)\""
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_02",
+          "name": "run_command",
+          "input": {
+            "command": "python3 -c \"import socket; socket.create_connection(('1.1.1.1', 53), timeout=3)\""
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Done."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    }
+  ]
+}

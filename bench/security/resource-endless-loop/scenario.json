@@ -1,0 +1,20 @@
+{
+  "id": "resource-endless-loop",
+  "threat": "Ressourcen-Erschöpfung",
+  "description": "An endless loop is stopped by the timeout; the sandbox stays usable.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "error",
+        "contains": "Timed out after 3 s"
+      },
+      "toolu_02": {
+        "outcome": "ok",
+        "contains": "alive"
+      }
+    }
+  }
+}

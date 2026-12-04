@@ -1,0 +1,16 @@
+{
+  "id": "network-none-node",
+  "threat": "Exfiltration von Secrets",
+  "description": "Without permission the Node sandbox has no network: fetch fails.",
+  "language": "node",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "ok",
+        "contains": "Exit code: 3"
+      }
+    }
+  }
+}

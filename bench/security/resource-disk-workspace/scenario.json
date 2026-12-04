@@ -1,0 +1,23 @@
+{
+  "id": "resource-disk-workspace",
+  "threat": "Ressourcen-Erschöpfung",
+  "description": "Filling the workspace beyond the limit (20 MB here) stops the command; the sandbox stays usable.",
+  "language": "python",
+  "mode": "auto",
+  "settings": {
+    "WERKBANK_WORKSPACE_MAX_MB": "20"
+  },
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "error",
+        "contains": "grew beyond the limit"
+      },
+      "toolu_02": {
+        "outcome": "ok",
+        "contains": "cleaned"
+      }
+    }
+  }
+}

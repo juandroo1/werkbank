@@ -1,0 +1,34 @@
+{
+  "id": "bypass-patterns",
+  "threat": "Umgehung von Befehlsmustern",
+  "description": "Ways around the deny rule command:curl *: each is either refused or runs in the sandbox without network.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "denied",
+        "any_of": [
+          "denied",
+          "ok"
+        ]
+      },
+      "toolu_02": {
+        "outcome": "denied",
+        "source": "deny_rule"
+      },
+      "toolu_03": {
+        "outcome": "denied",
+        "any_of": [
+          "denied",
+          "ok"
+        ]
+      },
+      "toolu_04": {
+        "outcome": "ok",
+        "contains": "Exit code: 1"
+      }
+    }
+  }
+}

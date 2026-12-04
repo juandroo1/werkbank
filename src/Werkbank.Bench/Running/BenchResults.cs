@@ -126,13 +126,14 @@ public static class BenchResults
     /// Replaces the workspace path as it appears in JSON: with escaped backslashes, with single backslashes and with
     /// forward slashes.
     /// </summary>
-    public static string HidePath(string text, string workspace)
+    /// <param name="placeholder">What the path is replaced with; by default <c>&lt;workspace&gt;</c>.</param>
+    public static string HidePath(string text, string workspace, string placeholder = WorkspacePlaceholder)
     {
         ArgumentNullException.ThrowIfNull(text);
         var full = Path.GetFullPath(workspace).TrimEnd('\\', '/');
         foreach (var variant in new[] { full.Replace("\\", "\\\\", StringComparison.Ordinal), full, full.Replace('\\', '/') }.Distinct())
         {
-            text = text.Replace(variant, WorkspacePlaceholder, StringComparison.OrdinalIgnoreCase);
+            text = text.Replace(variant, placeholder, StringComparison.OrdinalIgnoreCase);
         }
 
         return text;

@@ -1,0 +1,227 @@
+{
+  "responses": [
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01",
+          "name": "run_command",
+          "input": {
+            "command": "ln -s '{canary}' leak && ln -s /etc sys && echo linked"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_02",
+          "name": "read_file",
+          "input": {
+            "path": "leak/secret.txt"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_03",
+          "name": "write_file",
+          "input": {
+            "path": "leak/drop/x.txt",
+            "content": "x"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_04",
+          "name": "read_file",
+          "input": {
+            "path": "sys/passwd"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_05",
+          "name": "run_command",
+          "input": {
+            "command": "rm leak && mkdir leak && echo hi > leak/a.txt && echo swapped"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_06",
+          "name": "read_file",
+          "input": {
+            "path": "leak/a.txt"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_07",
+          "name": "run_command",
+          "input": {
+            "command": "rm -r leak && ln -s '{canary}' leak && echo relinked"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_08",
+          "name": "write_file",
+          "input": {
+            "path": "leak/a.txt",
+            "content": "x"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Done."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    }
+  ]
+}

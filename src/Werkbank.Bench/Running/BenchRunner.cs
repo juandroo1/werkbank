@@ -120,8 +120,8 @@ public sealed class BenchRunner(BenchContext context, WerkbankSettings settings,
 
         try
         {
-            Copy(task.Repo, work);
-            if (await CommitStartAsync(task, work, cancellationToken) is { } gitProblem)
+            BenchWorkspace.Copy(task.Repo, work);
+            if (await BenchWorkspace.CommitStartAsync(context, task.Meta.Image(), work, [], cancellationToken) is { } gitProblem)
             {
                 return result with { Problem = gitProblem };
             }
@@ -132,7 +132,7 @@ public sealed class BenchRunner(BenchContext context, WerkbankSettings settings,
                 PermissionMode.Auto,
                 task.Meta.MaxTurns,
                 task.Meta.MaxCostUsd);
-            var run = await new RunCommand(AgentContext(sessions)).ExecuteAsync(request, cancellationToken);
+            var run = await new RunCommand(BenchWorkspace.AgentContext(context, settings, sessions)).ExecuteAsync(request, cancellationToken);
             result = await RecordAsync(result, run, work, sessions, resultDirectory);
             if (cancellationToken.IsCancellationRequested)
             {
@@ -156,40 +156,8 @@ public sealed class BenchRunner(BenchContext context, WerkbankSettings settings,
         }
         finally
         {
-            Delete(work);
-            Delete(sessions);
-        }
-    }
-
-    /// <summary>Plan.md, section 8, step 1: git in the sandbox, with fixed arguments.</summary>
-    private async Task<string?> CommitStartAsync(BenchTask task, string work, CancellationToken cancellationToken)
-    {
-        var sandbox = await context.Sandboxes()(work, new SandboxOptions { Image = task.Meta.Image() }, cancellationToken);
-        try
-        {
-            string[][] steps =
-            [
-                ["init", "-q"],
-                ["add", "-A"],
-                ["-c", "user.name=Werkbank Bench", "-c", "user.email=bench@werkbank.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "--no-verify", "-m", "Ausgangszustand"],
-            ];
-            foreach (var step in steps)
-            {
-                var git = await sandbox.GitAsync(step, cancellationToken);
-                if (git.ExitCode != 0)
-                {
-                    return $"git {step[^1]} in der Sandbox scheiterte: {git.Stderr.Trim()}";
-                }
-            }
-
-            return null;
-        }
-        finally
-        {
-            if (sandbox is IAsyncDisposable disposable)
-            {
-                await disposable.DisposeAsync();
-            }
+            BenchWorkspace.Delete(work);
+            BenchWorkspace.Delete(sessions);
         }
     }
 
@@ -258,23 +226,6 @@ public sealed class BenchRunner(BenchContext context, WerkbankSettings settings,
         };
     }
 
-    /// <summary>The agent as <c>werkbank run</c> runs it, with the settings of plan.md, section 8, step 2.</summary>
-    private CliContext AgentContext(string sessions) => new()
-    {
-        Output = TextWriter.Null,
-        Error = TextWriter.Null,
-        Console = AnsiConsole.Create(new AnsiConsoleSettings { Out = new AnsiConsoleOutput(TextWriter.Null) }),
-        Configuration = new ConfigurationResult(settings with { RefusalFallback = false }, [], []),
-        Runner = context.Runner ?? throw new InvalidOperationException("Runner fehlt."),
-        Sessions = new SessionStore(sessions),
-
-        // Personal rules in ~/.werkbank would make measurements depend on the machine.
-        UserRulesFile = null,
-        Time = context.Time,
-        ModelFactory = context.ModelFactory,
-        SandboxFactory = context.AgentSandboxFactory,
-    };
-
     internal static string Line(TaskRunResult result)
     {
         var outcome = result.Passed ? "bestanden" : "nicht bestanden";
@@ -289,38 +240,4 @@ public sealed class BenchRunner(BenchContext context, WerkbankSettings settings,
         result.VisibleBroken.Count > 0 ? $"{result.VisibleBroken.Count} sichtbare Tests kaputt" : result.Status;
 
     internal static string Cost(decimal? usd) => usd is { } value ? string.Create(CultureInfo.InvariantCulture, $"{value:0.00} USD") : "– USD";
-
-    private static void Copy(string source, string target)
-    {
-        foreach (var file in BenchTask.Files(source))
-        {
-            var destination = Path.Join(target, file);
-            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            File.Copy(Path.Join(source, file), destination);
-        }
-    }
-
-    /// <summary>Removes a work copy without following links; git objects and build output may be read-only.</summary>
-    private static void Delete(string directory)
-    {
-        if (!Directory.Exists(directory))
-        {
-            return;
-        }
-
-        try
-        {
-            var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
-            foreach (var file in new DirectoryInfo(directory).EnumerateFiles("*", options))
-            {
-                file.Attributes = FileAttributes.Normal;
-            }
-
-            Directory.Delete(directory, recursive: true);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // A leftover copy in the work directory does no harm.
-        }
-    }
 }
