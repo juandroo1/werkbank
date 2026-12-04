@@ -59,6 +59,12 @@ Backend       ok      claude-code: 2.1.335 (Claude Code)
 | `claude-code` | Ausprobieren über das eigene Claude-Abo, nur lokal | Ein `claude -p`-Aufruf pro Turn ohne eigene Tools der CLI, in einem leeren temporären Ordner, ohne Variablen, die auf einen API-Key umlenken; Tool-Aufrufe nachgebildet, Antwort am Stück, Kosten als Schätzung gekennzeichnet |
 | `replay` | Tests | Spielt aufgezeichnete Antworten ab, ohne Kosten |
 
+Hinweise an das Modell während einer Session (Moduswechsel, Resume) gehen als System-Nachricht in den Verlauf. Das setzt ein Modell voraus, das System-Nachrichten im Verlauf kennt, etwa Sonnet 5.5, Opus 5.5 oder Haiku 5.5; Sonnet 5 lehnt sie ab.
+
+### System-Prompt und `AGENTS.md`
+
+Der System-Prompt wird beim Start einer Session einmal gebaut und bleibt danach unverändert: [`prompts/system.md`](prompts/system.md), ein Abschnitt zur Session (Datum, Sprache des Projekts, Sandbox-Image, Netzwerk ja/nein) und, falls vorhanden, `AGENTS.md` aus dem Workspace-Root, gekürzt nach 20'000 Zeichen. Der Modus steht nicht darin; das Modell erfährt ihn beim Start und bei jedem Wechsel über eine System-Nachricht. `AGENTS.md` ist als Inhalt des Repos gekennzeichnet und kann keine Rechte gewähren; eine Prompt Injection darüber bleibt trotzdem ein Restrisiko, die Grenze sind Sandbox und Berechtigungen. Die Tool-Beschreibungen liegen in [`prompts/tools/`](prompts/tools/).
+
 ### Transkripte und Replays
 
 Jede Session wird als JSONL-Transkript in `~/.werkbank/sessions/<session-id>.jsonl` gespeichert: System-Prompt und Tool-Definitionen wörtlich, jede Nachricht, jede Modellantwort mit Usage und Kosten, jeder Tool-Aufruf und das Ende jedes Laufs. Die Transkripte liegen bewusst ausserhalb des Workspace, weil der Workspace in die Sandbox gemountet ist. Der API-Key steht nie darin.
