@@ -1,5 +1,6 @@
 using System.CommandLine;
 
+using Werkbank.Bench.Running;
 using Werkbank.Bench.Tasks;
 using Werkbank.Bench.Validation;
 using Werkbank.Core.Configuration;
@@ -9,57 +10,15 @@ using Werkbank.Sandbox;
 
 namespace Werkbank.Bench;
 
-/// <summary>What the bench commands need from outside; tests pass their own.</summary>
-public sealed class BenchContext
-{
-    public required TextWriter Output { get; init; }
-
-    public required TextWriter Error { get; init; }
-
-    public required ConfigurationResult Configuration { get; init; }
-
-    /// <summary>Starts docker on the host; only the sandbox manager uses it.</summary>
-    public IProcessRunner? Runner { get; init; }
-
-    /// <summary>Runs the tests of a task; by default in Docker sandboxes.</summary>
-    public Func<WerkbankSettings, ITaskTestRunner>? TestRunnerFactory { get; init; }
-
-    public TimeProvider Time { get; init; } = TimeProvider.System;
-
-    internal ITaskTestRunner CreateTestRunner(WerkbankSettings settings)
-    {
-        if (TestRunnerFactory is { } factory)
-        {
-            return factory(settings);
-        }
-
-        var manager = new SandboxManager(Runner ?? throw new InvalidOperationException("Runner fehlt."));
-        var cleaned = false;
-        // Default as in .env.example: bench/work, ignored by git.
-        var workRoot = Path.GetFullPath(settings.BenchWorkDir is { Length: > 0 } configured ? configured : Path.Join("bench", "work"));
-        Directory.CreateDirectory(workRoot);
-        return new SandboxTaskTestRunner(
-            async (workspace, options, token) =>
-            {
-                if (!cleaned)
-                {
-                    await manager.CleanupOrphansAsync(token);
-                    cleaned = true;
-                }
-
-                // Bench tasks never get network (plan.md, section 6).
-                return await manager.StartAsync(SessionId.New(Time), workspace, options with { AllowNetwork = false }, token);
-            },
-            workRoot);
-    }
-}
-
-/// <summary>Command tree of <c>werkbank-bench</c>; for now <c>validate</c> (task 4.1).</summary>
+/// <summary>Command tree of <c>werkbank-bench</c>: <c>validate</c> (task 4.1) and <c>run</c> (task 4.2).</summary>
 public static class BenchCli
 {
     public const int Ok = 0;
 
     public const int Error = 1;
+
+    /// <summary>Stopped by Ctrl+C, as in <c>werkbank run</c>.</summary>
+    public const int Aborted = 2;
 
     public static async Task<int> RunAsync(string[] args, BenchContext context, CancellationToken cancellationToken = default)
     {
@@ -113,6 +72,72 @@ public static class BenchCli
         });
         root.Subcommands.Add(validate);
 
+        var suite = new Option<string>("--suite") { Description = "smoke: die Aufgaben aus bench/suites/smoke.txt, 1 Wiederholung; full: alle Aufgaben des Sets.", DefaultValueFactory = _ => BenchPlan.Smoke };
+        suite.AcceptOnlyFromAmong(BenchPlan.Smoke, BenchPlan.Full);
+        var repeats = new Option<int?>("--repeats") { Description = "Wiederholungen pro Aufgabe; Standard 1 bei smoke, BENCH_REPEATS bei full." };
+        repeats.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<int?>() is <= 0)
+            {
+                result.AddError("--repeats muss grösser als 0 sein.");
+            }
+        });
+        var budget = new Option<decimal?>("--budget") { Description = "Kostengrenze in USD für den ganzen Lauf: danach startet kein Lauf mehr." };
+        budget.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<decimal?>() is <= 0)
+            {
+                result.AddError("--budget muss grösser als 0 sein.");
+            }
+        });
+        var dryRun = new Option<bool>("--dry-run") { Description = "Nur Läufe und Kosten schätzen; startet weder Modell noch Sandbox." };
+        var resultsDir = new Option<string>("--results-dir") { Description = "Ordner für die Ergebnisse.", DefaultValueFactory = _ => Path.Join("bench", "results") };
+        var runTask = new Option<string?>("--task") { Description = "Nur diese Aufgabe (ID)." };
+        var runSet = new Option<string>("--set") { Description = "Aufgaben-Set.", DefaultValueFactory = _ => "dev" };
+        runSet.AcceptOnlyFromAmong("dev", "test");
+        var runTasksDir = new Option<string>("--tasks-dir") { Description = "Ordner mit den Sets.", DefaultValueFactory = _ => Path.Join("bench", "tasks") };
+
+        var run = new Command(
+            "run",
+            "Lässt den Agenten die Aufgaben lösen (Backend api, Modus auto, ohne Netzwerk) und prüft mit den versteckten Tests. Ergebnisse unter bench/results.")
+        {
+            suite,
+            runSet,
+            runTask,
+            repeats,
+            budget,
+            dryRun,
+            resultsDir,
+            runTasksDir,
+        };
+        run.SetAction(async (result, token) =>
+        {
+            if (context.Configuration.Settings is not { } settings)
+            {
+                foreach (var message in context.Configuration.Errors)
+                {
+                    await error.WriteLineAsync(message);
+                }
+
+                return Error;
+            }
+
+            return await RunBenchAsync(
+                context,
+                settings,
+                new RunOptions(
+                    result.GetRequiredValue(runTasksDir),
+                    result.GetRequiredValue(suite),
+                    result.GetRequiredValue(runSet),
+                    result.GetValue(runTask),
+                    result.GetValue(repeats),
+                    result.GetValue(budget),
+                    result.GetValue(dryRun),
+                    result.GetRequiredValue(resultsDir)),
+                token);
+        });
+        root.Subcommands.Add(run);
+
         var parseResult = root.Parse(args);
         if (parseResult.Errors.Count > 0)
         {
@@ -126,6 +151,74 @@ public static class BenchCli
         }
 
         return await parseResult.InvokeAsync(new InvocationConfiguration { Output = output, Error = error }, cancellationToken);
+    }
+
+    private sealed record RunOptions(string TasksDir, string Suite, string Set, string? Task, int? Repeats, decimal? Budget, bool DryRun, string ResultsDir);
+
+    private static async Task<int> RunBenchAsync(BenchContext context, WerkbankSettings settings, RunOptions options, CancellationToken cancellationToken)
+    {
+        var (output, error) = (context.Output, context.Error);
+        var errors = new List<string>();
+        var plan = BenchPlan.Create(options.TasksDir, options.Suite, options.Set, options.Task, options.Repeats, settings.BenchRepeats, errors);
+        var backend = BenchPlan.CheckBackend(settings);
+        if (plan is null)
+        {
+            foreach (var message in errors.Concat(backend))
+            {
+                await error.WriteLineAsync(message);
+            }
+
+            return Error;
+        }
+
+        var earlier = BenchResults.Load(options.ResultsDir);
+        if (options.DryRun)
+        {
+            foreach (var line in BenchSummary.DryRun(plan, settings.Model, earlier))
+            {
+                await output.WriteLineAsync(line);
+            }
+
+            // Estimating needs no key; the real run does.
+            foreach (var message in backend)
+            {
+                await output.WriteLineAsync("Für den echten Lauf fehlt noch: " + message);
+            }
+
+            return Ok;
+        }
+
+        if (backend.Count > 0)
+        {
+            foreach (var message in backend)
+            {
+                await error.WriteLineAsync(message);
+            }
+
+            return Error;
+        }
+
+        foreach (var line in BenchSummary.DryRun(plan, settings.Model, earlier).SkipLast(1))
+        {
+            await output.WriteLineAsync(line);
+        }
+
+        var runner = new BenchRunner(context, settings, Path.GetFullPath(options.ResultsDir), BenchContext.WorkRoot(settings));
+        var info = await runner.RunAsync(plan, options.Budget, cancellationToken);
+        var runs = BenchResults.Load(options.ResultsDir);
+        var current = runs.FirstOrDefault(entry => entry.Info.RunId == info.RunId).Results ?? [];
+        foreach (var line in BenchSummary.Table(info, current, BenchSummary.Previous(info, runs)))
+        {
+            await output.WriteLineAsync(line);
+        }
+
+        if (info.Stopped is { } stopped)
+        {
+            await output.WriteLineAsync($"Vorzeitig beendet: {stopped}.");
+        }
+
+        await output.WriteLineAsync($"Ergebnisse: {Path.Join(options.ResultsDir, info.RunId)}");
+        return info.Stopped == "Ctrl+C" ? Aborted : Ok;
     }
 
     private static async Task<int> ValidateAsync(
@@ -148,7 +241,13 @@ public static class BenchCli
         foreach (var directory in directories)
         {
             var errors = new List<string>();
-            var loaded = BenchTask.Load(directory, set, errors);
+            var warnings = new List<string>();
+            var loaded = BenchTask.Load(directory, set, errors, warnings);
+            foreach (var warning in warnings)
+            {
+                await error.WriteLineAsync($"Warnung {Path.GetFileName(directory)}: {warning}");
+            }
+
             TaskValidation validation;
             if (loaded is null)
             {

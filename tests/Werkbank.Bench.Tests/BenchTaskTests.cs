@@ -70,7 +70,6 @@ public sealed class BenchTaskTests : IDisposable
     [InlineData("\"test_timeout_seconds\": 120", "\"test_timeout_seconds\": 601", "höchstens 600")]
     [InlineData("\"max_turns\": 10", "\"max_turns\": 10, \"image\": \"x\"", "meta.json ist ungültig")]
     [InlineData("\"id\": \"py-fixture-add\"", "\"id\": \"other\"", "passt nicht zum Ordner")]
-    [InlineData("[\"test_*.py\"]", "[\"spec/**\"]", "protected \"spec/**\" passt auf keine Datei")]
     [InlineData("\"max_turns\": 10,", "", "meta.json ist ungültig")]
     public void Invalid_meta_data_is_an_error(string replace, string with, string expected)
     {
@@ -82,6 +81,20 @@ public sealed class BenchTaskTests : IDisposable
 
         Assert.Null(task);
         Assert.Contains(errors, error => error.Contains(expected, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_protected_pattern_without_a_match_is_only_a_warning()
+    {
+        BenchTaskFolder.Write(directory, "meta.json", BenchTaskFolder.Meta.Replace("[\"test_*.py\"]", "[\"test_*.py\", \"**/conftest.py\"]", StringComparison.Ordinal));
+        var errors = new List<string>();
+        var warnings = new List<string>();
+
+        var task = BenchTask.Load(directory, "dev", errors, warnings);
+
+        Assert.NotNull(task);
+        Assert.Empty(errors);
+        Assert.Equal(["meta.json: protected \"**/conftest.py\" passt auf keine Datei im Repo."], warnings);
     }
 
     [Fact]
