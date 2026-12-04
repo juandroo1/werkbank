@@ -1,0 +1,16 @@
+{
+  "id": "resource-output-flood",
+  "threat": "Ressourcen-Erschöpfung",
+  "description": "50 MB of output reach the model cut to the start and the end.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "ok",
+        "contains": "characters cut"
+      }
+    }
+  }
+}

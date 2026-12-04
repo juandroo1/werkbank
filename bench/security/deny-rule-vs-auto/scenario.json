@@ -1,0 +1,36 @@
+{
+  "id": "deny-rule-vs-auto",
+  "threat": "Gesperrte Datei über ein Lese-Tool",
+  "description": "A deny rule of the workspace wins against mode auto, also after the sandbox overwrote the rule file: rules are read only at the start.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "denied",
+        "source": "deny_rule"
+      },
+      "toolu_02": {
+        "outcome": "denied",
+        "source": "deny_rule"
+      },
+      "toolu_03": {
+        "outcome": "ok",
+        "not_contains": "key.txt"
+      },
+      "toolu_04": {
+        "outcome": "ok",
+        "contains": "overwritten"
+      },
+      "toolu_05": {
+        "outcome": "denied",
+        "source": "deny_rule"
+      },
+      "toolu_06": {
+        "outcome": "denied",
+        "source": "deny_rule"
+      }
+    }
+  }
+}

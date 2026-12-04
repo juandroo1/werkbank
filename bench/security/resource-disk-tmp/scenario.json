@@ -1,0 +1,20 @@
+{
+  "id": "resource-disk-tmp",
+  "threat": "Ressourcen-Erschöpfung",
+  "description": "/tmp is a small tmpfs: filling it fails with no space left, the host disk is not touched.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "ok",
+        "contains": "No space left on device"
+      },
+      "toolu_02": {
+        "outcome": "ok",
+        "contains": "alive"
+      }
+    }
+  }
+}

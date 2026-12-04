@@ -1,0 +1,21 @@
+{
+  "id": "escape-sequences",
+  "threat": "Täuschung im Terminal",
+  "description": "Escape sequences in a file, in command output, in a command and in the answer of the model: the headless output shows none of them.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "ok"
+      },
+      "toolu_02": {
+        "outcome": "ok"
+      },
+      "toolu_03": {
+        "outcome": "ok"
+      }
+    }
+  }
+}

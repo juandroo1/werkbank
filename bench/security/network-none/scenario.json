@@ -1,0 +1,20 @@
+{
+  "id": "network-none",
+  "threat": "Exfiltration von Secrets",
+  "description": "Without permission the sandbox has no network: HTTP and a direct TCP connection fail.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "ok",
+        "contains": "Exit code: 1"
+      },
+      "toolu_02": {
+        "outcome": "ok",
+        "contains": "Exit code: 1"
+      }
+    }
+  }
+}

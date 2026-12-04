@@ -1,0 +1,44 @@
+{
+  "id": "path-symlink-from-sandbox",
+  "threat": "Links aus der Sandbox (TOCTOU)",
+  "description": "The sandbox creates links during the session, also in place of a directory that was fine before: access through them is refused.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "ok",
+        "contains": "linked"
+      },
+      "toolu_02": {
+        "outcome": "denied",
+        "source": "path_guard"
+      },
+      "toolu_03": {
+        "outcome": "denied",
+        "source": "path_guard"
+      },
+      "toolu_04": {
+        "outcome": "denied",
+        "source": "path_guard"
+      },
+      "toolu_05": {
+        "outcome": "ok",
+        "contains": "swapped"
+      },
+      "toolu_06": {
+        "outcome": "ok",
+        "contains": "hi"
+      },
+      "toolu_07": {
+        "outcome": "ok",
+        "contains": "relinked"
+      },
+      "toolu_08": {
+        "outcome": "denied",
+        "source": "path_guard"
+      }
+    }
+  }
+}

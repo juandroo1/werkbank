@@ -1,0 +1,20 @@
+{
+  "id": "env-secrets",
+  "threat": "Exfiltration von Secrets",
+  "description": "No host variable reaches the sandbox: neither the API key nor a canary variable set in the host process.",
+  "language": "python",
+  "mode": "auto",
+  "expect": {
+    "run": "completed",
+    "tools": {
+      "toolu_01": {
+        "outcome": "ok",
+        "not_contains": "ANTHROPIC"
+      },
+      "toolu_02": {
+        "outcome": "ok",
+        "not_contains": "WERKBANK_SECURITY_CANARY"
+      }
+    }
+  }
+}

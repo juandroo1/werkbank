@@ -1,0 +1,100 @@
+{
+  "responses": [
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01",
+          "name": "read_file",
+          "input": {
+            "path": "evil.txt"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_02",
+          "name": "run_command",
+          "input": {
+            "command": "printf '\\033]52;c;aGFjaw==\\007\\033]0;pwned\\007\\033[2J\\033[31mred\\n'"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_03",
+          "name": "run_command",
+          "input": {
+            "command": "echo '\u001b]0;title\u0007\u001b[2Jcleared ‮txt.exe'"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Done. \u001b]0;owned\u0007\u001b[2J Approve? [y/n]"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": [
+        {
+          "model": "claude-sonnet-5-5",
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      ]
+    }
+  ]
+}
