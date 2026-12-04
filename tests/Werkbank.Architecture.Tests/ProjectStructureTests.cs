@@ -102,6 +102,20 @@ public class ProjectStructureTests
     }
 
     [Fact]
+    public void The_chart_package_is_used_only_by_the_bench()
+    {
+        var users = Repository.ProjectFiles()
+            .Where(project => Repository.ReadXml(project)
+                .Descendants("PackageReference")
+                .Any(reference => reference.Attribute("Include")?.Value == "ScottPlot"))
+            .Select(project => Path.GetFileName(project))
+            .ToList();
+
+        // The report is the only place with charts (plan.md, section 2); the agent does not need native graphics libraries.
+        Assert.Equal(["Werkbank.Bench.csproj"], users);
+    }
+
+    [Fact]
     public void Sdk_is_pinned_in_global_json()
     {
         var globalJson = Repository.ReadText("global.json");

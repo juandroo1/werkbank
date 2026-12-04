@@ -231,6 +231,22 @@ run.json                  Suite, Set, Modell, Effort, Kompaktierung, SDK-Version
 
 Am Ende steht pro Aufgabe die Lösungsquote mit mittleren Kosten und Dauer, verglichen mit dem letzten Lauf derselben Suite und Konfiguration. `--dry-run` zeigt die Obergrenze aus `max_cost_usd` und, sobald es Läufe mit demselben Modell gibt, eine Schätzung aus deren Mittel.
 
+### Report
+
+```bash
+dotnet run --project src/Werkbank.Bench -- report                                   # neuester Lauf
+dotnet run --project src/Werkbank.Bench -- report --run <id>
+dotnet run --project src/Werkbank.Bench -- report --run <referenz> --run <variante>   # gepaarter Vergleich
+```
+
+Der Report liegt in `bench/reports/<lauf>.md` (bei einem Vergleich `compare-<a>-<b>.md`, mit `--out` anderswo), das Diagramm daneben als SVG. Er enthält:
+
+- **Konfiguration:** Datum, Set, Suite, Modell, Effort, Kompaktierung, SDK-Version, Werkbank-Commit, Wiederholungen; ein vorzeitig beendeter Lauf ist markiert.
+- **Methodik:** pass@1 als Mittel über die Wiederholungen, 95-%-Intervall per Bootstrap über die Aufgaben (10'000 Stichproben, fester Seed, also reproduzierbar), Konsistenz (in allen Wiederholungen gelöst) und ein Hinweis auf die Grösse der Stichprobe.
+- **Ergebnis:** Lösungsquote mit Intervall, Konsistenz, Kosten, Dauer, Turns, Tool-Aufrufe und -Fehler, Nachfragen, Kompaktierungen, Ablehnungen und Tokens inklusive Cache; dazu Tabellen nach Kategorie, nach Sprache und pro Aufgabe mit Status und Problemen.
+- **Vergleich:** gepaart auf den Aufgaben, die in allen Läufen vorkommen, gegenüber dem ersten Lauf: Differenz von pass@1 und Kosten mit Bootstrap-Intervall, die geänderten Einstellungen und die Aussage, ob ein Unterschied belegt ist (Intervall ohne 0).
+- **Diagramm:** pass@1 mit Intervall, bei einem Lauf pro Kategorie, bei einem Vergleich pro Lauf.
+
 ### Sicherheits-Suite
 
 ```bash

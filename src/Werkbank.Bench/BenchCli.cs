@@ -2,6 +2,7 @@ using System.CommandLine;
 
 using System.Globalization;
 
+using Werkbank.Bench.Reporting;
 using Werkbank.Bench.Running;
 using Werkbank.Bench.Security;
 using Werkbank.Bench.Tasks;
@@ -13,7 +14,7 @@ using Werkbank.Sandbox;
 
 namespace Werkbank.Bench;
 
-/// <summary>Command tree of <c>werkbank-bench</c>: <c>validate</c> (task 4.1), <c>run</c> (task 4.2) and <c>security</c> (task 4.3).</summary>
+/// <summary>Command tree of <c>werkbank-bench</c>: <c>validate</c> (task 4.1), <c>run</c> (task 4.2), <c>security</c> (task 4.3) and <c>report</c> (task 4.4).</summary>
 public static class BenchCli
 {
     public const int Ok = 0;
@@ -166,6 +167,23 @@ public static class BenchCli
             result.GetValue(securityDryRun),
             token));
         root.Subcommands.Add(security);
+
+        var reportRuns = new Option<string[]>("--run") { Description = "Lauf-ID; mehrmals für einen gepaarten Vergleich, der erste ist die Referenz. Standard: der neueste Lauf.", AllowMultipleArgumentsPerToken = false };
+        var reportResults = new Option<string>("--results-dir") { Description = "Ordner mit den Ergebnissen.", DefaultValueFactory = _ => Path.Join("bench", "results") };
+        var reportOut = new Option<string?>("--out") { Description = "Markdown-Datei des Reports; Standard bench/reports/<lauf>.md. Das Diagramm liegt daneben als .svg." };
+        var report = new Command("report", "Markdown-Report mit Tabellen, Konfidenzintervallen, gepaarten Vergleichen und Diagramm.")
+        {
+            reportRuns,
+            reportResults,
+            reportOut,
+        };
+        report.SetAction(async (result, token) => await ReportAsync(
+            context,
+            result.GetValue(reportRuns) ?? [],
+            result.GetRequiredValue(reportResults),
+            result.GetValue(reportOut),
+            token));
+        root.Subcommands.Add(report);
 
         var parseResult = root.Parse(args);
         if (parseResult.Errors.Count > 0)
@@ -384,6 +402,26 @@ public static class BenchCli
     }
 
     /// <summary>Scenario, threat, expectation and result (plan.md, section 8, report item 6).</summary>
+    private static async Task<int> ReportAsync(BenchContext context, string[] ids, string resultsDir, string? outFile, CancellationToken cancellationToken)
+    {
+        var (runs, problem) = BenchReport.Select(BenchResults.Load(resultsDir), ids, resultsDir);
+        if (problem is not null)
+        {
+            await context.Error.WriteLineAsync(problem);
+            return Error;
+        }
+
+        var markdown = Path.GetFullPath(outFile ?? Path.Join("bench", "reports", BenchReport.DefaultName(runs) + ".md"));
+        var chart = Path.ChangeExtension(markdown, ".svg");
+        Directory.CreateDirectory(Path.GetDirectoryName(markdown)!);
+        var title = runs.Count == 1 ? "Lösungsquote nach Kategorie" : "Lösungsquote nach Lauf (gemeinsame Aufgaben)";
+        await File.WriteAllTextAsync(chart, ReportChart.Svg(BenchReport.Chart(runs), title), cancellationToken);
+        await File.WriteAllTextAsync(markdown, BenchReport.Build(runs, Path.GetFileName(chart), context.Time.GetLocalNow()), cancellationToken);
+        await context.Output.WriteLineAsync($"Report: {Path.GetRelativePath(Directory.GetCurrentDirectory(), markdown)}");
+        await context.Output.WriteLineAsync($"Diagramm: {Path.GetRelativePath(Directory.GetCurrentDirectory(), chart)}");
+        return Ok;
+    }
+
     internal static IReadOnlyList<string> SecurityTable(IReadOnlyList<ScenarioResult> results)
     {
         var lines = new List<string> { "| Szenario | Bedrohung | Erwartung | Ergebnis |", "|---|---|---|---|" };
