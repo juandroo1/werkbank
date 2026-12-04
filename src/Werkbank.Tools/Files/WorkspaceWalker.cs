@@ -11,8 +11,11 @@ public sealed record WalkEntry(string RelativePath, bool IsLink);
 /// Walks a directory of the workspace for <c>list_files</c> and <c>search</c>: entries sorted by name, <c>.git</c>
 /// skipped, ignore files applied (also those in the directories above the start), links never followed, as ripgrep
 /// does by default. Only names come from the walk; file contents, ignore files included, are read through the guard.
+/// Files <paramref name="hidden"/> names (those a deny rule forbids, task 2.5) are left out.
 /// </summary>
-public sealed class WorkspaceWalker(PathGuard guard)
+/// <param name="guard">The guard of the workspace.</param>
+/// <param name="hidden">Workspace-relative paths of files to leave out; null for none.</param>
+public sealed class WorkspaceWalker(PathGuard guard, Func<string, bool>? hidden = null)
 {
     private const long MaxIgnoreFile = 1_000_000;
 
@@ -54,7 +57,7 @@ public sealed class WorkspaceWalker(PathGuard guard)
                 var path = relative.Length == 0 ? entry.Name : $"{relative}/{entry.Name}";
                 var isLink = entry.LinkTarget is not null || entry.Attributes.HasFlag(FileAttributes.ReparsePoint);
                 var isDirectory = !isLink && entry is DirectoryInfo;
-                if (GitIgnore.IsIgnored(ignores, path, isDirectory))
+                if (GitIgnore.IsIgnored(ignores, path, isDirectory) || (!isDirectory && hidden?.Invoke(path) == true))
                 {
                     continue;
                 }

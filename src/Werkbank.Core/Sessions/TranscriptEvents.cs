@@ -101,6 +101,59 @@ public sealed record RunEndEvent : TranscriptEvent
     public string? Error { get; init; }
 }
 
+/// <summary>
+/// Audit log (spec AK-4.4): the permission decision for one tool call, before it runs. Values are plain strings so
+/// the transcript does not depend on the permission system.
+/// </summary>
+public sealed record PermissionEvent : TranscriptEvent
+{
+    public override string Type => "permission";
+
+    public required string ToolUseId { get; init; }
+
+    public required string Tool { get; init; }
+
+    /// <summary>The command or the workspace-relative path the decision is about; null if the call has none.</summary>
+    public string? Target { get; init; }
+
+    /// <summary><c>allow</c> or <c>deny</c>.</summary>
+    public required string Decision { get; init; }
+
+    /// <summary>What decided: <c>path_guard</c>, <c>deny_rule</c>, <c>mode</c>, <c>allow_rule</c>, <c>session_grant</c>, <c>user</c> or <c>headless</c>.</summary>
+    public required string Source { get; init; }
+
+    public string? Rule { get; init; }
+
+    public string? Reason { get; init; }
+}
+
+/// <summary>Audit log: the rules read at the start of the session and the mode it started in.</summary>
+public sealed record RulesLoadedEvent : TranscriptEvent
+{
+    public override string Type => "rules_loaded";
+
+    public required string Mode { get; init; }
+
+    /// <summary>The rule files that exist, as <c>~/.werkbank/settings.json</c> and <c>.werkbank/settings.json</c> (no local paths).</summary>
+    public required IReadOnlyList<string> Files { get; init; }
+
+    public required IReadOnlyList<string> Allow { get; init; }
+
+    public required IReadOnlyList<string> Deny { get; init; }
+
+    public required IReadOnlyList<string> Warnings { get; init; }
+}
+
+/// <summary>Audit log: the person switched the permission mode during the session.</summary>
+public sealed record ModeChangedEvent : TranscriptEvent
+{
+    public override string Type => "mode_changed";
+
+    public required string From { get; init; }
+
+    public required string To { get; init; }
+}
+
 /// <summary>The session was continued with <c>werkbank resume</c>.</summary>
 public sealed record SessionResumedEvent : TranscriptEvent
 {
