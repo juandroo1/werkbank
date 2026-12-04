@@ -28,6 +28,7 @@ Nebenziel: Das Projekt zeigt Verständnis für Coding-Agent-Harnesses, Sicherhei
 - AK-1.3: Slash-Befehle: `/mode`, `/cost`, `/compact`, `/clear`, `/todo`, `/help`, `/exit`.
 - AK-1.4: Der Workspace muss ein Git-Repo sein. Am Ende einer Session zeigt Werkbank eine Zusammenfassung der Änderungen (`git diff --stat`). Git läuft dafür in der Sandbox, nie auf dem Host. Es wird nichts automatisch committet.
 - AK-1.5: Ausgaben von Modell und Tools werden vor der Anzeige bereinigt: Steuerzeichen und Escape-Sequenzen (z. B. OSC 52, Fenstertitel) werden entfernt oder sichtbar gemacht, Markup der Terminal-UI wird maskiert. Eine Nachfrage lässt sich so nicht vortäuschen.
+- AK-1.6: Beginnt die Eingabe mit `/`, zeigt Werkbank die passenden Slash-Befehle mit kurzer Beschreibung als Vorschläge unter der Eingabezeile an. Mit Tab wird der markierte Vorschlag übernommen.
 
 ### US-2 Datei-Tools
 - AK-2.1: `read_file` liest Dateien mit optionalem Zeilenbereich und Zeilennummern; grosse Dateien werden gekürzt mit Hinweis.
@@ -40,7 +41,7 @@ Nebenziel: Das Projekt zeigt Verständnis für Coding-Agent-Harnesses, Sicherhei
 ### US-3 Befehle in der Sandbox
 - AK-3.1: `run_command` führt Befehle ausschliesslich in einem Docker-Container aus. Pro Session gibt es einen Container, der Workspace ist gemountet.
 - AK-3.2: Standard: kein Netzwerk, Non-Root-User, Limits für CPU, Speicher und Prozessanzahl, beschreibbare temporäre Verzeichnisse mit Grössenlimit. Timeout pro Befehl (Standard 120 s); nach Ablauf werden alle Prozesse des Befehls beendet, auch Hintergrundprozesse. Die Ausgabe wird schon beim Lesen begrenzt (Anfang und Ende). Wächst der Workspace über einen Grenzwert (Standard 2 GB), bricht Werkbank den Befehl ab und meldet es.
-- AK-3.3: Netzwerk lässt sich beim Start einer Session ausdrücklich erlauben (`--allow-network`, z. B. für `dotnet restore` in einem eigenen Repo). Werkbank zeigt das deutlich an, während der ganzen Session, und vermerkt es im Transkript.
+- AK-3.3: Netzwerk lässt sich beim Start einer Session ausdrücklich erlauben, z. B. für `dotnet restore` in einem eigenen Repo. Interaktiv fragt Werkbank beim Start danach, mit Vorgabe «Nein» und einem Hinweis auf das Risiko; `--allow-network` erlaubt es ohne Frage. Headless gibt es Netzwerk nur mit `--allow-network`. Werkbank zeigt das deutlich an, während der ganzen Session, und vermerkt es im Transkript.
 - AK-3.4: Der Container wird beim Ende der Session entfernt, auch nach einem Absturz beim nächsten Start (Aufräumen verwaister Sandboxes). Aufgeräumt werden nur Container, deren startender Prozess nicht mehr läuft; parallele Sessions und Bench-Läufe stören sich nicht.
 - AK-3.5: Die Sandbox-Images enthalten die Pakete, die Bench-Aufgaben brauchen (Testframeworks, Standardbibliotheken). Bench-Aufgaben laufen immer ohne Netzwerk.
 
@@ -117,3 +118,6 @@ Aufgaben-Set (Endstand): mindestens 30 Aufgaben, 20 `dev` und 10 `test`, verteil
 - Hooks (z. B. Formatter nach jedem Edit)?
 - Vergleich mit dem Agent Harness des Microsoft Agent Framework?
 - Effort-Vergleich (`low`, `medium`, `high`) auf `dev` als weitere Ablation?
+- Beschreibung von `run_command`: Hinweis, dass die Ausgabe schon gekürzt wird und Pipes wie `| tail` den Exit-Code verdecken? In Task 3.4 meldete `npm run lint 2>&1 | tail -60` Exit-Code 0 trotz `eslint: not found`. Ab Phase 4 mit dem Bench vergleichen.
+- Eingaben, die einem Slash-Befehl ohne `/` entsprechen (z. B. `exit`), erkennen und nachfragen, statt sie an das Modell zu schicken?
+- Abhängigkeiten eigener Repos ohne dauerhaftes Netzwerk: ein Installationsschritt mit Netzwerk vor der Session (`npm ci`, `dotnet restore`), danach offline?
