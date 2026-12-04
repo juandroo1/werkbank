@@ -57,7 +57,7 @@ dotnet run --project src/Werkbank.Cli -- --workspace ../kopie --allow-network
 dotnet run --project src/Werkbank.Cli -- resume 20261204-101500-a1b2c3       # Session fortsetzen
 ```
 
-Der Workspace muss ein Git-Repo sein; am besten eine Kopie, nie dieses Repo selbst und nie ein Repo mit Secrets. Werkbank startet dafür einen Sandbox-Container und zeigt dann:
+Der Workspace muss ein Git-Repo sein; am besten eine Kopie, nie dieses Repo selbst und nie ein Repo mit Secrets. Ohne `--allow-network` fragt Werkbank zuerst, ob die Sandbox Netzwerk bekommt; nur `j` erlaubt es, Enter heisst nein. Dann startet Werkbank einen Sandbox-Container und zeigt:
 
 - die Antwort des Modells gestreamt, sein Thinking gedimmt als Zusammenfassung;
 - jeden Tool-Aufruf als eine Zeile, jede Dateiänderung als farbigen Diff (höchstens 200 Zeilen);
@@ -76,7 +76,9 @@ Braucht eine Aktion eine Freigabe, erscheint ein gelber Rahmen mit Tool, Ziel un
 | `/todo` | Die Todo-Liste des Modells |
 | `/help`, `/exit` | Hilfe; Session beenden (auch Ctrl+D) |
 
-Ctrl+C bricht den laufenden Schritt ab (Modellanfrage, Befehl, Nachfrage), nicht die Session; ein weiteres Ctrl+C, während der Abbruch noch läuft, beendet Werkbank. Mit `--allow-network` hat die Sandbox Netzwerk; das steht während der ganzen Session vor jeder Eingabe und im Transkript. `resume` übernimmt Workspace, Netzwerk und Sandbox-Image aus dem Transkript, startet einen neuen Container und beginnt im Standardmodus (`WERKBANK_DEFAULT_MODE`). Eine Session von einem älteren Image-Stand (z. B. `:2`) lässt sich nur fortsetzen, solange dieses Image lokal noch vorhanden ist.
+Beginnt die Eingabe mit `/`, stehen die passenden Befehle mit Beschreibung unter der Zeile. Die Pfeiltasten markieren einen, Tab übernimmt ihn, Enter schickt die Zeile so ab, wie sie dasteht.
+
+Ctrl+C bricht den laufenden Schritt ab (Modellanfrage, Befehl, Nachfrage), nicht die Session; ein weiteres Ctrl+C, während der Abbruch noch läuft, beendet Werkbank. Mit Netzwerk steht das während der ganzen Session vor jeder Eingabe und im Transkript. `resume` fragt nicht und übernimmt Workspace, Netzwerk und Sandbox-Image aus dem Transkript, startet einen neuen Container und beginnt im Standardmodus (`WERKBANK_DEFAULT_MODE`). Eine Session von einem älteren Image-Stand (z. B. `:2`) lässt sich nur fortsetzen, solange dieses Image lokal noch vorhanden ist.
 
 ### Headless
 
