@@ -153,6 +153,7 @@ public sealed class AgentLoop
     private readonly ModelPricing pricing;
     private readonly TimeProvider time;
     private readonly TranscriptWriter? transcript;
+    private readonly List<string> notices = [];
 
     /// <param name="model">Model backend.</param>
     /// <param name="tools">Tools of the session, fixed from the start.</param>
@@ -192,7 +193,7 @@ public sealed class AgentLoop
     /// <summary>
     /// Continues a session from its transcript (spec AK-7.4): same system prompt, model and tools, the history as it
     /// was sent, and the cost so far counting towards the budget. Tool calls without a result (the session ended while
-    /// they ran) get «interrupted»; then a system message tells the model that the sandbox is new.
+    /// they ran) get «interrupted»; with the next input a system message tells the model that the sandbox is new.
     /// </summary>
     /// <exception cref="SessionException">The tools differ from those of the session.</exception>
     public static AgentLoop Resume(
@@ -242,11 +243,25 @@ public sealed class AgentLoop
                 [.. last.Content.OfType<ToolUseBlock>().Select(call => new ToolResultBlock(call.Id, InterruptedResult, IsError: true))]));
         }
 
-        loop.Append(ChatMessage.System(ResumeNotice));
+        loop.Notify(ResumeNotice);
         return loop;
     }
 
     public Conversation Conversation { get; } = new();
+
+    /// <summary>
+    /// Queues a notice for the model, such as a mode change (plan.md, section 3). With the next input, all queued notices
+    /// go into the history as one system message right after the user message: the API wants a system message to follow
+    /// a user message and to be last or followed by an assistant turn. System prompt and tools stay unchanged.
+    /// </summary>
+    public void Notify(string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        lock (notices)
+        {
+            notices.Add(text.Trim());
+        }
+    }
 
     public SessionUsage Usage { get; } = new();
 
@@ -260,6 +275,14 @@ public sealed class AgentLoop
 
         var run = new RunState(time.GetTimestamp());
         Append(ChatMessage.User(userText));
+        lock (notices)
+        {
+            if (notices.Count > 0)
+            {
+                Append(ChatMessage.System(string.Join("\n\n", notices)));
+                notices.Clear();
+            }
+        }
 
         while (true)
         {

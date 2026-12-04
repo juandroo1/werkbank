@@ -40,6 +40,12 @@ public sealed class ReplayModelClient(ReplayScript script) : IModelClient
         cancellationToken.ThrowIfCancellationRequested();
 
         requests.Add(request);
+        if (SystemMessages.CheckPlacement(request.Messages) is { } placement)
+        {
+            // The real API would answer with a 400; tests must not pass with a request it rejects.
+            throw new InvalidOperationException($"Replay: request {requests.Count} would be rejected by the API. {placement}");
+        }
+
         if (requests.Count > script.Responses.Count)
         {
             throw new ReplayExhaustedException(requests.Count, script.Responses.Count);
