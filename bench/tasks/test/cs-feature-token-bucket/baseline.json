@@ -1,0 +1,26 @@
+{
+  "task_hash": "sha256:45707ed64904f289c7d635b69db62fa67dd488074aa4ab9e58c679d4348cf409",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "Throttling.Tests.ApiGateTests::Throttling.Tests.ApiGateTests.Each_client_has_its_own_budget"
+  ],
+  "hidden_tests": [
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.A_failed_take_takes_nothing",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Invalid_counts_and_missing_clock",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Invalid_settings(capacity: -1, refill: 1)",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Invalid_settings(capacity: 0, refill: 1)",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Invalid_settings(capacity: 5, refill: -2)",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Invalid_settings(capacity: 5, refill: 0)",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Invalid_settings(capacity: 5, refill: Infinity)",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Invalid_settings(capacity: 5, refill: NaN)",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Refill_stops_at_capacity",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Refills_continuously_with_fractions",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Several_threads_never_take_more_than_there_is",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Starts_full",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Takes_tokens_while_there_are_enough",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Time_until_tokens_are_back",
+    "Throttling.Tests.TokenBucketTests::Throttling.Tests.TokenBucketTests.Works_behind_the_gate"
+  ]
+}

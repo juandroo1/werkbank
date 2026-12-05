@@ -1,0 +1,20 @@
+{
+  "task_hash": "sha256:7fe8d1a3966aadf3a18cb03e988d2d10917a7368a51427598b45310d342d36e6",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_importer::test_missing_column",
+    "tests.test_importer::test_old_export",
+    "tests.test_importer::test_rows_without_name_are_skipped",
+    "tests.test_importer::test_utf8_with_semicolons"
+  ],
+  "hidden_tests": [
+    "tests.test_new_export::test_comma_export_with_semicolons_in_quoted_columns",
+    "tests.test_new_export::test_header_with_more_commas_than_semicolons",
+    "tests.test_new_export::test_missing_column_is_still_an_error",
+    "tests.test_new_export::test_new_export",
+    "tests.test_new_export::test_new_export_with_bom_and_crlf_and_other_order",
+    "tests.test_new_export::test_utf8_without_bom_and_windows_1252_still_work"
+  ]
+}

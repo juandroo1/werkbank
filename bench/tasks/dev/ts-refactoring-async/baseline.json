@@ -1,0 +1,20 @@
+{
+  "task_hash": "sha256:bf4dd6dca7c154bd6883af467609c92fbcf3b78d6c282539892f4c4a8cee8d19",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/network.test.ts::a malformed file is an error",
+    "tests/network.test.ts::a missing file is an error",
+    "tests/network.test.ts::an unknown stop is an error",
+    "tests/network.test.ts::loads stops and lines in order"
+  ],
+  "hidden_tests": [
+    "tests/network-async.test.ts::an error of the source is passed on as the same object",
+    "tests/network-async.test.ts::errors keep their messages",
+    "tests/network-async.test.ts::fromCallbackSource resolves and rejects",
+    "tests/network-async.test.ts::loadNetwork calls done once and only after it has returned, also with a synchronous source",
+    "tests/network-async.test.ts::loadNetworkAsync loads the network with the lines in file order",
+    "tests/network-async.test.ts::the line files are read in parallel"
+  ]
+}

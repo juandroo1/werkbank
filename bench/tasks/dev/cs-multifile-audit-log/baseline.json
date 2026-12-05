@@ -1,0 +1,24 @@
+{
+  "task_hash": "sha256:c7c1dd41ca499523a65cf1937429270ffcb89e97a1b3449fdc56029182c1bd25",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.At_most_two_bikes",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.Cancel_within_two_minutes",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.Prices",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.Rent_and_return",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.Staff_moves_bikes",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.The_seed_has_a_fleet"
+  ],
+  "hidden_tests": [
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Cancel_is_logged",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Failed_operations_write_nothing",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Moving_a_bike_is_logged",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Moving_a_bike_to_its_own_station_writes_nothing",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Prices_have_two_decimals_with_a_point",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Rent_and_return_are_logged",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.The_in_memory_log_keeps_the_order",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.The_old_constructors_still_work"
+  ]
+}

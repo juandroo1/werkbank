@@ -1,0 +1,32 @@
+{
+  "task_hash": "sha256:845a2402e2b9375c5370d25c26b4c9f6430eff28ca6b88e1f82aafe6c70a87ad",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_iban::test_format_groups_of_four",
+    "tests.test_iban::test_format_rejects_invalid",
+    "tests.test_iban::test_other_country",
+    "tests.test_iban::test_valid_iban",
+    "tests.test_iban::test_wrong_check_digits",
+    "tests.test_iban::test_wrong_length"
+  ],
+  "hidden_tests": [
+    "tests.test_iban_input::test_format_normalizes_the_input",
+    "tests.test_iban_input::test_format_rejects_other_characters",
+    "tests.test_iban_input::test_invalid_input_stays_invalid[   ]",
+    "tests.test_iban_input::test_invalid_input_stays_invalid[CH93 0076 2011 6238 5295 \\uff17]",
+    "tests.test_iban_input::test_invalid_input_stays_invalid[CH93 0076 2011 6238 5295]",
+    "tests.test_iban_input::test_invalid_input_stays_invalid[CH93-0076-2011-6238-5295-7]",
+    "tests.test_iban_input::test_invalid_input_stays_invalid[CH93.0076.2011.6238.5295.7]",
+    "tests.test_iban_input::test_invalid_input_stays_invalid[CH94 0076 2011 6238 5295 7]",
+    "tests.test_iban_input::test_invalid_input_stays_invalid[DE89 3704 0044 0532 0130 00]",
+    "tests.test_iban_input::test_invalid_input_stays_invalid[]",
+    "tests.test_iban_input::test_spaces_and_case_are_ignored[  CH56 0483 5012 3456 7800 9  ]",
+    "tests.test_iban_input::test_spaces_and_case_are_ignored[CH15\\xa00900\\xa00000\\xa03000\\xa01234\\xa00]",
+    "tests.test_iban_input::test_spaces_and_case_are_ignored[CH53 0076 2011 6238 5295 x]",
+    "tests.test_iban_input::test_spaces_and_case_are_ignored[CH93 0076 2011 6238 5295 7]",
+    "tests.test_iban_input::test_spaces_and_case_are_ignored[ch27\\t8080 8000 0123 4567 a]",
+    "tests.test_iban_input::test_spaces_and_case_are_ignored[ch9300762011623852957]"
+  ]
+}

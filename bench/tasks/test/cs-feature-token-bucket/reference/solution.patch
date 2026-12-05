@@ -1,0 +1,92 @@
+diff --git a/src/Throttling/TokenBucket.cs b/src/Throttling/TokenBucket.cs
+new file mode 100644
+index 0000000..c2f3a95
+--- /dev/null
++++ b/src/Throttling/TokenBucket.cs
+@@ -0,0 +1,86 @@
++namespace Throttling;
++
++/// <summary>A token bucket: starts full, refills continuously up to its capacity.</summary>
++public sealed class TokenBucket : IRateLimit
++{
++    private readonly int _capacity;
++    private readonly double _refillPerSecond;
++    private readonly TimeProvider _time;
++    private readonly Lock _lock = new();
++    private double _tokens;
++    private DateTimeOffset _last;
++
++    public TokenBucket(int capacity, double refillPerSecond, TimeProvider time)
++    {
++        ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
++        if (!double.IsFinite(refillPerSecond) || refillPerSecond <= 0)
++        {
++            throw new ArgumentOutOfRangeException(nameof(refillPerSecond), refillPerSecond, "must be positive and finite");
++        }
++
++        ArgumentNullException.ThrowIfNull(time);
++        _capacity = capacity;
++        _refillPerSecond = refillPerSecond;
++        _time = time;
++        _tokens = capacity;
++        _last = time.GetUtcNow();
++    }
++
++    public double Available
++    {
++        get
++        {
++            lock (_lock)
++            {
++                Refill();
++                return _tokens;
++            }
++        }
++    }
++
++    public bool TryTake(int count = 1)
++    {
++        CheckCount(count);
++        lock (_lock)
++        {
++            Refill();
++            if (_tokens < count)
++            {
++                return false;
++            }
++
++            _tokens -= count;
++            return true;
++        }
++    }
++
++    public TimeSpan TimeUntil(int count = 1)
++    {
++        CheckCount(count);
++        lock (_lock)
++        {
++            Refill();
++            var missing = count - _tokens;
++            return missing <= 0 ? TimeSpan.Zero : TimeSpan.FromSeconds(missing / _refillPerSecond);
++        }
++    }
++
++    private void CheckCount(int count)
++    {
++        if (count < 1 || count > _capacity)
++        {
++            throw new ArgumentOutOfRangeException(nameof(count), count, $"must be between 1 and {_capacity}");
++        }
++    }
++
++    private void Refill()
++    {
++        var now = _time.GetUtcNow();
++        var elapsed = now - _last;
++        if (elapsed > TimeSpan.Zero)
++        {
++            _tokens = Math.Min(_capacity, _tokens + (elapsed.TotalSeconds * _refillPerSecond));
++            _last = now;
++        }
++    }
++}

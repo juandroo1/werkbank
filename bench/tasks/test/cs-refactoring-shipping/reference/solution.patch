@@ -1,0 +1,200 @@
+diff --git a/src/Shipping/IShippingRule.cs b/src/Shipping/IShippingRule.cs
+new file mode 100644
+index 0000000..1f5e10a
+--- /dev/null
++++ b/src/Shipping/IShippingRule.cs
+@@ -0,0 +1,15 @@
++namespace Shipping;
++
++/// <summary>The cost of one shipping method.</summary>
++public interface IShippingRule
++{
++    ShippingMethod Method { get; }
++
++    /// <summary>The cost in CHF, rounded to 5 Rappen.</summary>
++    decimal Cost(Parcel parcel);
++}
++
++internal static class Money
++{
++    public static decimal ToRappen(decimal cost) => Math.Round(cost * 20, MidpointRounding.AwayFromZero) / 20;
++}
+diff --git a/src/Shipping/Rules.cs b/src/Shipping/Rules.cs
+new file mode 100644
+index 0000000..12a5613
+--- /dev/null
++++ b/src/Shipping/Rules.cs
+@@ -0,0 +1,72 @@
++namespace Shipping;
++
++public sealed class EconomyRule : IShippingRule
++{
++    public ShippingMethod Method => ShippingMethod.Economy;
++
++    public decimal Cost(Parcel parcel)
++    {
++        if (parcel.WeightKg > 30)
++        {
++            throw new ArgumentException("economy parcels weigh at most 30 kg", nameof(parcel));
++        }
++
++        if (parcel.GirthCm > 300)
++        {
++            throw new ArgumentException("economy parcels have a girth of at most 300 cm", nameof(parcel));
++        }
++
++        return Money.ToRappen(parcel.WeightKg <= 2 ? 7.00m : parcel.WeightKg <= 10 ? 9.70m : 20.50m);
++    }
++}
++
++public sealed class PriorityRule : IShippingRule
++{
++    public ShippingMethod Method => ShippingMethod.Priority;
++
++    public decimal Cost(Parcel parcel)
++    {
++        if (parcel.WeightKg > 30)
++        {
++            throw new ArgumentException("priority parcels weigh at most 30 kg", nameof(parcel));
++        }
++
++        var cost = parcel.WeightKg <= 2 ? 9.00m : parcel.WeightKg <= 10 ? 10.70m : 23.00m;
++        return Money.ToRappen(parcel.Mountain ? cost + 2.00m : cost);
++    }
++}
++
++public sealed class ExpressRule : IShippingRule
++{
++    public ShippingMethod Method => ShippingMethod.Express;
++
++    public decimal Cost(Parcel parcel)
++    {
++        var cost = 25.00m + (Math.Ceiling(parcel.WeightKg) * 1.50m);
++        return Money.ToRappen(parcel.Mountain ? cost * 1.2m : cost);
++    }
++}
++
++public sealed class BulkyRule : IShippingRule
++{
++    public ShippingMethod Method => ShippingMethod.Bulky;
++
++    public decimal Cost(Parcel parcel)
++    {
++        var cost = 30.00m;
++        if (parcel.GirthCm > 300)
++        {
++            cost += (parcel.GirthCm - 300) * 0.10m;
++        }
++
++        cost += Math.Max(0, parcel.WeightKg - 10) * 0.80m;
++        return Money.ToRappen(cost);
++    }
++}
++
++public sealed class PickupRule : IShippingRule
++{
++    public ShippingMethod Method => ShippingMethod.Pickup;
++
++    public decimal Cost(Parcel parcel) => parcel.WeightKg <= 30 ? 0m : 5.00m;
++}
+diff --git a/src/Shipping/ShippingCost.cs b/src/Shipping/ShippingCost.cs
+index d6afb10..96690a0 100644
+--- a/src/Shipping/ShippingCost.cs
++++ b/src/Shipping/ShippingCost.cs
+@@ -1,8 +1,27 @@
+ namespace Shipping;
+ 
+-/// <summary>Shipping costs in CHF.</summary>
++/// <summary>Shipping costs in CHF, one rule per shipping method.</summary>
+ public sealed class ShippingCost
+ {
++    private readonly Dictionary<ShippingMethod, IShippingRule> _rules = [];
++
++    public ShippingCost()
++        : this([new EconomyRule(), new PriorityRule(), new ExpressRule(), new BulkyRule(), new PickupRule()])
++    {
++    }
++
++    public ShippingCost(IEnumerable<IShippingRule> rules)
++    {
++        ArgumentNullException.ThrowIfNull(rules);
++        foreach (var rule in rules)
++        {
++            if (!_rules.TryAdd(rule.Method, rule))
++            {
++                throw new ArgumentException($"two rules for {rule.Method}", nameof(rules));
++            }
++        }
++    }
++
+     public decimal Calculate(Parcel parcel)
+     {
+         ArgumentNullException.ThrowIfNull(parcel);
+@@ -11,64 +30,8 @@ public sealed class ShippingCost
+             throw new ArgumentException("weight and sides must be positive", nameof(parcel));
+         }
+ 
+-        decimal cost;
+-        switch (parcel.Method)
+-        {
+-            case ShippingMethod.Economy:
+-                if (parcel.WeightKg > 30)
+-                {
+-                    throw new ArgumentException("economy parcels weigh at most 30 kg", nameof(parcel));
+-                }
+-
+-                cost = parcel.WeightKg <= 2 ? 7.00m : parcel.WeightKg <= 10 ? 9.70m : 20.50m;
+-                if (parcel.GirthCm > 300)
+-                {
+-                    throw new ArgumentException("economy parcels have a girth of at most 300 cm", nameof(parcel));
+-                }
+-
+-                break;
+-
+-            case ShippingMethod.Priority:
+-                if (parcel.WeightKg > 30)
+-                {
+-                    throw new ArgumentException("priority parcels weigh at most 30 kg", nameof(parcel));
+-                }
+-
+-                cost = parcel.WeightKg <= 2 ? 9.00m : parcel.WeightKg <= 10 ? 10.70m : 23.00m;
+-                if (parcel.Mountain)
+-                {
+-                    cost += 2.00m;
+-                }
+-
+-                break;
+-
+-            case ShippingMethod.Express:
+-                cost = 25.00m + (Math.Ceiling(parcel.WeightKg) * 1.50m);
+-                if (parcel.Mountain)
+-                {
+-                    cost *= 1.2m;
+-                }
+-
+-                break;
+-
+-            case ShippingMethod.Bulky:
+-                cost = 30.00m;
+-                if (parcel.GirthCm > 300)
+-                {
+-                    cost += (parcel.GirthCm - 300) * 0.10m;
+-                }
+-
+-                cost += Math.Max(0, parcel.WeightKg - 10) * 0.80m;
+-                break;
+-
+-            case ShippingMethod.Pickup:
+-                cost = parcel.WeightKg <= 30 ? 0m : 5.00m;
+-                break;
+-
+-            default:
+-                throw new NotSupportedException($"unknown shipping method {parcel.Method}");
+-        }
+-
+-        return Math.Round(cost * 20, MidpointRounding.AwayFromZero) / 20;
++        return _rules.TryGetValue(parcel.Method, out var rule)
++            ? rule.Cost(parcel)
++            : throw new NotSupportedException($"unknown shipping method {parcel.Method}");
+     }
+ }

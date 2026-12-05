@@ -1,0 +1,32 @@
+{
+  "task_hash": "sha256:ad8fa53cec59a998beb7ca4deeaecee83044bb74d47fe5fceb95ed77131d15dd",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_report::test_invalid_lines[03.11.2026;Bern;Tram ticket;3;2.80-line 1: invalid date \u002703.11.2026\u0027]",
+    "tests.test_report::test_invalid_lines[2026-11-03;;Tram ticket;3;2.80-line 1: region and product must not be empty]",
+    "tests.test_report::test_invalid_lines[2026-11-03;Bern;Tram ticket;0;2.80-line 1: quantity must be positive]",
+    "tests.test_report::test_invalid_lines[2026-11-03;Bern;Tram ticket;3-line 1: expected 5 fields, got 4]",
+    "tests.test_report::test_invalid_lines[2026-11-03;Bern;Tram ticket;3;2,80-line 1: invalid price \u00272,80\u0027]",
+    "tests.test_report::test_invalid_lines[2026-11-03;Bern;Tram ticket;three;2.80-line 1: invalid quantity \u0027three\u0027]",
+    "tests.test_report::test_no_sales",
+    "tests.test_report::test_report",
+    "tests.test_report::test_thousands_separator"
+  ],
+  "hidden_tests": [
+    "tests.test_report_steps::test_build_report_is_the_three_steps",
+    "tests.test_report_steps::test_output_is_unchanged_for_a_larger_month",
+    "tests.test_report_steps::test_parse_rows_counts_every_line_for_the_message[2026-11-03;Bern;;3;2.80-line 2: region and product must not be empty]",
+    "tests.test_report_steps::test_parse_rows_counts_every_line_for_the_message[2026-11-03;Bern;Tram ticket;3;-2.80-line 2: price must not be negative]",
+    "tests.test_report_steps::test_parse_rows_counts_every_line_for_the_message[2026-13-03;Bern;Tram ticket;3;2.80-line 2: invalid date \u00272026-13-03\u0027]",
+    "tests.test_report_steps::test_parse_rows_keeps_the_order_and_accepts_any_iterable",
+    "tests.test_report_steps::test_parse_rows_skips_header_blank_lines_and_comments",
+    "tests.test_report_steps::test_render_formats_rounded_amounts_with_apostrophes",
+    "tests.test_report_steps::test_render_without_summaries",
+    "tests.test_report_steps::test_sale_and_summary_are_frozen_dataclasses_with_the_given_fields",
+    "tests.test_report_steps::test_summarize_orders_by_revenue_then_name_and_does_not_round",
+    "tests.test_report_steps::test_summarize_picks_the_top_product_by_revenue_and_name_on_a_tie",
+    "tests.test_report_steps::test_summarize_without_sales_is_empty"
+  ]
+}

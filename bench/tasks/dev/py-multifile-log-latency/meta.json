@@ -1,0 +1,15 @@
+{
+  "id": "py-multifile-log-latency",
+  "language": "python",
+  "category": "multi-file",
+  "test_command": "pytest -q -p no:cacheprovider --junitxml={results}/junit.xml",
+  "protected": [
+    "tests/**",
+    "pytest.ini",
+    "**/conftest.py",
+    "fixtures/**"
+  ],
+  "max_turns": 40,
+  "max_cost_usd": 1.5,
+  "test_timeout_seconds": 120
+}

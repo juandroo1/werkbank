@@ -1,0 +1,37 @@
+{
+  "task_hash": "sha256:78631d8e86d4053a7f977ea5f804f86cef068dad5399a98ab9f64e876f64c6b1",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "People.Tests.AgeCalculatorTests::People.Tests.AgeCalculatorTests.Age(birth: \\\u00221990-01-01\\\u0022, date: \\\u00222026-12-31\\\u0022, age: 36)",
+    "People.Tests.AgeCalculatorTests::People.Tests.AgeCalculatorTests.Age(birth: \\\u00221990-06-15\\\u0022, date: \\\u00222026-06-14\\\u0022, age: 35)",
+    "People.Tests.AgeCalculatorTests::People.Tests.AgeCalculatorTests.Age(birth: \\\u00221990-06-15\\\u0022, date: \\\u00222026-06-15\\\u0022, age: 36)",
+    "People.Tests.AgeCalculatorTests::People.Tests.AgeCalculatorTests.Age(birth: \\\u00222026-03-10\\\u0022, date: \\\u00222026-03-10\\\u0022, age: 0)",
+    "People.Tests.AgeCalculatorTests::People.Tests.AgeCalculatorTests.Age_before_birth_throws",
+    "People.Tests.AgeCalculatorTests::People.Tests.AgeCalculatorTests.Next_birthday_later_this_year_and_next_year"
+  ],
+  "hidden_tests": [
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_around_leap_years_for_other_birthdays(birth: \\\u00221990-03-01\\\u0022, date: \\\u00222028-02-29\\\u0022, age: 37)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_around_leap_years_for_other_birthdays(birth: \\\u00221990-03-01\\\u0022, date: \\\u00222028-03-01\\\u0022, age: 38)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_around_leap_years_for_other_birthdays(birth: \\\u00221991-12-31\\\u0022, date: \\\u00222028-12-30\\\u0022, age: 36)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_around_leap_years_for_other_birthdays(birth: \\\u00221992-02-28\\\u0022, date: \\\u00222027-02-28\\\u0022, age: 35)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_around_leap_years_for_other_birthdays(birth: \\\u00221992-03-01\\\u0022, date: \\\u00222027-03-01\\\u0022, age: 35)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_around_leap_years_for_other_birthdays(birth: \\\u00221992-12-31\\\u0022, date: \\\u00222027-12-31\\\u0022, age: 35)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_of_a_leap_day_baby(date: \\\u00222000-02-29\\\u0022, age: 0)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_of_a_leap_day_baby(date: \\\u00222001-02-28\\\u0022, age: 1)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_of_a_leap_day_baby(date: \\\u00222026-02-27\\\u0022, age: 25)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_of_a_leap_day_baby(date: \\\u00222026-02-28\\\u0022, age: 26)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_of_a_leap_day_baby(date: \\\u00222026-03-01\\\u0022, age: 26)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_of_a_leap_day_baby(date: \\\u00222028-02-28\\\u0022, age: 27)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Age_of_a_leap_day_baby(date: \\\u00222028-02-29\\\u0022, age: 28)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Next_birthday_before_birth_throws",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Next_birthday_of_a_leap_day_baby(from: \\\u00222026-01-10\\\u0022, birthday: \\\u00222026-02-28\\\u0022)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Next_birthday_of_a_leap_day_baby(from: \\\u00222026-02-28\\\u0022, birthday: \\\u00222026-02-28\\\u0022)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Next_birthday_of_a_leap_day_baby(from: \\\u00222026-03-01\\\u0022, birthday: \\\u00222027-02-28\\\u0022)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Next_birthday_of_a_leap_day_baby(from: \\\u00222027-03-01\\\u0022, birthday: \\\u00222028-02-29\\\u0022)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Next_birthday_of_a_leap_day_baby(from: \\\u00222028-02-29\\\u0022, birthday: \\\u00222028-02-29\\\u0022)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Next_birthday_of_a_leap_day_baby(from: \\\u00222099-12-31\\\u0022, birthday: \\\u00222100-02-28\\\u0022)",
+    "People.Tests.LeapDayTests::People.Tests.LeapDayTests.Upcoming_birthdays_include_leap_day_babies"
+  ]
+}

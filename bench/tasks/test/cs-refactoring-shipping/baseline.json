@@ -1,0 +1,33 @@
+{
+  "task_hash": "sha256:dfcb74a8b52814e14f6aa63b3945f2797911702793e8b95897d106f8144d3b03",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Bulky_by_girth_and_weight",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Limits",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Economy, weight: 1.5, mountain: False, cost: 7)",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Economy, weight: 25, mountain: True, cost: 20.5)",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Economy, weight: 8, mountain: False, cost: 9.6999999999999993)",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Express, weight: 3.2000000000000002, mountain: False, cost: 31)",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Express, weight: 3.2000000000000002, mountain: True, cost: 37.200000000000003)",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Pickup, weight: 3, mountain: False, cost: 0)",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Pickup, weight: 31, mountain: False, cost: 5)",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Priority, weight: 12, mountain: True, cost: 25)",
+    "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Small_parcels(method: Priority, weight: 2, mountain: False, cost: 9)"
+  ],
+  "hidden_tests": [
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Custom_rules",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Each_rule_has_its_method_and_is_sealed(rule: BulkyRule { Method = Bulky }, method: Bulky)",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Each_rule_has_its_method_and_is_sealed(rule: EconomyRule { Method = Economy }, method: Economy)",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Each_rule_has_its_method_and_is_sealed(rule: ExpressRule { Method = Express }, method: Express)",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Each_rule_has_its_method_and_is_sealed(rule: PickupRule { Method = Pickup }, method: Pickup)",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Each_rule_has_its_method_and_is_sealed(rule: PriorityRule { Method = Priority }, method: Priority)",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Input_is_still_checked_before_the_rule",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.No_rules_at_all",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Rules_compute_the_cost_alone",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Rules_round_to_5_rappen",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.The_switch_is_gone",
+    "Shipping.Tests.RuleTests::Shipping.Tests.RuleTests.Two_rules_for_one_method"
+  ]
+}

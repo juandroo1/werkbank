@@ -14,7 +14,7 @@ using Werkbank.Sandbox;
 
 namespace Werkbank.Bench;
 
-/// <summary>Command tree of <c>werkbank-bench</c>: <c>validate</c> (task 4.1), <c>run</c> (task 4.2), <c>security</c> (task 4.3) and <c>report</c> (task 4.4).</summary>
+/// <summary>Command tree of <c>werkbank-bench</c>: <c>validate</c> (task 4.1), <c>run</c> (task 4.2), <c>security</c> (task 4.3), <c>report</c> (task 4.4) and <c>freeze</c> (task 4.5).</summary>
 public static class BenchCli
 {
     public const int Ok = 0;
@@ -184,6 +184,18 @@ public static class BenchCli
             result.GetValue(reportOut),
             token));
         root.Subcommands.Add(report);
+
+        var freezeSet = new Option<string>("--set") { Description = "Nur das Test-Set wird eingefroren.", DefaultValueFactory = _ => "test" };
+        freezeSet.AcceptOnlyFromAmong("test");
+        var force = new Option<bool>("--force") { Description = "Einen bestehenden, anderen Stand überschreiben." };
+        var freeze = new Command("freeze", $"Friert das Test-Set ein: schreibt den Hash aller Aufgaben nach bench/{BenchPlan.TestSetFile}. Jede Aufgabe braucht eine aktuelle Baseline.")
+        {
+            freezeSet,
+            force,
+            tasksDir,
+        };
+        freeze.SetAction(async (result, token) => await FreezeAsync(context, result.GetRequiredValue(tasksDir), result.GetValue(force)));
+        root.Subcommands.Add(freeze);
 
         var parseResult = root.Parse(args);
         if (parseResult.Errors.Count > 0)
@@ -507,4 +519,25 @@ public static class BenchCli
         await output.WriteLineAsync($"{directories.Count - failed} von {directories.Count} Aufgaben gültig.");
         return failed == 0 ? Ok : Error;
     }
+
+    private static async Task<int> FreezeAsync(BenchContext context, string tasksDirectory, bool force)
+    {
+        var errors = new List<string>();
+        var frozen = BenchPlan.Freeze(tasksDirectory, force, errors);
+        if (frozen is not { } result)
+        {
+            foreach (var message in errors)
+            {
+                await context.Error.WriteLineAsync(message);
+            }
+
+            return Error;
+        }
+
+        await context.Output.WriteLineAsync(result.Changed
+            ? $"Test-Set eingefroren: {result.Hash}"
+            : $"Test-Set ist schon mit diesem Stand eingefroren: {result.Hash}");
+        return Ok;
+    }
+
 }

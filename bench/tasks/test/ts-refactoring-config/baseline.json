@@ -1,0 +1,20 @@
+{
+  "task_hash": "sha256:f1962fb67f18a5577f60c6b86a0fb62689feecf8a834ba8ec0261eab448d4fb4",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests/receipt.test.ts::cash rounding",
+    "tests/receipt.test.ts::money",
+    "tests/receipt.test.ts::price with VAT",
+    "tests/receipt.test.ts::receipt"
+  ],
+  "hidden_tests": [
+    "tests/settings.test.ts::calls with different settings do not affect each other",
+    "tests/settings.test.ts::default settings are frozen and the global object is gone",
+    "tests/settings.test.ts::defaults keep today\u0027s results",
+    "tests/settings.test.ts::functions use the settings they get",
+    "tests/settings.test.ts::the functions take the settings as an optional last parameter",
+    "tests/settings.test.ts::the receipt passes the settings on"
+  ]
+}

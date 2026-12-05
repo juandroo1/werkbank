@@ -1,0 +1,38 @@
+diff --git a/importer.py b/importer.py
+index 8b7c0a2..b556e38 100644
+--- a/importer.py
++++ b/importer.py
+@@ -24,7 +24,6 @@ class Member:
+ 
+ def decode(data: bytes) -> str:
+     """The text of the export. UTF-8 first (a byte order mark is dropped), then Windows-1252."""
+-    # TODO: does utf-8-sig really strip the BOM here? The new export starts with EF BB BF.
+     try:
+         return data.decode("utf-8-sig")
+     except UnicodeDecodeError:
+@@ -32,17 +31,22 @@ def decode(data: bytes) -> str:
+ 
+ 
+ def detect_delimiter(header: str) -> str:
+-    """The separator of the export: semicolon or comma."""
++    """The separator with which the header line contains all columns; semicolon wins if both would do."""
++    for delimiter in (";", ","):
++        fields = next(csv.reader([header], delimiter=delimiter), [])
++        if all(column in [field.strip() for field in fields] for column in COLUMNS):
++            return delimiter
+     return ";" if header.count(";") > header.count(",") else ","
+ 
+ 
+ def import_members(data: bytes) -> list[Member]:
+     """The members in the export; rows without a name are skipped."""
+     text = decode(data)
+-    header, _, _ = text.partition("\n")
++    header = text.splitlines()[0] if text else ""
+     delimiter = detect_delimiter(header)
+     reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
+-    missing = [column for column in COLUMNS if column not in (reader.fieldnames or [])]
++    reader.fieldnames = [field.strip() for field in reader.fieldnames or []]
++    missing = [column for column in COLUMNS if column not in reader.fieldnames]
+     if missing:
+         raise ValueError(f"missing columns: {', '.join(missing)}")
+     members = []

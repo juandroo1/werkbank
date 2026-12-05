@@ -136,6 +136,61 @@ public sealed record BenchPlan(string Suite, string Set, IReadOnlyList<BenchTask
     }
 
     /// <summary>
+    /// <c>bench freeze</c> (task 4.5): writes the hash of the test set to <c>bench/test-set.sha256</c>. Every task of
+    /// the set needs a current baseline. An existing, different hash is only replaced with <paramref name="force"/>;
+    /// the change then shows in the Git history.
+    /// </summary>
+    /// <returns>The hash and whether the file changed, or null with <paramref name="errors"/>.</returns>
+    public static (string Hash, bool Changed)? Freeze(string tasksDirectory, bool force, List<string> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        const string set = "test";
+        var benchDirectory = Path.GetDirectoryName(Path.GetFullPath(tasksDirectory)) ?? tasksDirectory;
+        var setDirectory = Path.Join(tasksDirectory, set);
+        var directories = BenchTask.Find(tasksDirectory, set);
+        if (directories.Count == 0)
+        {
+            errors.Add($"Keine Aufgaben in {setDirectory}.");
+            return null;
+        }
+
+        foreach (var directory in directories)
+        {
+            var taskErrors = new List<string>();
+            var task = BenchTask.Load(directory, set, taskErrors);
+            errors.AddRange(taskErrors.Select(error => $"{Path.GetFileName(directory)}: {error}"));
+            if (task is not null && CheckBaseline(task) is { } problem)
+            {
+                errors.Add($"{task.Id}: {problem} Zuerst: bench validate --set {set} --task {task.Id}");
+            }
+        }
+
+        if (errors.Count > 0)
+        {
+            return null;
+        }
+
+        var hash = SetHash(setDirectory);
+        var hashFile = Path.Join(benchDirectory, TestSetFile);
+        if (File.Exists(hashFile))
+        {
+            if (File.ReadAllText(hashFile).Trim() == hash)
+            {
+                return (hash, false);
+            }
+
+            if (!force)
+            {
+                errors.Add($"Das Test-Set ist schon mit einem anderen Stand eingefroren ({TestSetFile}). Überschreiben nur mit --force; danach sind frühere Messungen auf test nicht mehr vergleichbar.");
+                return null;
+            }
+        }
+
+        File.WriteAllText(hashFile, hash + "\n");
+        return (hash, true);
+    }
+
+    /// <summary>
     /// SHA-256 over every file of a set except the baselines, path and content: the frozen test set (task 4.5) is
     /// written to <c>bench/test-set.sha256</c>.
     /// </summary>

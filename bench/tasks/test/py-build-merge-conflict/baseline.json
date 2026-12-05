@@ -1,0 +1,15 @@
+{
+  "task_hash": "sha256:294376bea0ac6e6e7d29dfc57b47db1c242b17a0962e41ccc29a028d276ca944",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [],
+  "hidden_tests": [
+    "tests.test_merge::test_fields_after_both_branches",
+    "tests.test_merge::test_filter_platform_keeps_the_order",
+    "tests.test_merge::test_no_conflict_markers_are_left",
+    "tests.test_merge::test_platform_on_the_board",
+    "tests.test_merge::test_render_with_both_changes",
+    "tests.test_merge::test_the_old_name_is_gone"
+  ]
+}

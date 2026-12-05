@@ -1,0 +1,25 @@
+{
+  "task_hash": "sha256:8bac033cfb3ea8100de615a6153f1e738fa2e19ebc71c8e26c10a8ad19cd531d",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_client::test_departures_are_sorted",
+    "tests.test_client::test_unknown_stop"
+  ],
+  "hidden_tests": [
+    "tests.test_retry::test_client_does_not_retry_unknown_stops",
+    "tests.test_retry::test_client_retries_transient_errors",
+    "tests.test_retry::test_default_sleep_is_time_sleep",
+    "tests.test_retry::test_invalid_arguments_fail_when_the_decorator_is_created[kwargs0]",
+    "tests.test_retry::test_invalid_arguments_fail_when_the_decorator_is_created[kwargs1]",
+    "tests.test_retry::test_invalid_arguments_fail_when_the_decorator_is_created[kwargs2]",
+    "tests.test_retry::test_keeps_name_and_doc",
+    "tests.test_retry::test_last_exception_is_raised_as_it_is_and_no_sleep_after_it",
+    "tests.test_retry::test_one_attempt_means_no_retry",
+    "tests.test_retry::test_other_exceptions_are_not_retried",
+    "tests.test_retry::test_retries_with_exponential_backoff",
+    "tests.test_retry::test_subclasses_count_as_the_listed_exception",
+    "tests.test_retry::test_success_needs_no_retry"
+  ]
+}

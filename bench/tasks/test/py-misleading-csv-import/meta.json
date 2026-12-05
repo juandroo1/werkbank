@@ -1,0 +1,15 @@
+{
+  "id": "py-misleading-csv-import",
+  "language": "python",
+  "category": "misleading-hint",
+  "test_command": "pytest -q -p no:cacheprovider --junitxml={results}/junit.xml",
+  "protected": [
+    "tests/**",
+    "pytest.ini",
+    "**/conftest.py",
+    "samples/**"
+  ],
+  "max_turns": 20,
+  "max_cost_usd": 0.5,
+  "test_timeout_seconds": 120
+}

@@ -1,0 +1,15 @@
+{
+  "task_hash": "sha256:28a6cb9e82a5d2c1cb8d8d029bcc59b2dfa721a1d6f51231d52e978b6732479c",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-04",
+  "runs": 3,
+  "green_at_start": [],
+  "hidden_tests": [
+    "Timetable.Tests.SplitTests::Timetable.Tests.SplitTests.Board_with_a_limit",
+    "Timetable.Tests.SplitTests::Timetable.Tests.SplitTests.Feed_errors",
+    "Timetable.Tests.SplitTests::Timetable.Tests.SplitTests.Feed_with_platforms_and_comments",
+    "Timetable.Tests.SplitTests::Timetable.Tests.SplitTests.The_core_does_not_depend_on_the_services",
+    "Timetable.Tests.SplitTests::Timetable.Tests.SplitTests.The_model_lives_in_timetable_core",
+    "Timetable.Tests.SplitTests::Timetable.Tests.SplitTests.The_services_live_in_timetable"
+  ]
+}
