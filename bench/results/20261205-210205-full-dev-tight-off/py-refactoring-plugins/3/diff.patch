@@ -1,0 +1,156 @@
+diff --git a/exporters/__init__.py b/exporters/__init__.py
+index ef5ad57..136348f 100755
+--- a/exporters/__init__.py
++++ b/exporters/__init__.py
+@@ -3,12 +3,10 @@
+     exporter = exporters.get("csv")
+     data = exporter.export(rows)
+ 
+-Plugins register themselves with the decorator @register when their module is imported.
++Plugins are registered by name with register(name, "module:ClassName") and
++imported lazily at the first get().
+ """
+ 
+-from exporters.registry import available, get, register
++from exporters.registry import ExporterError, available, get, register
+ 
+-# Import the plugins so that they register themselves.
+-from exporters import csv_exporter, json_exporter, pdf_exporter, xlsx_exporter  # noqa: E402, F401
+-
+-__all__ = ["available", "get", "register"]
++__all__ = ["ExporterError", "available", "get", "register"]
+diff --git a/exporters/csv_exporter.py b/exporters/csv_exporter.py
+index b60a5ed..c0498e5 100755
+--- a/exporters/csv_exporter.py
++++ b/exporters/csv_exporter.py
+@@ -1,10 +1,7 @@
+ import csv
+ import io
+ 
+-from exporters.registry import register
+ 
+-
+-@register("csv", aliases=("text",))
+ class CsvExporter:
+     def export(self, rows: list[dict[str, str]]) -> bytes:
+         if not rows:
+diff --git a/exporters/json_exporter.py b/exporters/json_exporter.py
+index 0cd2fd8..9983c06 100755
+--- a/exporters/json_exporter.py
++++ b/exporters/json_exporter.py
+@@ -1,9 +1,6 @@
+ import json
+ 
+-from exporters.registry import register
+ 
+-
+-@register("json")
+ class JsonExporter:
+     def export(self, rows: list[dict[str, str]]) -> bytes:
+         return json.dumps(rows, ensure_ascii=False, indent=2).encode("utf-8")
+diff --git a/exporters/pdf_exporter.py b/exporters/pdf_exporter.py
+index cf7ccce..85dd3ad 100755
+--- a/exporters/pdf_exporter.py
++++ b/exporters/pdf_exporter.py
+@@ -1,8 +1,6 @@
+ from exporters._fonts import text_width
+-from exporters.registry import register
+ 
+ 
+-@register("pdf")
+ class PdfExporter:
+     def export(self, rows: list[dict[str, str]]) -> bytes:
+         lines = [" | ".join(row.values()) for row in rows]
+diff --git a/exporters/registry.py b/exporters/registry.py
+index bd2d783..894be53 100755
+--- a/exporters/registry.py
++++ b/exporters/registry.py
+@@ -1,35 +1,55 @@
+-"""Registry of the export plugins."""
++"""Registry of the export plugins; plugins are imported lazily on first use."""
+ 
+-_classes: dict[str, type] = {}
++import importlib
++import threading
++
++_targets: dict[str, tuple[str, str]] = {}
+ _aliases: dict[str, str] = {}
+ _instances: dict[str, object] = {}
++_lock = threading.RLock()
++
+ 
++class ExporterError(Exception):
++    """A plugin could not be imported or instantiated."""
+ 
+-def register(name: str, aliases: tuple[str, ...] = ()):
+-    """Class decorator: registers an exporter under a name and optional aliases."""
+ 
+-    def decorator(cls: type) -> type:
+-        for key in (name, *aliases):
+-            if key in _classes or key in _aliases:
++def register(name: str, target: str, aliases: tuple[str, ...] = ()) -> None:
++    """Register an exporter by name; target is "module:ClassName", imported at first get."""
++    module, sep, cls = target.partition(":") if isinstance(target, str) else ("", "", "")
++    if not sep or not module or not cls or ":" in cls:
++        raise ValueError(f"invalid exporter target {target!r}; expected 'module:ClassName'")
++    with _lock:
++        keys = (name, *aliases)
++        for i, key in enumerate(keys):
++            if key in _targets or key in _aliases or key in keys[:i]:
+                 raise ValueError(f"exporter {key!r} is already registered")
+-        _classes[name] = cls
++        _targets[name] = (module, cls)
+         for alias in aliases:
+             _aliases[alias] = name
+-        return cls
+-
+-    return decorator
+ 
+ 
+ def available() -> list[str]:
+     """Names of all exporters, sorted, without aliases."""
+-    return sorted(_classes)
++    with _lock:
++        return sorted(_targets)
+ 
+ 
+ def get(name: str):
+     """The exporter for a name or alias; the same instance on every call."""
+-    key = _aliases.get(name, name)
+-    if key not in _classes:
+-        raise KeyError(f"unknown exporter {name!r}; available: {', '.join(available())}")
+-    if key not in _instances:
+-        _instances[key] = _classes[key]()
+-    return _instances[key]
++    with _lock:
++        key = _aliases.get(name, name)
++        if key not in _targets:
++            raise KeyError(f"unknown exporter {name!r}; available: {', '.join(available())}")
++        if key not in _instances:
++            module, cls = _targets[key]
++            try:
++                _instances[key] = getattr(importlib.import_module(module), cls)()
++            except Exception as error:
++                raise ExporterError(f"cannot load exporter {key!r}: {error}") from error
++        return _instances[key]
++
++
++register("csv", "exporters.csv_exporter:CsvExporter", aliases=("text",))
++register("json", "exporters.json_exporter:JsonExporter")
++register("pdf", "exporters.pdf_exporter:PdfExporter")
++register("xlsx", "exporters.xlsx_exporter:XlsxExporter", aliases=("xls", "excel"))
+diff --git a/exporters/xlsx_exporter.py b/exporters/xlsx_exporter.py
+index 537f4ed..ac359d8 100755
+--- a/exporters/xlsx_exporter.py
++++ b/exporters/xlsx_exporter.py
+@@ -1,10 +1,7 @@
+ import io
+ import zipfile
+ 
+-from exporters.registry import register
+ 
+-
+-@register("xlsx", aliases=("xls", "excel"))
+ class XlsxExporter:
+     def export(self, rows: list[dict[str, str]]) -> bytes:
+         buffer = io.BytesIO()

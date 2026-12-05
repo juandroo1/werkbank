@@ -1,0 +1,45 @@
+diff --git a/src/filter.ts b/src/filter.ts
+new file mode 100755
+index 0000000..6c82cb5
+--- /dev/null
++++ b/src/filter.ts
+@@ -0,0 +1,39 @@
++import { toMinutes } from "./departures.ts";
++import type { Departure } from "./departures.ts";
++
++export interface DepartureFilter {
++  line?: string;
++  from?: string; // "HH:MM"
++  to?: string; // "HH:MM"
++}
++
++function parse(name: string, value: string | undefined): number | undefined {
++  if (value === undefined) {
++    return undefined;
++  }
++  const minutes = typeof value === "string" ? toMinutes(value) : Number.NaN;
++  if (Number.isNaN(minutes)) {
++    throw new RangeError(`Invalid time for ${name}: ${String(value)}`);
++  }
++  return minutes;
++}
++
++export function filterDepartures(list: readonly Departure[], filter: DepartureFilter): Departure[] {
++  const from = parse("from", filter.from);
++  const to = parse("to", filter.to);
++  const line = filter.line === undefined ? undefined : filter.line.trim().toLowerCase();
++
++  return list.filter((d) => {
++    if (line !== undefined && d.line.trim().toLowerCase() !== line) {
++      return false;
++    }
++    if (from === undefined && to === undefined) {
++      return true;
++    }
++    const t = toMinutes(d.time);
++    if (from !== undefined && to !== undefined && from > to) {
++      return t >= from || t <= to;
++    }
++    return (from === undefined || t >= from) && (to === undefined || t <= to);
++  });
++}

@@ -1,0 +1,209 @@
+diff --git a/src/Scheduling/CronExpression.cs b/src/Scheduling/CronExpression.cs
+index 20f74dd..2d14c6b 100755
+--- a/src/Scheduling/CronExpression.cs
++++ b/src/Scheduling/CronExpression.cs
+@@ -2,51 +2,187 @@ namespace Scheduling;
+ 
+ /// <summary>
+ /// A cron expression with five fields: minute, hour, day of month, month, day of week.
+-/// For now only <c>*</c> and single numbers are supported.
++/// Supports lists, ranges, steps, names, macros, and L, d#k, dL.
+ /// </summary>
+ public sealed class CronExpression
+ {
+-    private readonly int?[] _fields;
++    private readonly bool[] _minutes, _hours, _doms, _months, _dows;
++    private readonly bool _domLast;
++    private readonly List<(int Day, int K)> _nth;
++    private readonly List<int> _lastDow;
++    private readonly bool _domRestricted, _dowRestricted;
+ 
+-    private CronExpression(int?[] fields)
++    private CronExpression(bool[] min, bool[] hour, bool[] dom, bool domLast, bool[] month, bool[] dow,
++        List<(int Day, int K)> nth, List<int> lastDow, bool domR, bool dowR)
+     {
+-        _fields = fields;
++        _minutes = min; _hours = hour; _doms = dom; _domLast = domLast; _months = month; _dows = dow;
++        _nth = nth; _lastDow = lastDow; _domRestricted = domR; _dowRestricted = dowR;
+     }
+ 
++    private static readonly string[] MonthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
++    private static readonly string[] DayNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
++
++    private static bool IsDigits(string t) => t.Length > 0 && t.Length <= 4 && t.All(c => c is >= '0' and <= '9');
++
++    private static int Value(string t, int min, int max, string[]? names, int nameBase)
++    {
++        if (IsDigits(t))
++        {
++            var v = int.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
++            if (v < min || v > max) throw new FormatException($"Value out of range: {t}");
++            return v;
++        }
++
++        if (names != null)
++        {
++            var idx = Array.IndexOf(names, t.ToUpperInvariant());
++            if (idx >= 0) return idx + nameBase;
++        }
++
++        throw new FormatException($"Bad value: '{t}'");
++    }
++
++    private static bool[] ParseField(string text, int min, int max, string[]? names, int nameBase,
++        Action<string>? special = null)
++    {
++        var set = new bool[max + 1];
++        foreach (var item in text.Split(','))
++        {
++            if (item.Length == 0) throw new FormatException("Empty list item");
++            if (special != null && IsSpecial(item))
++            {
++                special(item);
++                continue;
++            }
++
++            var slash = item.IndexOf('/');
++            var range = slash >= 0 ? item[..slash] : item;
++            var step = 1;
++            if (slash >= 0)
++            {
++                var st = item[(slash + 1)..];
++                if (!IsDigits(st)) throw new FormatException($"Bad step: {item}");
++                step = int.Parse(st, System.Globalization.CultureInfo.InvariantCulture);
++                if (step == 0) throw new FormatException("Step of 0");
++            }
++
++            int a, b;
++            if (range == "*") { a = min; b = max; }
++            else if (range.Contains('-'))
++            {
++                var r = range.Split('-');
++                if (r.Length != 2) throw new FormatException($"Bad range: {item}");
++                a = Value(r[0], min, max, names, nameBase);
++                b = Value(r[1], min, max, names, nameBase);
++                if (a > b) throw new FormatException($"Range a > b: {item}");
++            }
++            else
++            {
++                a = Value(range, min, max, names, nameBase);
++                b = slash >= 0 ? max : a;
++            }
++
++            for (var v = a; v <= b; v += step) set[v] = true;
++        }
++
++        return set;
++    }
++
++    // Candidates for L / d#k / dL; the callback validates them (and rejects ranges/steps).
++    private static bool IsSpecial(string item) =>
++        item.Contains('#') || item.Equals("L", StringComparison.OrdinalIgnoreCase) ||
++        (item.Length > 1 && item[^1] is 'L' or 'l');
++
+     public static CronExpression Parse(string expression)
+     {
+         ArgumentNullException.ThrowIfNull(expression);
+         var parts = expression.Split(' ', StringSplitOptions.RemoveEmptyEntries);
++        if (parts.Length == 1 && parts[0].StartsWith('@'))
++        {
++            var m = parts[0].ToLowerInvariant() switch
++            {
++                "@yearly" => "0 0 1 1 *",
++                "@monthly" => "0 0 1 * *",
++                "@weekly" => "0 0 * * 0",
++                "@daily" => "0 0 * * *",
++                "@hourly" => "0 * * * *",
++                _ => throw new FormatException($"Unknown macro: {expression}"),
++            };
++            parts = m.Split(' ');
++        }
++
+         if (parts.Length != 5)
+         {
+             throw new FormatException($"A cron expression has five fields: {expression}");
+         }
+ 
+-        return new CronExpression([.. parts.Select(part => part == "*" ? (int?)null : int.Parse(part, System.Globalization.CultureInfo.InvariantCulture))]);
++        var minutes = ParseField(parts[0], 0, 59, null, 0);
++        var hours = ParseField(parts[1], 0, 23, null, 0);
++        var domLast = false;
++        var doms = ParseField(parts[2], 1, 31, null, 1, item =>
++        {
++            if (item.Equals("L", StringComparison.OrdinalIgnoreCase)) domLast = true;
++            else throw new FormatException($"Invalid day of month: {item}");
++        });
++        var months = ParseField(parts[3], 1, 12, MonthNames, 1);
++        var nth = new List<(int Day, int K)>();
++        var lastDow = new List<int>();
++        var dows = ParseField(parts[4], 0, 7, DayNames, 0, item =>
++        {
++            var i = item.IndexOf('#');
++            if (i >= 0)
++            {
++                var d = Value(item[..i], 0, 7, DayNames, 0) % 7;
++                var ks = item[(i + 1)..];
++                if (ks.Length != 1 || ks[0] < '1' || ks[0] > '5') throw new FormatException($"Bad nth: {item}");
++                nth.Add((d, ks[0] - '0'));
++            }
++            else if (item.Length > 1 && item[^1] is 'L' or 'l')
++            {
++                lastDow.Add(Value(item[..^1], 0, 7, DayNames, 0) % 7);
++            }
++            else
++            {
++                throw new FormatException($"Invalid day of week: {item}");
++            }
++        });
++        if (dows[7]) dows[0] = true;
++
++        return new CronExpression(minutes, hours, doms, domLast, months, dows, nth, lastDow,
++            parts[2] != "*", parts[4] != "*");
+     }
+ 
+     /// <summary>The first time strictly after <paramref name="after"/>, at a full minute, that matches.</summary>
+     public DateTime? Next(DateTime after)
+     {
+-        var time = new DateTime(after.Year, after.Month, after.Day, after.Hour, after.Minute, 0, after.Kind).AddMinutes(1);
++        var start = new DateTime(after.Year, after.Month, after.Day, after.Hour, after.Minute, 0, after.Kind).AddMinutes(1);
+         var limit = after.AddYears(8);
+-        while (time <= limit)
++        for (var day = start.Date; day <= limit; day = day.AddDays(1))
+         {
+-            if (Matches(time))
++            if (!_months[day.Month] || !DayMatches(day)) continue;
++            for (var h = 0; h < 24; h++)
+             {
+-                return time;
++                if (!_hours[h]) continue;
++                for (var m = 0; m < 60; m++)
++                {
++                    if (!_minutes[m]) continue;
++                    var t = new DateTime(day.Year, day.Month, day.Day, h, m, 0, after.Kind);
++                    if (t < start) continue;
++                    return t <= limit ? t : null;
++                }
+             }
+-
+-            time = time.AddMinutes(1);
+         }
+ 
+         return null;
+     }
+ 
+-    private bool Matches(DateTime time) =>
+-        (_fields[0] is null || _fields[0] == time.Minute) &&
+-        (_fields[1] is null || _fields[1] == time.Hour) &&
+-        (_fields[2] is null || _fields[2] == time.Day) &&
+-        (_fields[3] is null || _fields[3] == time.Month) &&
+-        (_fields[4] is null || _fields[4] == (int)time.DayOfWeek);
++    private bool DayMatches(DateTime d)
++    {
++        var dim = DateTime.DaysInMonth(d.Year, d.Month);
++        var dom = _doms[d.Day] || (_domLast && d.Day == dim);
++        var wd = (int)d.DayOfWeek;
++        var dow = _dows[wd] || _nth.Any(n => n.Day == wd && n.K == (d.Day - 1) / 7 + 1) ||
++                  (d.Day + 7 > dim && _lastDow.Contains(wd));
++        return _domRestricted && _dowRestricted ? dom || dow : dom && dow;
++    }
+ }

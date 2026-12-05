@@ -1,0 +1,86 @@
+diff --git a/src/Catalog/Paging.cs b/src/Catalog/Paging.cs
+new file mode 100644
+index 0000000..707a48e
+--- /dev/null
++++ b/src/Catalog/Paging.cs
+@@ -0,0 +1,36 @@
++namespace Catalog;
++
++public sealed record Page<T>(
++    IReadOnlyList<T> Items,
++    int PageNumber,
++    int PageSize,
++    int TotalItems,
++    int TotalPages,
++    bool HasPrevious,
++    bool HasNext);
++
++public static class Paging
++{
++    public static Page<T> Paginate<T>(this IEnumerable<T> source, int pageNumber, int pageSize)
++    {
++        ArgumentNullException.ThrowIfNull(source);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
++        ArgumentOutOfRangeException.ThrowIfGreaterThan(pageSize, 100);
++
++        long start = (long)(pageNumber - 1) * pageSize;
++        var items = new List<T>();
++        long total = 0;
++        foreach (var item in source)
++        {
++            if (total >= start && items.Count < pageSize)
++                items.Add(item);
++            total++;
++        }
++
++        int totalItems = checked((int)total);
++        int totalPages = (int)((total + pageSize - 1) / pageSize);
++        return new Page<T>(items, pageNumber, pageSize, totalItems, totalPages,
++            pageNumber > 1, pageNumber < totalPages);
++    }
++}
+diff --git a/tests/Catalog.Tests/PagingTests.cs b/tests/Catalog.Tests/PagingTests.cs
+new file mode 100644
+index 0000000..1b2724c
+--- /dev/null
++++ b/tests/Catalog.Tests/PagingTests.cs
+@@ -0,0 +1,38 @@
++using Xunit;
++
++namespace Catalog.Tests;
++
++public class PagingTests
++{
++    [Fact]
++    public void Middle_page()
++    {
++        var p = Enumerable.Range(1, 25).Paginate(2, 10);
++        Assert.Equal(Enumerable.Range(11, 10), p.Items);
++        Assert.Equal(25, p.TotalItems);
++        Assert.Equal(3, p.TotalPages);
++        Assert.True(p.HasPrevious);
++        Assert.True(p.HasNext);
++    }
++
++    [Fact]
++    public void Empty_and_past_end()
++    {
++        var e = Array.Empty<int>().Paginate(1, 10);
++        Assert.Equal(0, e.TotalPages);
++        Assert.False(e.HasNext);
++        var p = Enumerable.Range(1, 25).Paginate(5, 10);
++        Assert.Empty(p.Items);
++        Assert.Equal(3, p.TotalPages);
++        Assert.False(p.HasNext);
++    }
++
++    [Fact]
++    public void Validates()
++    {
++        Assert.Throws<ArgumentNullException>(() => ((IEnumerable<int>)null!).Paginate(1, 1));
++        Assert.Throws<ArgumentOutOfRangeException>(() => new[] { 1 }.Paginate(0, 1));
++        Assert.Throws<ArgumentOutOfRangeException>(() => new[] { 1 }.Paginate(1, 0));
++        Assert.Throws<ArgumentOutOfRangeException>(() => new[] { 1 }.Paginate(1, 101));
++    }
++}

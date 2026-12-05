@@ -1,0 +1,91 @@
+diff --git a/src/Shop/OrderService.cs b/src/Shop/OrderService.cs
+index 44e9b2c..56f4d2a 100755
+--- a/src/Shop/OrderService.cs
++++ b/src/Shop/OrderService.cs
+@@ -1,15 +1,18 @@
+ namespace Shop;
+ 
+-/// <summary>Prices an order. The discounts apply one after the other, each on the amount left by the previous one.</summary>
+-public sealed class OrderService
++/// <summary>Returns a discount in CHF on <c>amount</c>, the amount left after the previous rules. 0 if not applicable. Does not round.</summary>
++public interface IDiscountRule
+ {
+-    public decimal CalculateTotal(Order order)
+-    {
+-        ArgumentNullException.ThrowIfNull(order);
++    decimal Discount(Order order, decimal amount);
++}
+ 
+-        var amount = order.Lines.Sum(line => line.Amount);
++/// <summary>5 % off every line with at least 10 pieces.</summary>
++public sealed class BulkDiscount : IDiscountRule
++{
++    public BulkDiscount() { }
+ 
+-        // Bulk: 5 % off every line with at least 10 pieces.
++    public decimal Discount(Order order, decimal amount)
++    {
+         var bulk = 0m;
+         foreach (var line in order.Lines)
+         {
+@@ -19,18 +22,51 @@ public sealed class OrderService
+             }
+         }
+ 
+-        amount -= bulk;
++        return bulk;
++    }
++}
+ 
+-        // Volume: 10 % off orders of CHF 200 or more, after the bulk discount.
+-        if (amount >= 200m)
+-        {
+-            amount -= amount * 0.10m;
+-        }
++/// <summary>10 % off when the amount is CHF 200 or more.</summary>
++public sealed class VolumeDiscount : IDiscountRule
++{
++    public VolumeDiscount() { }
++
++    public decimal Discount(Order order, decimal amount) => amount >= 200m ? amount * 0.10m : 0m;
++}
++
++/// <summary>3 % for Gold customers.</summary>
++public sealed class LoyaltyDiscount : IDiscountRule
++{
++    public LoyaltyDiscount() { }
++
++    public decimal Discount(Order order, decimal amount) => order.Tier == CustomerTier.Gold ? amount * 0.03m : 0m;
++}
++
++/// <summary>Prices an order. The rules apply one after the other, each on the amount left by the previous one.</summary>
++public sealed class OrderService
++{
++    private readonly IReadOnlyList<IDiscountRule> _rules;
++
++    public OrderService()
++        : this(new IDiscountRule[] { new BulkDiscount(), new VolumeDiscount(), new LoyaltyDiscount() })
++    {
++    }
++
++    public OrderService(IEnumerable<IDiscountRule> rules)
++    {
++        ArgumentNullException.ThrowIfNull(rules);
++        _rules = rules.ToList();
++    }
++
++    public decimal CalculateTotal(Order order)
++    {
++        ArgumentNullException.ThrowIfNull(order);
++
++        var amount = order.Lines.Sum(line => line.Amount);
+ 
+-        // Loyalty: Gold customers get another 3 %.
+-        if (order.Tier == CustomerTier.Gold)
++        foreach (var rule in _rules)
+         {
+-            amount -= amount * 0.03m;
++            amount -= rule.Discount(order, amount);
+         }
+ 
+         return Math.Round(amount, 2, MidpointRounding.AwayFromZero);

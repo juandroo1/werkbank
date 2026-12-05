@@ -1,0 +1,28 @@
+diff --git a/src/dedupe.ts b/src/dedupe.ts
+index 9c8ac43..3f2702c 100755
+--- a/src/dedupe.ts
++++ b/src/dedupe.ts
+@@ -5,8 +5,8 @@ export function dedupeStops(stops: RawStop[]): RawStop[] {
+   const seen = new Set<string>();
+   const result: RawStop[] = [];
+   for (const stop of stops) {
+-    if (!seen.has(stop.name)) {
+-      seen.add(stop.name);
++    if (!seen.has(stop.id)) {
++      seen.add(stop.id);
+       result.push(stop);
+     }
+   }
+diff --git a/src/sort.ts b/src/sort.ts
+index c1af080..5552d13 100755
+--- a/src/sort.ts
++++ b/src/sort.ts
+@@ -1,8 +1,5 @@
+ import type { RawStop } from "./stops.ts";
+ 
+-// FIXME(2026-10): users see some stops twice in the list. Probably the sort: localeCompare with "de" treats
+-// "Zytglogge" and "Zytglogge " as different but sorts them next to each other. Switch to a stable sort, or
+-// compare trimmed names?
+ export function sortStops(stops: RawStop[]): RawStop[] {
+   return [...stops].sort((a, b) => a.name.localeCompare(b.name, "de"));
+ }

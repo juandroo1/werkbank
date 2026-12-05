@@ -1,0 +1,20 @@
+diff --git a/invoice.py b/invoice.py
+index 9ba4270..164598f 100755
+--- a/invoice.py
++++ b/invoice.py
+@@ -1,12 +1,13 @@
+ """Invoices in Swiss francs, with cash rounding to 5 Rappen."""
+ 
+ from dataclasses import dataclass, field
+-from decimal import Decimal
++from decimal import Decimal, ROUND_HALF_UP
+ 
+ 
+ def round_to_rappen(amount: Decimal) -> Decimal:
+     """Rounds an amount in CHF to the nearest 0.05, as cash payments in Switzerland require."""
+-    return Decimal(str(round(float(amount) * 20) / 20)).quantize(Decimal("0.01"))
++    steps = (Decimal(amount) * 20).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
++    return (steps / 20).quantize(Decimal("0.01"))
+ 
+ 
+ def format_chf(amount: Decimal) -> str:

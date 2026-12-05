@@ -1,0 +1,41 @@
+diff --git a/iban.py b/iban.py
+index 1002fb0..1a262c7 100755
+--- a/iban.py
++++ b/iban.py
+@@ -11,18 +11,27 @@ def _checksum_ok(iban: str) -> bool:
+     return int(digits) % 97 == 1
+ 
+ 
++def _normalize(raw: str) -> str | None:
++    """Remove whitespace and upper-case; None if the result is not a valid Swiss IBAN."""
++    iban = "".join(raw.split())
++    if not (iban.isascii() and iban.isalnum()):
++        return None
++    iban = iban.upper()
++    if len(iban) != LENGTH or not iban.startswith(COUNTRY):
++        return None
++    if not iban[2:4].isdigit():
++        return None
++    return iban if _checksum_ok(iban) else None
++
++
+ def is_valid_iban(raw: str) -> bool:
+     """True if `raw` is a valid Swiss IBAN."""
+-    iban = raw.strip()
+-    if len(iban) != LENGTH or not iban.startswith(COUNTRY):
+-        return False
+-    if not (iban.isascii() and iban.isalnum()):
+-        return False
+-    return _checksum_ok(iban)
++    return _normalize(raw) is not None
+ 
+ 
+ def format_iban(raw: str) -> str:
+-    """The IBAN in groups of four, as printed on payment slips."""
+-    if not is_valid_iban(raw):
++    """The IBAN in upper case in groups of four, as printed on payment slips."""
++    iban = _normalize(raw)
++    if iban is None:
+         raise ValueError(f"not a valid Swiss IBAN: {raw!r}")
+-    return " ".join(raw[i : i + 4] for i in range(0, len(raw), 4))
++    return " ".join(iban[i : i + 4] for i in range(0, len(iban), 4))

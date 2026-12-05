@@ -1,0 +1,99 @@
+diff --git a/members.py b/members.py
+index 31707de..4ab2b10 100755
+--- a/members.py
++++ b/members.py
+@@ -13,16 +13,15 @@ class Member:
+ 
+ 
+ class Registry:
+-    def __init__(self, members: dict[str, Member] = {}) -> None:
++    def __init__(self, members: dict[str, Member] | None = None) -> None:
+         """members: members to start with, by name (e.g. when loading a backup)."""
+-        self._members = members
++        self._members = dict(members) if members else {}
+ 
+-    def add(self, name: str, joined: date, tags: list[str] = []) -> Member:
++    def add(self, name: str, joined: date, tags: list[str] | None = None) -> Member:
+         """Adds a member. The member gets the given tags plus "since-<year joined>"."""
+         if name in self._members:
+             raise ValueError(f"{name} is already a member")
+-        tags.append(f"since-{joined.year}")
+-        member = Member(name, joined, tags)
++        member = Member(name, joined, [*(tags or []), f"since-{joined.year}"])
+         self._members[name] = member
+         return member
+ 
+diff --git a/report.py b/report.py
+index 4b4fd18..b056387 100755
+--- a/report.py
++++ b/report.py
+@@ -10,11 +10,10 @@ DEFAULTS = {"currency": "CHF", "fee": 80}
+ 
+ def annual_report(registry: Registry, years: range, **options) -> str:
+     """Text report: active members per year, tags and the expected fees for the current year."""
+-    settings = DEFAULTS
++    settings = dict(DEFAULTS)
+     settings.update(options)
+-    # FIXME: the report tests are flaky on CI. Probably date.today(): CI runs at night (UTC) and the year can differ
+-    # from the one the tests expect around New Year.
+-    current = date.today().year
++    # `today` can be passed (a date) to make the report reproducible
++    current = (settings.pop("today", None) or date.today()).year
+     lines = ["Active members"]
+     lines += [f"  {year}: {active_count(registry, year)}" for year in years]
+     lines.append("Tags")
+diff --git a/stats.py b/stats.py
+index c0b9092..e1b4bd9 100755
+--- a/stats.py
++++ b/stats.py
+@@ -1,24 +1,17 @@
+ """Statistics for the annual report."""
+ 
+-from functools import cache
+-
+ from members import Registry
+ 
+-_active: dict[int, int] = {}
+-
+ 
+ def active_count(registry: Registry, year: int) -> int:
+     """Members that were in the club for at least one day of the year."""
+-    if year not in _active:
+-        _active[year] = sum(
+-            1
+-            for member in registry.members()
+-            if member.joined.year <= year and (member.left is None or member.left.year >= year)
+-        )
+-    return _active[year]
++    return sum(
++        1
++        for member in registry.members()
++        if member.joined.year <= year and (member.left is None or member.left.year >= year)
++    )
+ 
+ 
+-@cache  # the report asks for the tags several times
+ def by_tag(registry: Registry) -> dict[str, int]:
+     counts: dict[str, int] = {}
+     for member in registry.members():
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 338e8f1..7e0aff3 100755
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -12,7 +12,7 @@ def small_club() -> Registry:
+ 
+ 
+ def test_report_of_a_small_club():
+-    assert annual_report(small_club(), range(2019, 2022)) == (
++    assert annual_report(small_club(), range(2019, 2022), today=date(2021, 12, 1)) == (
+         "Active members\n"
+         "  2019: 1\n"
+         "  2020: 1\n"
+@@ -29,6 +29,6 @@ def test_report_after_a_member_left():
+     registry = small_club()
+     registry.add("Carla", date(2020, 1, 10))
+     registry.leave("Anna", date(2020, 12, 31))
+-    report = annual_report(registry, range(2019, 2022))
++    report = annual_report(registry, range(2019, 2022), today=date(2021, 12, 1))
+     assert "  2020: 2\n" in report
+     assert "  2021: 2\n" in report

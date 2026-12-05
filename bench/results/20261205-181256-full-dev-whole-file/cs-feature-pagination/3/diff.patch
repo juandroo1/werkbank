@@ -1,0 +1,51 @@
+diff --git a/src/Catalog/Paging.cs b/src/Catalog/Paging.cs
+new file mode 100755
+index 0000000..53bf754
+--- /dev/null
++++ b/src/Catalog/Paging.cs
+@@ -0,0 +1,45 @@
++namespace Catalog;
++
++public sealed record Page<T>(
++    IReadOnlyList<T> Items,
++    int PageNumber,
++    int PageSize,
++    int TotalItems,
++    int TotalPages,
++    bool HasPrevious,
++    bool HasNext);
++
++public static class Paging
++{
++    public const int MaxPageSize = 100;
++
++    public static Page<T> Paginate<T>(this IEnumerable<T> source, int pageNumber, int pageSize)
++    {
++        ArgumentNullException.ThrowIfNull(source);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
++        ArgumentOutOfRangeException.ThrowIfGreaterThan(pageSize, MaxPageSize);
++
++        long start = (long)(pageNumber - 1) * pageSize;
++        long end = start + pageSize;
++        var items = new List<T>();
++        long total = 0;
++
++        // Single pass: count everything, keep only the requested window.
++        foreach (var item in source)
++        {
++            if (total >= start && total < end)
++            {
++                items.Add(item);
++            }
++            total++;
++        }
++
++        int totalItems = checked((int)total);
++        int totalPages = (int)((total + pageSize - 1) / pageSize);
++
++        return new Page<T>(items, pageNumber, pageSize, totalItems, totalPages,
++            HasPrevious: pageNumber > 1,
++            HasNext: pageNumber < totalPages);
++    }
++}

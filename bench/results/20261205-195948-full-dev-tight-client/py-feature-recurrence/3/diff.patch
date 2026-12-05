@@ -1,0 +1,190 @@
+diff --git a/calendar_ch.py b/calendar_ch.py
+index 2264b58..4fbcf88 100755
+--- a/calendar_ch.py
++++ b/calendar_ch.py
+@@ -1,6 +1,6 @@
+ """Workdays for the club office in Bern."""
+ 
+-from datetime import date
++from datetime import date, timedelta
+ 
+ # Public holidays in the canton of Bern, 2026.
+ HOLIDAYS_2026 = {
+@@ -16,8 +16,37 @@ HOLIDAYS_2026 = {
+ }
+ 
+ 
++def _easter(year: int) -> date:
++    a = year % 19
++    b, c = divmod(year, 100)
++    d, e = divmod(b, 4)
++    f = (b + 8) // 25
++    g = (b - f + 1) // 3
++    h = (19 * a + b - d - g + 15) % 30
++    i, k = divmod(c, 4)
++    l = (32 + 2 * e + 2 * i - h - k) % 7
++    m = (a + 11 * h + 22 * l) // 451
++    month, dd = divmod(h + l - 7 * m + 114, 31)
++    return date(year, month, dd + 1)
++
++
++def _holidays(year: int) -> set[date]:
++    easter = _easter(year)
++    return {
++        date(year, 1, 1),
++        date(year, 1, 2),
++        easter - timedelta(days=2),
++        easter + timedelta(days=1),
++        easter + timedelta(days=39),
++        easter + timedelta(days=50),
++        date(year, 8, 1),
++        date(year, 12, 25),
++        date(year, 12, 26),
++    }
++
++
+ def is_holiday(day: date) -> bool:
+-    return day in HOLIDAYS_2026
++    return day in _holidays(day.year)
+ 
+ 
+ def is_workday(day: date) -> bool:
+diff --git a/recurrence.py b/recurrence.py
+index a6ddf4c..df517a1 100755
+--- a/recurrence.py
++++ b/recurrence.py
+@@ -1,22 +1,123 @@
+ """Recurring dates for the club calendar: training sessions, committee meetings, invoices."""
+ 
++import calendar
++import re
+ from datetime import date, timedelta
+ 
++from calendar_ch import is_workday
++
+ _DAYS = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6}
++_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "last": -1}
++_SHIFT = ",shift holidays"
++
++
++def _parse_days(text: str) -> set[int]:
++    result = set()
++    for code in text.split(","):
++        if code not in _DAYS:
++            raise ValueError(f"unknown weekday: {code!r}")
++        result.add(_DAYS[code])
++    return result
++
++
++def _months(start: date, end: date):
++    y, m = start.year, start.month
++    while (y, m) <= (end.year, end.month):
++        yield y, m
++        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
++
++
++def _days(start: date, end: date) -> list[date]:
++    return [start + timedelta(days=i) for i in range((end - start).days + 1)]
++
++
++def _month_days(y: int, m: int) -> list[date]:
++    return [date(y, m, d) for d in range(1, calendar.monthrange(y, m)[1] + 1)]
+ 
+ 
+ def occurrences(rule: str, start: date, end: date) -> list[date]:
+     """All dates from start to end (both included) that match the rule, in ascending order."""
+-    text = rule.strip().lower()
+-    days = []
+-    day = start
+-    while day <= end:
+-        days.append(day)
+-        day += timedelta(days=1)
++    text = re.sub(r"\s*,\s*", ",", " ".join(rule.lower().split()))
++    shift = text.endswith(_SHIFT)
++    if shift:
++        text = text[: -len(_SHIFT)]
+ 
++    pick = _compile(text, start)  # validates the rule even for empty ranges
++    if end < start:
++        return []
++    found = pick(start, end)
++    if shift:
++        shifted = set()
++        for d in found:
++            while not is_workday(d):
++                d += timedelta(days=1)
++            if d <= end:
++                shifted.add(d)
++        found = shifted
++    return sorted(set(found))
++
++
++def _compile(text: str, start: date):
+     if text == "daily":
+-        return days
+-    if text.startswith("weekly on "):
+-        wanted = {_DAYS[code.strip()] for code in text.removeprefix("weekly on ").split(",")}
+-        return [day for day in days if day.weekday() in wanted]
+-    raise ValueError(f"unknown rule: {rule}")
++        return _days
++    if text == "workdays":
++        return lambda s, e: [d for d in _days(s, e) if is_workday(d)]
++    if m := re.fullmatch(r"weekly on (\S+)", text):
++        wanted = _parse_days(m.group(1))
++        return lambda s, e: [d for d in _days(s, e) if d.weekday() in wanted]
++    if m := re.fullmatch(r"every (\d+) weeks on (\S+)", text):
++        n = int(m.group(1))
++        if n < 1 or not m.group(1).isascii():
++            raise ValueError("n must be >= 1")
++        wanted = _parse_days(m.group(2))
++        monday = start - timedelta(days=start.weekday())
++        return lambda s, e: [
++            d for d in _days(s, e)
++            if d.weekday() in wanted and ((d - timedelta(days=d.weekday()) - monday).days // 7) % n == 0
++        ]
++    if m := re.fullmatch(r"monthly on (\d+)", text):
++        day = int(m.group(1))
++        if not 1 <= day <= 31 or not m.group(1).isascii():
++            raise ValueError("day out of range")
++
++        def monthly(s, e):
++            out = []
++            for y, mo in _months(s, e):
++                d = date(y, mo, min(day, calendar.monthrange(y, mo)[1]))
++                if s <= d <= e:
++                    out.append(d)
++            return out
++
++        return monthly
++    if m := re.fullmatch(r"(\w+) (workday) of month", text):
++        if m.group(1) not in ("first", "last"):
++            raise ValueError("unknown ordinal")
++        idx = 0 if m.group(1) == "first" else -1
++
++        def workday_of_month(s, e):
++            out = []
++            for y, mo in _months(s, e):
++                wd = [d for d in _month_days(y, mo) if is_workday(d)]
++                if wd and s <= wd[idx] <= e:
++                    out.append(wd[idx])
++            return out
++
++        return workday_of_month
++    if m := re.fullmatch(r"(\w+) (\w+) of month", text):
++        if m.group(1) not in _ORDINALS:
++            raise ValueError("unknown ordinal")
++        if m.group(2) not in _DAYS:
++            raise ValueError("unknown weekday")
++        n, wd = _ORDINALS[m.group(1)], _DAYS[m.group(2)]
++
++        def nth(s, e):
++            out = []
++            for y, mo in _months(s, e):
++                c = [d for d in _month_days(y, mo) if d.weekday() == wd]
++                d = c[n - 1] if n > 0 else c[-1]
++                if s <= d <= e:
++                    out.append(d)
++            return out
++
++        return nth
++    raise ValueError(f"unknown rule: {text}")

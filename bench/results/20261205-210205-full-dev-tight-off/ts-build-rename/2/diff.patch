@@ -1,0 +1,42 @@
+diff --git a/src/board.ts b/src/board.ts
+index 769f346..a6edce7 100755
+--- a/src/board.ts
++++ b/src/board.ts
+@@ -3,10 +3,10 @@ import type { Stop } from "./stop.ts";
+ /** Groups stops by line, lines in ascending order, stops in the order given. */
+ export function byLine(stops: Stop[]): Map<number, Stop[]> {
+   const groups = new Map<number, Stop[]>();
+-  for (const stop of [...stops].sort((a, b) => a.lineNo - b.lineNo)) {
+-    const group = groups.get(stop.lineNo) ?? [];
++  for (const stop of [...stops].sort((a, b) => a.line - b.line)) {
++    const group = groups.get(stop.line) ?? [];
+     group.push(stop);
+-    groups.set(stop.lineNo, group);
++    groups.set(stop.line, group);
+   }
+   return groups;
+ }
+diff --git a/src/format.ts b/src/format.ts
+index 09bddc2..8e70fe4 100755
+--- a/src/format.ts
++++ b/src/format.ts
+@@ -3,5 +3,5 @@ import type { Stop } from "./stop.ts";
+ /** The label on the board, e.g. "6 Zytglogge, platform B". */
+ export function label(stop: Stop): string {
+   const platform = stop.platform ? `, platform ${stop.platform}` : "";
+-  return `${stop.lineNo} ${stop.name}${platform}`;
++  return `${stop.line} ${stop.name}${platform}`;
+ }
+diff --git a/src/parse.ts b/src/parse.ts
+index 0a9a418..8b48257 100755
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -8,7 +8,7 @@ export function parseStops(csv: string): Stop[] {
+     .filter((row) => row.length > 0)
+     .map((row) => {
+       const [id, name, line, platform] = row.split(",");
+-      const stop: Stop = { id, name, lineNo: Number(line) };
++      const stop: Stop = { id, name, line: Number(line) };
+       if (platform) {
+         stop.platform = platform;
+       }

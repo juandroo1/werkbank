@@ -1,0 +1,143 @@
+diff --git a/logtool/aggregate.py b/logtool/aggregate.py
+index a4f5038..d1eb62f 100755
+--- a/logtool/aggregate.py
++++ b/logtool/aggregate.py
+@@ -1,5 +1,6 @@
+ """Statistics per endpoint."""
+ 
++import math
+ from dataclasses import dataclass
+ from typing import Iterable
+ 
+@@ -12,6 +13,7 @@ class EndpointStats:
+     endpoint: str
+     requests: int
+     errors: int
++    p95_ms: float | None = None
+ 
+     @property
+     def error_rate(self) -> float:
+@@ -24,12 +26,28 @@ def is_error(request: Request) -> bool:
+     return request.status >= 500
+ 
+ 
++def p95(durations: list[float]) -> float | None:
++    """95th percentile by the nearest-rank method; None without durations."""
++    if not durations:
++        return None
++    ordered = sorted(durations)
++    return ordered[math.ceil(0.95 * len(ordered)) - 1]
++
++
+ def per_endpoint(requests: Iterable[Request]) -> list[EndpointStats]:
+     """One entry per endpoint, in the order the endpoints first appear."""
+     counts: dict[str, list[int]] = {}
++    durations: dict[str, list[float]] = {}
+     for request in requests:
+-        entry = counts.setdefault(endpoint_of(request.path), [0, 0])
++        endpoint = endpoint_of(request.path)
++        entry = counts.setdefault(endpoint, [0, 0])
++        durations.setdefault(endpoint, [])
+         entry[0] += 1
+         if is_error(request):
+             entry[1] += 1
+-    return [EndpointStats(endpoint, total, errors) for endpoint, (total, errors) in counts.items()]
++        if request.duration_ms is not None:
++            durations[endpoint].append(request.duration_ms)
++    return [
++        EndpointStats(endpoint, total, errors, p95(durations[endpoint]))
++        for endpoint, (total, errors) in counts.items()
++    ]
+diff --git a/logtool/parser.py b/logtool/parser.py
+index c8d0db0..b9b2be0 100755
+--- a/logtool/parser.py
++++ b/logtool/parser.py
+@@ -3,6 +3,7 @@
+ The format is described in docs/FORMAT.md. Lines that do not match are counted and skipped, never guessed.
+ """
+ 
++import math
+ import re
+ from dataclasses import dataclass
+ from datetime import datetime
+@@ -16,6 +17,7 @@ _LINE = re.compile(
+     r'"(?P<method>[A-Z]+) (?P<target>\S+) HTTP/[0-9.]+" '
+     r'(?P<status>\d{3}) (?P<size>\d+|-) '
+     r'"(?P<referer>[^"]*)" "(?P<agent>[^"]*)"'
++    r'(?: rt=(?P<rt>\S+))?'
+ )
+ 
+ 
+@@ -29,6 +31,7 @@ class Request:
+     status: int
+     size: int
+     user_agent: str
++    duration_ms: float | None = None
+ 
+ 
+ @dataclass
+@@ -37,6 +40,19 @@ class ParseResult:
+     skipped: int
+ 
+ 
++def _duration_ms(text: str | None) -> float | None:
++    """Milliseconds from the seconds in `rt=`; None if missing, `-` or not a number."""
++    if text is None:
++        return None
++    try:
++        value = float(text)
++    except ValueError:
++        return None
++    if not math.isfinite(value) or value < 0:
++        return None
++    return round(value * 1000, 3)
++
++
+ def parse_line(line: str) -> Request | None:
+     """The request in `line`, or None if the line does not match the format."""
+     match = _LINE.match(line.rstrip("\n"))
+@@ -50,7 +66,10 @@ def parse_line(line: str) -> Request | None:
+     path, _, query = target.partition("?")
+     method = match["method"] if match["method"] in KNOWN_METHODS else "OTHER"
+     size = 0 if match["size"] == "-" else int(match["size"])
+-    return Request(match["ip"], time, method, path, query, int(match["status"]), size, match["agent"])
++    return Request(
++        match["ip"], time, method, path, query, int(match["status"]), size, match["agent"],
++        _duration_ms(match["rt"]),
++    )
+ 
+ 
+ def iter_requests(lines: Iterable[str]) -> Iterator[Request | None]:
+diff --git a/logtool/report.py b/logtool/report.py
+index 426ab80..27b442c 100755
+--- a/logtool/report.py
++++ b/logtool/report.py
+@@ -4,7 +4,7 @@ from typing import Sequence
+ 
+ from logtool.aggregate import EndpointStats
+ 
+-SORT_KEYS = ("requests", "errors", "endpoint")
++SORT_KEYS = ("requests", "errors", "endpoint", "p95")
+ 
+ 
+ def sort_stats(stats: Sequence[EndpointStats], key: str) -> list[EndpointStats]:
+@@ -15,13 +15,16 @@ def sort_stats(stats: Sequence[EndpointStats], key: str) -> list[EndpointStats]:
+         return sorted(stats, key=lambda s: (-s.errors, s.endpoint))
+     if key == "endpoint":
+         return sorted(stats, key=lambda s: s.endpoint)
++    if key == "p95":
++        return sorted(stats, key=lambda s: (s.p95_ms is None, -(s.p95_ms or 0.0), s.endpoint))
+     raise ValueError(f"unknown sort key: {key}")
+ 
+ 
+ def render(stats: Sequence[EndpointStats], skipped: int = 0) -> str:
+-    """The report as text. Columns: endpoint, requests, errors, error rate in percent."""
+-    header = ("Endpoint", "Requests", "Errors", "Error %")
+-    rows = [(s.endpoint, str(s.requests), str(s.errors), f"{s.error_rate * 100:.1f}") for s in stats]
++    """The report as text. Columns: endpoint, requests, errors, error rate in percent, p95 in ms."""
++    header = ("Endpoint", "Requests", "Errors", "Error %", "p95 ms")
++    rows = [(s.endpoint, str(s.requests), str(s.errors), f"{s.error_rate * 100:.1f}",
++         "-" if s.p95_ms is None else f"{s.p95_ms:.1f}") for s in stats]
+     widths = [max(len(row[i]) for row in [header, *rows]) for i in range(len(header))]
+     lines = []
+     for row in [header, *rows]:

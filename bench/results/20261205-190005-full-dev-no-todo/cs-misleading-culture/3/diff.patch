@@ -1,0 +1,110 @@
+diff --git a/src/Treasury/BankStatement.cs b/src/Treasury/BankStatement.cs
+index c9b5f33..ab84971 100755
+--- a/src/Treasury/BankStatement.cs
++++ b/src/Treasury/BankStatement.cs
+@@ -25,6 +25,21 @@ public static class BankStatement
+         ArgumentNullException.ThrowIfNull(content);
+         var bookings = new List<Booking>();
+         var lines = content.Replace("\r\n", "\n").Split('\n');
++        var header = lines[0].TrimStart('\uFEFF').Trim();
++        bool legacy;
++        if (header == "Datum;Text;Betrag")
++        {
++            legacy = true;
++        }
++        else if (header == "date;text;amount")
++        {
++            legacy = false;
++        }
++        else
++        {
++            throw new FormatException($"Unknown header: {header}");
++        }
++
+         foreach (var line in lines.Skip(1))
+         {
+             if (line.Trim().Length == 0)
+@@ -32,19 +47,77 @@ public static class BankStatement
+                 continue;
+             }
+ 
+-            var fields = line.Split(';');
+-            if (fields.Length != 3)
++            var fields = SplitFields(line);
++            if (fields.Count != 3)
+             {
+                 throw new FormatException($"Expected three fields: {line}");
+             }
+ 
+-            var date = DateOnly.TryParseExact(fields[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso)
+-                ? iso
+-                : DateOnly.ParseExact(fields[0], "dd.MM.yyyy", CultureInfo.InvariantCulture);
+-            var amount = decimal.Parse(fields[2].Replace("'", "").Replace("’", ""), NumberStyles.Number, CultureInfo.InvariantCulture);
++            var date = DateOnly.ParseExact(fields[0], legacy ? "dd.MM.yyyy" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None);
++            var raw = fields[2].Trim();
++            var normalized = legacy
++                ? raw.Replace(".", "").Replace(',', '.')
++                : raw.Replace("'", "").Replace("’", "");
++            if (!System.Text.RegularExpressions.Regex.IsMatch(normalized, @"^-?\d+(\.\d+)?$"))
++            {
++                throw new FormatException($"Invalid amount: {raw}");
++            }
++
++            var amount = decimal.Parse(normalized, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+             bookings.Add(new Booking(date, fields[1], amount));
+         }
+ 
+         return bookings;
+     }
++
++    private static List<string> SplitFields(string line)
++    {
++        var fields = new List<string>();
++        var current = new System.Text.StringBuilder();
++        var inQuotes = false;
++        for (var i = 0; i < line.Length; i++)
++        {
++            var c = line[i];
++            if (inQuotes)
++            {
++                if (c == '"')
++                {
++                    if (i + 1 < line.Length && line[i + 1] == '"')
++                    {
++                        current.Append('"');
++                        i++;
++                    }
++                    else
++                    {
++                        inQuotes = false;
++                    }
++                }
++                else
++                {
++                    current.Append(c);
++                }
++            }
++            else if (c == '"')
++            {
++                inQuotes = true;
++            }
++            else if (c == ';')
++            {
++                fields.Add(current.ToString());
++                current.Clear();
++            }
++            else
++            {
++                current.Append(c);
++            }
++        }
++
++        if (inQuotes)
++        {
++            throw new FormatException($"Unterminated quote: {line}");
++        }
++
++        fields.Add(current.ToString());
++        return fields;
++    }
+ }

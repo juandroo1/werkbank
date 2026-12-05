@@ -1,0 +1,180 @@
+diff --git a/calendar_ch.py b/calendar_ch.py
+index 2264b58..7812f28 100755
+--- a/calendar_ch.py
++++ b/calendar_ch.py
+@@ -1,23 +1,39 @@
+ """Workdays for the club office in Bern."""
+ 
+-from datetime import date
+-
+-# Public holidays in the canton of Bern, 2026.
+-HOLIDAYS_2026 = {
+-    date(2026, 1, 1),  # Neujahr
+-    date(2026, 1, 2),  # Berchtoldstag
+-    date(2026, 4, 3),  # Karfreitag
+-    date(2026, 4, 6),  # Ostermontag
+-    date(2026, 5, 14),  # Auffahrt
+-    date(2026, 5, 25),  # Pfingstmontag
+-    date(2026, 8, 1),  # Bundesfeier
+-    date(2026, 12, 25),  # Weihnachten
+-    date(2026, 12, 26),  # Stephanstag
+-}
++from datetime import date, timedelta
++
++def easter(year: int) -> date:
++    """Easter Sunday, Gregorian calendar."""
++    a = year % 19
++    b, c = divmod(year, 100)
++    d, e = divmod(b, 4)
++    f = (b + 8) // 25
++    g = (b - f + 1) // 3
++    h = (19 * a + b - d - g + 15) % 30
++    i, k = divmod(c, 4)
++    l = (32 + 2 * e + 2 * i - h - k) % 7
++    m = (a + 11 * h + 22 * l) // 451
++    month, dd = divmod(h + l - 7 * m + 114, 31)
++    return date(year, month, dd + 1)
++
++
++def _holidays(year: int) -> set:
++    e = easter(year)
++    return {
++        date(year, 1, 1),  # Neujahr
++        date(year, 1, 2),  # Berchtoldstag
++        e - timedelta(days=2),  # Karfreitag
++        e + timedelta(days=1),  # Ostermontag
++        e + timedelta(days=39),  # Auffahrt
++        e + timedelta(days=50),  # Pfingstmontag
++        date(year, 8, 1),  # Bundesfeier
++        date(year, 12, 25),  # Weihnachten
++        date(year, 12, 26),  # Stephanstag
++    }
+ 
+ 
+ def is_holiday(day: date) -> bool:
+-    return day in HOLIDAYS_2026
++    return day in _holidays(day.year)
+ 
+ 
+ def is_workday(day: date) -> bool:
+diff --git a/recurrence.py b/recurrence.py
+index a6ddf4c..755d0fa 100755
+--- a/recurrence.py
++++ b/recurrence.py
+@@ -1,22 +1,103 @@
+ """Recurring dates for the club calendar: training sessions, committee meetings, invoices."""
+ 
++import calendar
++import re
+ from datetime import date, timedelta
+ 
++from calendar_ch import is_workday
++
+ _DAYS = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6}
++_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "last": -1}
+ 
+ 
+-def occurrences(rule: str, start: date, end: date) -> list[date]:
+-    """All dates from start to end (both included) that match the rule, in ascending order."""
+-    text = rule.strip().lower()
+-    days = []
+-    day = start
+-    while day <= end:
+-        days.append(day)
+-        day += timedelta(days=1)
++def _parse_days(text: str) -> set:
++    codes = text.split(",")
++    if any(c not in _DAYS for c in codes):
++        raise ValueError(f"invalid weekday list: {text!r}")
++    return {_DAYS[c] for c in codes}
++
++
++def _months(start: date, end: date):
++    y, m = start.year, start.month
++    while (y, m) <= (end.year, end.month):
++        yield y, m
++        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
++
++
++def _month_days(y: int, m: int) -> list:
++    return [date(y, m, d) for d in range(1, calendar.monthrange(y, m)[1] + 1)]
++
++
++def _find(text: str, start: date, end: date) -> list:
++    def alldays():
++        n = (end - start).days + 1
++        return [start + timedelta(days=i) for i in range(max(n, 0))]
+ 
+     if text == "daily":
+-        return days
+-    if text.startswith("weekly on "):
+-        wanted = {_DAYS[code.strip()] for code in text.removeprefix("weekly on ").split(",")}
+-        return [day for day in days if day.weekday() in wanted]
+-    raise ValueError(f"unknown rule: {rule}")
++        return alldays()
++    if text == "workdays":
++        return [d for d in alldays() if is_workday(d)]
++    m = re.fullmatch(r"weekly on (.*)", text)
++    if m:
++        wanted = _parse_days(m.group(1))
++        return [d for d in alldays() if d.weekday() in wanted]
++    m = re.fullmatch(r"every (\d+) weeks on (.*)", text)
++    if m:
++        n = int(m.group(1))
++        if n < 1:
++            raise ValueError("n must be >= 1")
++        wanted = _parse_days(m.group(2))
++        monday = start - timedelta(days=start.weekday())
++        return [d for d in alldays()
++                if d.weekday() in wanted and ((d - monday).days // 7) % n == 0]
++    m = re.fullmatch(r"monthly on (\d+)", text)
++    if m:
++        dom = int(m.group(1))
++        if not 1 <= dom <= 31:
++            raise ValueError("day of month out of range")
++        out = []
++        for y, mo in _months(start, end) if start <= end else []:
++            out.append(date(y, mo, min(dom, calendar.monthrange(y, mo)[1])))
++        return [d for d in out if start <= d <= end]
++    m = re.fullmatch(r"(\w+) (first|last) workday of month|(\w+) (\w+) of month", text)
++    m1 = re.fullmatch(r"(first|last) workday of month", text)
++    m2 = re.fullmatch(r"(\w+) (\w+) of month", text)
++    if m1 or m2:
++        if m1:
++            ordn, wd = _ORDINALS[m1.group(1)], None
++        else:
++            if m2.group(1) not in _ORDINALS or m2.group(2) not in _DAYS:
++                raise ValueError(f"unknown rule: {text}")
++            ordn, wd = _ORDINALS[m2.group(1)], _DAYS[m2.group(2)]
++        out = []
++        for y, mo in _months(start, end) if start <= end else []:
++            if wd is None:
++                cands = [d for d in _month_days(y, mo) if is_workday(d)]
++            else:
++                cands = [d for d in _month_days(y, mo) if d.weekday() == wd]
++            idx = -1 if ordn == -1 else ordn - 1
++            out.append(cands[idx])
++        return [d for d in out if start <= d <= end]
++    raise ValueError(f"unknown rule: {text}")
++
++
++def occurrences(rule: str, start: date, end: date) -> list[date]:
++    """All dates from start to end (both included) that match the rule, in ascending order."""
++    text = re.sub(r"\s*,\s*", ",", re.sub(r"\s+", " ", rule.strip().lower()))
++    shift = False
++    m = re.fullmatch(r"(.*?),shift holidays", text)
++    if m:
++        text, shift = m.group(1), True
++    if end < start:
++        _find(text, start, start)  # validate
++        return []
++    found = _find(text, start, end)
++    if shift:
++        shifted = set()
++        for d in found:
++            while not is_workday(d):
++                d += timedelta(days=1)
++            if d <= end:
++                shifted.add(d)
++        found = list(shifted)
++    return sorted(set(found))

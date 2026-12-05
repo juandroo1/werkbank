@@ -1,0 +1,27 @@
+{
+  "task": "cs-misleading-culture",
+  "repetition": 3,
+  "language": "dotnet",
+  "category": "misleading-hint",
+  "passed": false,
+  "status": "completed",
+  "problem": null,
+  "hidden_failed": [
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022Datum;Text;Betrag\\\\n15.01.2024;Test;380.00\\\\n\\\u0022)"
+  ],
+  "visible_broken": [],
+  "session_id": "20261205-194438-756fa2",
+  "turns": 5,
+  "tool_calls": 8,
+  "tool_errors": 0,
+  "approvals": 0,
+  "input_tokens": 10,
+  "output_tokens": 3812,
+  "cache_read_input_tokens": 23032,
+  "cache_creation_input_tokens": 8145,
+  "cost_usd": 0.0608057,
+  "duration_ms": 43887,
+  "compactions": 0,
+  "refused": false,
+  "refusal_category": null
+}

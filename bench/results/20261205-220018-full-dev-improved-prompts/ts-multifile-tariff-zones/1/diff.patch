@@ -1,0 +1,89 @@
+diff --git a/src/graph.ts b/src/graph.ts
+index 5930bbb..a944b6c 100755
+--- a/src/graph.ts
++++ b/src/graph.ts
+@@ -18,6 +18,48 @@ export function buildGraph(network: Network): Graph {
+   return graph;
+ }
+ 
++/**
++ * A route with the fewest links and, among those, the fewest zone changes. Returns the stop ids from start to
++ * destination, or undefined without a connection.
++ */
++export function bestRoute(graph: Graph, zoneOf: (id: string) => number, from: string, to: string): string[] | undefined {
++  if (from === to) {
++    return [from];
++  }
++  const dist = new Map<string, number>([[from, 0]]);
++  const changes = new Map<string, number>([[from, 0]]);
++  const parent = new Map<string, string>();
++  let frontier = [from];
++  while (frontier.length > 0 && !dist.has(to)) {
++    const next: string[] = [];
++    for (const id of frontier) {
++      const d = dist.get(id)! + 1;
++      for (const n of graph.get(id) ?? []) {
++        const c = changes.get(id)! + (zoneOf(id) !== zoneOf(n) ? 1 : 0);
++        if (!dist.has(n)) {
++          dist.set(n, d);
++          changes.set(n, c);
++          parent.set(n, id);
++          next.push(n);
++        } else if (dist.get(n) === d && c < changes.get(n)!) {
++          changes.set(n, c);
++          parent.set(n, id);
++        }
++      }
++    }
++    // the whole layer is complete here, so changes of its stops are final
++    frontier = next;
++  }
++  if (!dist.has(to)) {
++    return undefined;
++  }
++  const path = [to];
++  while (path[path.length - 1] !== from) {
++    path.push(parent.get(path[path.length - 1])!);
++  }
++  return path.reverse();
++}
++
+ /** The smallest number of links between two stops (breadth-first search), or undefined without a connection. */
+ export function shortestHops(graph: Graph, from: string, to: string): number | undefined {
+   if (from === to) {
+diff --git a/src/quote.ts b/src/quote.ts
+index e836981..561bf78 100755
+--- a/src/quote.ts
++++ b/src/quote.ts
+@@ -1,4 +1,5 @@
+-import { buildGraph, type Graph, shortestHops } from "./graph.ts";
++import { priceForZones } from "./fares.ts";
++import { bestRoute, buildGraph, type Graph } from "./graph.ts";
+ import { findStop } from "./names.ts";
+ import type { Network, Stop } from "./network.ts";
+ 
+@@ -7,6 +8,10 @@ export interface Quote {
+   to: Stop;
+   /** Number of links on the route. */
+   hops: number;
++  /** Number of different zones of the stops on the route, start and destination included. */
++  zones: number;
++  /** Price of a single ticket for that many zones. */
++  price: number;
+ }
+ 
+ const graphs = new WeakMap<Network, Graph>();
+@@ -30,9 +35,10 @@ export function quote(network: Network, fromName: string, toName: string): Quote
+   if (to === undefined) {
+     throw new Error(`unknown stop: ${toName}`);
+   }
+-  const hops = shortestHops(graphOf(network), from.id, to.id);
+-  if (hops === undefined) {
++  const route = bestRoute(graphOf(network), (id) => network.stops.get(id)!.zone, from.id, to.id);
++  if (route === undefined) {
+     throw new Error(`no connection: ${from.name} - ${to.name}`);
+   }
+-  return { from, to, hops };
++  const zones = new Set(route.map((id) => network.stops.get(id)!.zone)).size;
++  return { from, to, hops: route.length - 1, zones, price: priceForZones(zones) };
+ }

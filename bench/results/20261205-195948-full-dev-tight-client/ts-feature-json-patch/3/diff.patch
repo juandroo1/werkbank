@@ -1,0 +1,196 @@
+diff --git a/src/patch.ts b/src/patch.ts
+new file mode 100755
+index 0000000..eaa56e4
+--- /dev/null
++++ b/src/patch.ts
+@@ -0,0 +1,190 @@
++import type { Json } from "./pointer.ts";
++
++export type Operation =
++  | { op: "add"; path: string; value: Json }
++  | { op: "remove"; path: string }
++  | { op: "replace"; path: string; value: Json }
++  | { op: "move"; from: string; path: string }
++  | { op: "copy"; from: string; path: string }
++  | { op: "test"; path: string; value: Json };
++
++export class PatchError extends Error {
++  readonly index: number;
++  constructor(message: string, index: number) {
++    super(`operation ${index}: ${message}`);
++    this.name = "PatchError";
++    this.index = index;
++  }
++}
++
++type Container = Json[] | { [key: string]: Json };
++
++const INDEX = /^(0|[1-9][0-9]*)$/;
++
++function tokens(pointer: unknown): string[] {
++  if (typeof pointer !== "string") throw new Error("path must be a string");
++  if (pointer === "") return [];
++  if (!pointer.startsWith("/")) throw new Error(`invalid pointer: ${pointer}`);
++  return pointer
++    .slice(1)
++    .split("/")
++    .map((t) => {
++      if (/~(?![01])/.test(t)) throw new Error(`invalid pointer: ${pointer}`);
++      return t.replace(/~1/g, "/").replace(/~0/g, "~");
++    });
++}
++
++function isObject(v: unknown): v is { [key: string]: Json } {
++  return v !== null && typeof v === "object" && !Array.isArray(v);
++}
++
++function setOwn(obj: { [key: string]: Json }, key: string, value: Json): void {
++  Object.defineProperty(obj, key, { value, writable: true, enumerable: true, configurable: true });
++}
++
++function clone(v: Json): Json {
++  if (Array.isArray(v)) return v.map(clone);
++  if (isObject(v)) {
++    const out: { [key: string]: Json } = {};
++    for (const k of Object.keys(v)) setOwn(out, k, clone(v[k]));
++    return out;
++  }
++  return v;
++}
++
++function equal(a: Json, b: Json): boolean {
++  if (Array.isArray(a)) {
++    return Array.isArray(b) && a.length === b.length && a.every((x, i) => equal(x, b[i]));
++  }
++  if (isObject(a)) {
++    if (!isObject(b)) return false;
++    const ka = Object.keys(a);
++    if (ka.length !== Object.keys(b).length) return false;
++    return ka.every((k) => Object.hasOwn(b, k) && equal(a[k], b[k]));
++  }
++  return a === b;
++}
++
++function parentOf(root: Json, toks: string[]): Container {
++  let cur: Json = root;
++  for (const t of toks.slice(0, -1)) {
++    cur = child(cur, t);
++  }
++  if (Array.isArray(cur) || isObject(cur)) return cur;
++  throw new Error("parent is not an object or array");
++}
++
++function child(cur: Json, t: string): Json {
++  if (Array.isArray(cur)) {
++    if (!INDEX.test(t) || Number(t) >= cur.length) throw new Error(`no such element: ${t}`);
++    return cur[Number(t)];
++  }
++  if (isObject(cur)) {
++    if (!Object.hasOwn(cur, t)) throw new Error(`no such member: ${t}`);
++    return cur[t];
++  }
++  throw new Error("parent is not an object or array");
++}
++
++function lookup(root: Json, toks: string[]): Json {
++  let cur = root;
++  for (const t of toks) cur = child(cur, t);
++  return cur;
++}
++
++function addAt(holder: { v: Json }, toks: string[], value: Json): void {
++  if (toks.length === 0) {
++    holder.v = value;
++    return;
++  }
++  const parent = parentOf(holder.v, toks);
++  const last = toks[toks.length - 1];
++  if (Array.isArray(parent)) {
++    if (last === "-") {
++      parent.push(value);
++    } else {
++      if (!INDEX.test(last) || Number(last) > parent.length) throw new Error(`bad index: ${last}`);
++      parent.splice(Number(last), 0, value);
++    }
++  } else {
++    setOwn(parent, last, value);
++  }
++}
++
++function removeAt(holder: { v: Json }, toks: string[]): Json {
++  if (toks.length === 0) throw new Error("cannot remove the whole document");
++  const parent = parentOf(holder.v, toks);
++  const last = toks[toks.length - 1];
++  const value = child(parent, last);
++  if (Array.isArray(parent)) parent.splice(Number(last), 1);
++  else delete parent[last];
++  return value;
++}
++
++function applyOne(holder: { v: Json }, o: Operation): void {
++  if (o === null || typeof o !== "object") throw new Error("operation must be an object");
++  const needValue = (): Json => {
++    const v = (o as { value?: Json }).value;
++    if (v === undefined) throw new Error("missing value");
++    return clone(v);
++  };
++  switch (o.op) {
++    case "add":
++      addAt(holder, tokens(o.path), needValue());
++      return;
++    case "remove":
++      removeAt(holder, tokens(o.path));
++      return;
++    case "replace": {
++      const p = tokens(o.path);
++      const v = needValue();
++      if (p.length === 0) {
++        holder.v = v;
++        return;
++      }
++      lookup(holder.v, p);
++      const parent = parentOf(holder.v, p);
++      const last = p[p.length - 1];
++      if (Array.isArray(parent)) parent[Number(last)] = v;
++      else setOwn(parent, last, v);
++      return;
++    }
++    case "move": {
++      const from = tokens(o.from);
++      const p = tokens(o.path);
++      lookup(holder.v, from);
++      if (from.length === p.length && from.every((t, i) => t === p[i])) return;
++      if (p.length > from.length && from.every((t, i) => t === p[i])) {
++        throw new Error("cannot move a value into itself");
++      }
++      const v = removeAt(holder, from);
++      addAt(holder, p, v);
++      return;
++    }
++    case "copy": {
++      const from = tokens(o.from);
++      addAt(holder, tokens(o.path), clone(lookup(holder.v, from)));
++      return;
++    }
++    case "test": {
++      const expected = (o as { value?: Json }).value;
++      if (expected === undefined) throw new Error("missing value");
++      if (!equal(lookup(holder.v, tokens(o.path)), expected)) throw new Error("test failed");
++      return;
++    }
++    default:
++      throw new Error(`unknown op: ${String((o as { op?: unknown }).op)}`);
++  }
++}
++
++export function applyPatch(document: Json, patch: readonly Operation[]): Json {
++  const holder = { v: clone(document) };
++  for (let i = 0; i < patch.length; i++) {
++    try {
++      applyOne(holder, patch[i]);
++    } catch (e) {
++      throw new PatchError(e instanceof Error ? e.message : String(e), i);
++    }
++  }
++  return holder.v;
++}

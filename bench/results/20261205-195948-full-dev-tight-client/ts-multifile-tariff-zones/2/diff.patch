@@ -1,0 +1,113 @@
+diff --git a/src/quote.ts b/src/quote.ts
+index e836981..4b3f574 100755
+--- a/src/quote.ts
++++ b/src/quote.ts
+@@ -1,4 +1,5 @@
+-import { buildGraph, type Graph, shortestHops } from "./graph.ts";
++import { priceForZones } from "./fares.ts";
++import { buildGraph, type Graph } from "./graph.ts";
+ import { findStop } from "./names.ts";
+ import type { Network, Stop } from "./network.ts";
+ 
+@@ -7,6 +8,10 @@ export interface Quote {
+   to: Stop;
+   /** Number of links on the route. */
+   hops: number;
++  /** Number of different zones on the route. */
++  zones: number;
++  /** Single ticket price for that many zones. */
++  price: number;
+ }
+ 
+ const graphs = new WeakMap<Network, Graph>();
+@@ -30,9 +35,54 @@ export function quote(network: Network, fromName: string, toName: string): Quote
+   if (to === undefined) {
+     throw new Error(`unknown stop: ${toName}`);
+   }
+-  const hops = shortestHops(graphOf(network), from.id, to.id);
+-  if (hops === undefined) {
++  const path = bestPath(network, graphOf(network), from.id, to.id);
++  if (path === undefined) {
+     throw new Error(`no connection: ${from.name} - ${to.name}`);
+   }
+-  return { from, to, hops };
++  const zones = new Set(path.map((id) => network.stops.get(id)!.zone)).size;
++  return { from, to, hops: path.length - 1, zones, price: priceForZones(zones) };
++}
++
++/** Route with the fewest links and, among those, the fewest zone changes. */
++function bestPath(network: Network, graph: Graph, from: string, to: string): string[] | undefined {
++  if (from === to) {
++    return [from];
++  }
++  const zoneOf = (id: string) => network.stops.get(id)!.zone;
++  const level = new Map<string, number>([[from, 0]]);
++  const changes = new Map<string, number>([[from, 0]]);
++  const prev = new Map<string, string>();
++  let frontier = [from];
++  let depth = 0;
++  while (frontier.length > 0 && !level.has(to)) {
++    depth++;
++    const next: string[] = [];
++    for (const id of frontier) {
++      for (const n of graph.get(id) ?? []) {
++        const known = level.get(n);
++        if (known !== undefined && known < depth) {
++          continue;
++        }
++        const c = changes.get(id)! + (zoneOf(id) === zoneOf(n) ? 0 : 1);
++        if (known === undefined) {
++          level.set(n, depth);
++          next.push(n);
++          changes.set(n, c);
++          prev.set(n, id);
++        } else if (c < changes.get(n)!) {
++          changes.set(n, c);
++          prev.set(n, id);
++        }
++      }
++    }
++    frontier = next;
++  }
++  if (!level.has(to)) {
++    return undefined;
++  }
++  const path = [to];
++  while (path[path.length - 1] !== from) {
++    path.push(prev.get(path[path.length - 1])!);
++  }
++  return path.reverse();
+ }
+diff --git a/tests/quote.test.ts b/tests/quote.test.ts
+index fb096c9..994453d 100755
+--- a/tests/quote.test.ts
++++ b/tests/quote.test.ts
+@@ -46,3 +46,28 @@ test("a quote counts the links of the shortest route", () => {
+   assert.throws(() => quote(small, "Alpha", "Omega"), { message: "unknown stop: Omega" });
+   assert.throws(() => quote(small, "Alpha", "Delta"), { message: "no connection: Alpha - Delta" });
+ });
++
++test("a quote has zones and price, preferring fewer zone changes", () => {
++  const n = toNetwork({
++    version: "test",
++    stops: [
++      { id: "A", name: "Alpha", zone: 100 },
++      { id: "B", name: "Beta", zone: 110 },
++      { id: "C", name: "Gamma", zone: 100 },
++      { id: "D", name: "Delta", zone: 100 },
++    ],
++    links: [
++      { from: "A", to: "B", line: "1", minutes: 2 },
++      { from: "B", to: "D", line: "1", minutes: 2 },
++      { from: "A", to: "C", line: "2", minutes: 2 },
++      { from: "C", to: "D", line: "2", minutes: 2 },
++    ],
++  });
++  const q = quote(n, "Alpha", "Delta");
++  assert.equal(q.hops, 2);
++  assert.equal(q.zones, 1);
++  assert.equal(q.price, priceForZones(1));
++  const self = quote(n, "Beta", "Beta");
++  assert.equal(self.zones, 1);
++  assert.equal(self.hops, 0);
++});

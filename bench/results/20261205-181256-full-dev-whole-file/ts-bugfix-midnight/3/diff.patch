@@ -1,0 +1,15 @@
+diff --git a/src/time.ts b/src/time.ts
+index 0180d5c..fcbda80 100755
+--- a/src/time.ts
++++ b/src/time.ts
+@@ -13,7 +13,8 @@ export function parseTime(text: string): number {
+   return hours * 60 + minutes;
+ }
+ 
+-/** Minutes from `now` until `departure`. */
++/** Minutes from `now` until `departure`; an earlier time of day means the next day. */
+ export function minutesUntil(departure: string, now: string): number {
+-  return parseTime(departure) - parseTime(now);
++  const diff = parseTime(departure) - parseTime(now);
++  return ((diff % 1440) + 1440) % 1440;
+ }

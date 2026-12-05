@@ -1,0 +1,41 @@
+{
+  "task": "cs-multifile-audit-log",
+  "repetition": 3,
+  "language": "dotnet",
+  "category": "multi-file",
+  "passed": false,
+  "status": "context_limit",
+  "problem": null,
+  "hidden_failed": [
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Cancel_is_logged",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Failed_operations_write_nothing",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Moving_a_bike_is_logged",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Moving_a_bike_to_its_own_station_writes_nothing",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Prices_have_two_decimals_with_a_point",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.Rent_and_return_are_logged",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.The_in_memory_log_keeps_the_order",
+    "Rental.Tests.AuditLogTests::Rental.Tests.AuditLogTests.The_old_constructors_still_work"
+  ],
+  "visible_broken": [
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.At_most_two_bikes",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.Cancel_within_two_minutes",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.Prices",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.Rent_and_return",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.Staff_moves_bikes",
+    "Rental.Tests.RentalServiceTests::Rental.Tests.RentalServiceTests.The_seed_has_a_fleet"
+  ],
+  "session_id": "20261205-214032-9fb184",
+  "turns": 4,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "approvals": 0,
+  "input_tokens": 8,
+  "output_tokens": 3252,
+  "cache_read_input_tokens": 18867,
+  "cache_creation_input_tokens": 6608,
+  "cost_usd": 0.0509427,
+  "duration_ms": 37542,
+  "compactions": 0,
+  "refused": false,
+  "refusal_category": null
+}

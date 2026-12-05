@@ -1,0 +1,109 @@
+diff --git a/src/Catalog/Page.cs b/src/Catalog/Page.cs
+new file mode 100644
+index 0000000..8f3901f
+--- /dev/null
++++ b/src/Catalog/Page.cs
+@@ -0,0 +1,13 @@
++namespace Catalog;
++
++public sealed record Page<T>(
++    IReadOnlyList<T> Items,
++    int PageNumber,
++    int PageSize,
++    int TotalItems,
++    int TotalPages)
++{
++    public bool HasPrevious => PageNumber > 1;
++
++    public bool HasNext => PageNumber < TotalPages;
++}
+diff --git a/src/Catalog/Paging.cs b/src/Catalog/Paging.cs
+new file mode 100644
+index 0000000..4f93cd7
+--- /dev/null
++++ b/src/Catalog/Paging.cs
+@@ -0,0 +1,31 @@
++namespace Catalog;
++
++public static class Paging
++{
++    public static Page<T> Paginate<T>(this IEnumerable<T> source, int pageNumber, int pageSize)
++    {
++        ArgumentNullException.ThrowIfNull(source);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
++        ArgumentOutOfRangeException.ThrowIfGreaterThan(pageSize, 100);
++
++        long start = (long)(pageNumber - 1) * pageSize;
++        long end = start + pageSize;
++        var items = new List<T>();
++        long total = 0;
++
++        // Single pass: count everything, keep only the requested page.
++        foreach (var item in source)
++        {
++            if (total >= start && total < end)
++            {
++                items.Add(item);
++            }
++            total++;
++        }
++
++        int totalItems = checked((int)total);
++        int totalPages = (int)((total + pageSize - 1) / pageSize);
++        return new Page<T>(items, pageNumber, pageSize, totalItems, totalPages);
++    }
++}
+diff --git a/tests/Catalog.Tests/PagingTests.cs b/tests/Catalog.Tests/PagingTests.cs
+new file mode 100644
+index 0000000..f019070
+--- /dev/null
++++ b/tests/Catalog.Tests/PagingTests.cs
+@@ -0,0 +1,47 @@
++using Xunit;
++
++namespace Catalog.Tests;
++
++public class PagingTests
++{
++    [Fact]
++    public void Middle_page()
++    {
++        var page = Enumerable.Range(1, 25).Paginate(2, 10);
++        Assert.Equal(Enumerable.Range(11, 10), page.Items);
++        Assert.Equal(25, page.TotalItems);
++        Assert.Equal(3, page.TotalPages);
++        Assert.True(page.HasPrevious);
++        Assert.True(page.HasNext);
++    }
++
++    [Fact]
++    public void Empty_and_past_end()
++    {
++        var empty = Array.Empty<int>().Paginate(1, 10);
++        Assert.Equal(0, empty.TotalPages);
++        Assert.False(empty.HasNext);
++        var past = Enumerable.Range(1, 25).Paginate(5, 10);
++        Assert.Empty(past.Items);
++        Assert.Equal(3, past.TotalPages);
++        Assert.Equal(25, past.TotalItems);
++    }
++
++    [Fact]
++    public void Validation()
++    {
++        Assert.Throws<ArgumentNullException>(() => ((IEnumerable<int>)null!).Paginate(1, 1));
++        Assert.Throws<ArgumentOutOfRangeException>(() => new[] { 1 }.Paginate(0, 10));
++        Assert.Throws<ArgumentOutOfRangeException>(() => new[] { 1 }.Paginate(1, 0));
++        Assert.Throws<ArgumentOutOfRangeException>(() => new[] { 1 }.Paginate(1, 101));
++    }
++
++    [Fact]
++    public void Enumerates_once()
++    {
++        int count = 0;
++        IEnumerable<int> Source() { count++; yield return 1; yield return 2; }
++        Source().Paginate(1, 1);
++        Assert.Equal(1, count);
++    }
++}

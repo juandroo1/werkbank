@@ -1,0 +1,126 @@
+diff --git a/src/Treasury/BankStatement.cs b/src/Treasury/BankStatement.cs
+index c9b5f33..9fdbed3 100755
+--- a/src/Treasury/BankStatement.cs
++++ b/src/Treasury/BankStatement.cs
+@@ -1,4 +1,5 @@
+ using System.Globalization;
++using System.Text;
+ 
+ namespace Treasury;
+ 
+@@ -20,11 +21,28 @@ public sealed record Booking(DateOnly Date, string Text, decimal Amount);
+ /// </summary>
+ public static class BankStatement
+ {
++    private static readonly NumberFormatInfo Legacy = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
++
+     public static List<Booking> Parse(string content)
+     {
+         ArgumentNullException.ThrowIfNull(content);
+         var bookings = new List<Booking>();
+-        var lines = content.Replace("\r\n", "\n").Split('\n');
++        var lines = content.TrimStart('\uFEFF').Replace("\r\n", "\n").Split('\n');
++        var header = lines[0].Trim();
++        bool modern;
++        if (header == "date;text;amount")
++        {
++            modern = true;
++        }
++        else if (header == "Datum;Text;Betrag")
++        {
++            modern = false;
++        }
++        else
++        {
++            throw new FormatException($"Unknown header: {header}");
++        }
++
+         foreach (var line in lines.Skip(1))
+         {
+             if (line.Trim().Length == 0)
+@@ -32,19 +50,79 @@ public static class BankStatement
+                 continue;
+             }
+ 
+-            var fields = line.Split(';');
+-            if (fields.Length != 3)
++            var fields = SplitFields(line);
++            if (fields.Count != 3)
+             {
+                 throw new FormatException($"Expected three fields: {line}");
+             }
+ 
+-            var date = DateOnly.TryParseExact(fields[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso)
+-                ? iso
+-                : DateOnly.ParseExact(fields[0], "dd.MM.yyyy", CultureInfo.InvariantCulture);
+-            var amount = decimal.Parse(fields[2].Replace("'", "").Replace("’", ""), NumberStyles.Number, CultureInfo.InvariantCulture);
++            DateOnly date;
++            decimal amount;
++            if (modern)
++            {
++                date = DateOnly.ParseExact(fields[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None);
++                amount = decimal.Parse(fields[2].Replace("'", "").Replace("’", ""), NumberStyles.Number, CultureInfo.InvariantCulture);
++            }
++            else
++            {
++                date = DateOnly.ParseExact(fields[0], "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None);
++                amount = decimal.Parse(fields[2], NumberStyles.Number, Legacy);
++            }
++
+             bookings.Add(new Booking(date, fields[1], amount));
+         }
+ 
+         return bookings;
+     }
++
++    private static List<string> SplitFields(string line)
++    {
++        var fields = new List<string>();
++        var sb = new StringBuilder();
++        var inQuotes = false;
++        for (var i = 0; i < line.Length; i++)
++        {
++            var c = line[i];
++            if (inQuotes)
++            {
++                if (c == '"')
++                {
++                    if (i + 1 < line.Length && line[i + 1] == '"')
++                    {
++                        sb.Append('"');
++                        i++;
++                    }
++                    else
++                    {
++                        inQuotes = false;
++                    }
++                }
++                else
++                {
++                    sb.Append(c);
++                }
++            }
++            else if (c == '"' && sb.Length == 0)
++            {
++                inQuotes = true;
++            }
++            else if (c == ';')
++            {
++                fields.Add(sb.ToString());
++                sb.Clear();
++            }
++            else
++            {
++                sb.Append(c);
++            }
++        }
++
++        if (inQuotes)
++        {
++            throw new FormatException($"Unterminated quote: {line}");
++        }
++
++        fields.Add(sb.ToString());
++        return fields;
++    }
+ }

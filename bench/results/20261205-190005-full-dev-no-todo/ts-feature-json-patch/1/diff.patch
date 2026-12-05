@@ -1,0 +1,224 @@
+diff --git a/src/patch.ts b/src/patch.ts
+new file mode 100755
+index 0000000..ee492c2
+--- /dev/null
++++ b/src/patch.ts
+@@ -0,0 +1,218 @@
++// JSON Patch (RFC 6902) for the settings documents.
++import { parsePointer } from "./pointer.ts";
++import type { Json } from "./pointer.ts";
++
++export type Operation =
++  | { op: "add"; path: string; value: Json }
++  | { op: "remove"; path: string }
++  | { op: "replace"; path: string; value: Json }
++  | { op: "move"; from: string; path: string }
++  | { op: "copy"; from: string; path: string }
++  | { op: "test"; path: string; value: Json };
++
++export class PatchError extends Error {
++  readonly index: number;
++  constructor(message: string, index: number) {
++    super(`operation ${index}: ${message}`);
++    this.name = "PatchError";
++    this.index = index;
++  }
++}
++
++type Container = Json[] | { [key: string]: Json };
++
++function setMember(obj: { [key: string]: Json }, key: string, value: Json): void {
++  Object.defineProperty(obj, key, { value, writable: true, enumerable: true, configurable: true });
++}
++
++function clone(value: Json): Json {
++  if (Array.isArray(value)) {
++    return value.map(clone);
++  }
++  if (value !== null && typeof value === "object") {
++    const out: { [key: string]: Json } = {};
++    for (const key of Object.keys(value)) {
++      setMember(out, key, clone(value[key]));
++    }
++    return out;
++  }
++  return value;
++}
++
++function equal(a: Json, b: Json): boolean {
++  if (Array.isArray(a)) {
++    return Array.isArray(b) && a.length === b.length && a.every((x, i) => equal(x, b[i]));
++  }
++  if (a !== null && typeof a === "object") {
++    if (b === null || typeof b !== "object" || Array.isArray(b)) {
++      return false;
++    }
++    const keys = Object.keys(a);
++    return (
++      keys.length === Object.keys(b).length &&
++      keys.every((k) => Object.hasOwn(b, k) && equal(a[k], b[k]))
++    );
++  }
++  return a === b;
++}
++
++const INDEX = /^(0|[1-9][0-9]*)$/;
++
++function tokensOf(pointer: unknown): string[] {
++  if (typeof pointer !== "string") {
++    throw new Error("path must be a string");
++  }
++  return parsePointer(pointer);
++}
++
++function isContainer(v: unknown): v is Container {
++  return v !== null && typeof v === "object";
++}
++
++/** Walks to the parent of the target; the last token is returned separately. */
++function parentOf(root: Json, tokens: string[]): Container {
++  let current: Json = root;
++  for (const token of tokens.slice(0, -1)) {
++    if (Array.isArray(current)) {
++      if (!INDEX.test(token) || Number(token) >= current.length) {
++        throw new Error("path does not exist");
++      }
++      current = current[Number(token)];
++    } else if (isContainer(current)) {
++      if (!Object.hasOwn(current, token)) {
++        throw new Error("path does not exist");
++      }
++      current = current[token];
++    } else {
++      throw new Error("path does not exist");
++    }
++  }
++  if (!isContainer(current)) {
++    throw new Error("parent is not an object or array");
++  }
++  return current;
++}
++
++function getAt(root: Json, tokens: string[]): Json {
++  const parent = tokens.length === 0 ? undefined : parentOf(root, tokens);
++  if (parent === undefined) {
++    return root;
++  }
++  const key = tokens[tokens.length - 1];
++  if (Array.isArray(parent)) {
++    if (!INDEX.test(key) || Number(key) >= parent.length) {
++      throw new Error("target does not exist");
++    }
++    return parent[Number(key)];
++  }
++  if (!Object.hasOwn(parent, key)) {
++    throw new Error("target does not exist");
++  }
++  return parent[key];
++}
++
++function addAt(root: Json, tokens: string[], value: Json): Json {
++  if (tokens.length === 0) {
++    return value;
++  }
++  const parent = parentOf(root, tokens);
++  const key = tokens[tokens.length - 1];
++  if (Array.isArray(parent)) {
++    let i: number;
++    if (key === "-") {
++      i = parent.length;
++    } else if (INDEX.test(key) && Number(key) <= parent.length) {
++      i = Number(key);
++    } else {
++      throw new Error("invalid array index");
++    }
++    parent.splice(i, 0, value);
++  } else {
++    setMember(parent, key, value);
++  }
++  return root;
++}
++
++function removeAt(root: Json, tokens: string[]): void {
++  if (tokens.length === 0) {
++    throw new Error("cannot remove the whole document");
++  }
++  getAt(root, tokens); // existence check
++  const parent = parentOf(root, tokens);
++  const key = tokens[tokens.length - 1];
++  if (Array.isArray(parent)) {
++    parent.splice(Number(key), 1);
++  } else {
++    delete parent[key];
++  }
++}
++
++function hasValue(op: object): op is { value: Json } {
++  return "value" in op && (op as { value: unknown }).value !== undefined;
++}
++
++function applyOne(root: Json, op: Operation): Json {
++  if (op === null || typeof op !== "object") {
++    throw new Error("operation must be an object");
++  }
++  switch (op.op) {
++    case "add": {
++      const path = tokensOf(op.path);
++      if (!hasValue(op)) throw new Error("missing value");
++      return addAt(root, path, clone(op.value));
++    }
++    case "remove":
++      removeAt(root, tokensOf(op.path));
++      return root;
++    case "replace": {
++      const path = tokensOf(op.path);
++      if (!hasValue(op)) throw new Error("missing value");
++      if (path.length === 0) {
++        return clone(op.value);
++      }
++      getAt(root, path);
++      removeAt(root, path);
++      return addAt(root, path, clone(op.value));
++    }
++    case "move": {
++      const from = tokensOf(op.from);
++      const path = tokensOf(op.path);
++      const value = getAt(root, from);
++      if (from.length === path.length && from.every((t, i) => t === path[i])) {
++        return root;
++      }
++      if (from.length < path.length && from.every((t, i) => t === path[i])) {
++        throw new Error("cannot move a value into itself");
++      }
++      removeAt(root, from);
++      return addAt(root, path, value);
++    }
++    case "copy": {
++      const from = tokensOf(op.from);
++      const path = tokensOf(op.path);
++      return addAt(root, path, clone(getAt(root, from)));
++    }
++    case "test": {
++      const path = tokensOf(op.path);
++      if (!hasValue(op)) throw new Error("missing value");
++      if (!equal(getAt(root, path), op.value)) {
++        throw new Error("test failed");
++      }
++      return root;
++    }
++    default:
++      throw new Error(`unknown op: ${String((op as { op?: unknown }).op)}`);
++  }
++}
++
++export function applyPatch(document: Json, patch: readonly Operation[]): Json {
++  let root = clone(document);
++  patch.forEach((op, index) => {
++    try {
++      root = applyOne(root, op);
++    } catch (e) {
++      throw new PatchError(e instanceof Error ? e.message : String(e), index);
++    }
++  });
++  return root;
++}

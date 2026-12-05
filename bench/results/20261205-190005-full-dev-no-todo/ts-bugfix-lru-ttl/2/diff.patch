@@ -1,0 +1,76 @@
+diff --git a/src/cache.ts b/src/cache.ts
+index 433116c..dd12b2c 100755
+--- a/src/cache.ts
++++ b/src/cache.ts
+@@ -41,22 +41,37 @@ export class TtlCache<K, V> {
+     this.#now = options.now ?? Date.now;
+   }
+ 
+-  get(key: K): V | undefined {
++  #valid(key: K): Entry<V> | undefined {
+     const entry = this.#entries.get(key);
+     if (entry === undefined) {
+       return undefined;
+     }
+-    if (this.#now() > entry.expires) {
++    if (this.#now() >= entry.expires) {
+       this.#entries.delete(key);
+       return undefined;
+     }
++    return entry;
++  }
++
++  get(key: K): V | undefined {
++    const entry = this.#valid(key);
++    if (entry === undefined) {
++      return undefined;
++    }
+     this.#entries.delete(key);
+     this.#entries.set(key, entry);
+     return entry.value;
+   }
+ 
+   set(key: K, value: V): void {
++    this.#entries.delete(key);
+     this.#entries.set(key, { value, expires: this.#now() + this.#ttlMs });
++    if (this.#entries.size > this.#capacity) {
++      const now = this.#now();
++      for (const [k, e] of [...this.#entries]) {
++        if (now >= e.expires) this.#entries.delete(k);
++      }
++    }
+     while (this.#entries.size > this.#capacity) {
+       const oldest = this.#entries.keys().next().value as K;
+       this.#entries.delete(oldest);
+@@ -64,20 +79,29 @@ export class TtlCache<K, V> {
+   }
+ 
+   has(key: K): boolean {
+-    return this.get(key) !== undefined;
++    return this.#valid(key) !== undefined;
+   }
+ 
+   delete(key: K): boolean {
+-    const valid = this.has(key);
++    const valid = this.#valid(key) !== undefined;
+     this.#entries.delete(key);
+     return valid;
+   }
+ 
++  #purge(): void {
++    const now = this.#now();
++    for (const [k, e] of [...this.#entries]) {
++      if (now >= e.expires) this.#entries.delete(k);
++    }
++  }
++
+   get size(): number {
++    this.#purge();
+     return this.#entries.size;
+   }
+ 
+   keys(): K[] {
++    this.#purge();
+     return [...this.#entries.keys()];
+   }
+ }
