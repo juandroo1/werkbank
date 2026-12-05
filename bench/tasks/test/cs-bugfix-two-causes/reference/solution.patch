@@ -1,0 +1,48 @@
+diff --git a/src/Shop/Stock.cs b/src/Shop/Stock.cs
+index b2772d4..2ae55d3 100644
+--- a/src/Shop/Stock.cs
++++ b/src/Shop/Stock.cs
+@@ -46,7 +46,9 @@ public sealed class Stock
+     public int OnHand(string sku) => _onHand.GetValueOrDefault(sku);
+ 
+     public int Available(string sku, DateTimeOffset now) =>
+-        OnHand(sku) - _reservations.Values.Where(reservation => reservation.Sku == sku).Sum(reservation => reservation.Quantity - reservation.Confirmed);
++        OnHand(sku) - _reservations.Values
++            .Where(reservation => reservation.Sku == sku && IsActive(reservation, now))
++            .Sum(reservation => reservation.Quantity - reservation.Confirmed);
+ 
+     public Guid Reserve(string sku, int quantity, DateTimeOffset now)
+     {
+@@ -66,7 +68,7 @@ public sealed class Stock
+     public void Confirm(Guid id, int quantity, DateTimeOffset now)
+     {
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+-        if (!_reservations.TryGetValue(id, out var reservation))
++        if (!_reservations.TryGetValue(id, out var reservation) || !IsActive(reservation, now))
+         {
+             throw new ReservationNotFoundException(id);
+         }
+@@ -86,17 +88,21 @@ public sealed class Stock
+ 
+     public void Cancel(Guid id, DateTimeOffset now)
+     {
+-        if (!_reservations.Remove(id))
++        if (!_reservations.TryGetValue(id, out var reservation) || !IsActive(reservation, now))
+         {
+             throw new ReservationNotFoundException(id);
+         }
++
++        _reservations.Remove(id);
+     }
+ 
++    private static bool IsActive(Reservation reservation, DateTimeOffset now) => now < reservation.Created + Lifetime;
++
+     private void RemoveExpired(DateTimeOffset now)
+     {
+         foreach (var (id, reservation) in _reservations.ToList())
+         {
+-            if (now > reservation.Created + Lifetime)
++            if (!IsActive(reservation, now))
+             {
+                 _reservations.Remove(id);
+             }
