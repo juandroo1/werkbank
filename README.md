@@ -50,9 +50,36 @@ Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 1
 **Was die Baseline zeigt:**
 - **Die bisherigen 20 Aufgaben bleiben gesättigt** (60 von 60 Läufen gelöst, wie in der ersten Baseline mit 1.57 USD). Von den 10 schweren werden 7 immer gelöst; die Fehler sind übersehene Randfälle aus der Spezifikation, nicht falsch verstandene Aufgaben. Die Lösungsquote kann damit zwischen Varianten unterscheiden, aber nur grobe Unterschiede: Das Intervall ist 17 Prozentpunkte breit.
 - **Keine Kompaktierung.** Auch die schweren Aufgaben brauchen pro Anfrage höchstens rund 14'500 Tokens Kontext, weil das Modell gezielt sucht und nur wenige Dateien liest. Das liegt weit unter dem Mindestwert der Kompaktierung auf dem Server (50'000); der Kontext-Arm in 5.2 muss das berücksichtigen.
-- **Dateien über die Shell geschrieben:** In 55 von 90 Läufen legt das Modell Dateien mit `cat > … <<EOF` über `run_command` an, statt mit `write_file` oder `edit_file` (erste Baseline: 32 von 60). Das läuft an der Diff-Anzeige und am ReadTracker vorbei; ein Kandidat für die gezielten Verbesserungen in Task 5.2.
+- **Dateien über die Shell geschrieben:** In 55 von 90 Läufen legt das Modell Dateien mit `cat > … <<EOF` über `run_command` an, statt mit `write_file` oder `edit_file` (erste Baseline: 32 von 60). Das läuft an der Diff-Anzeige und am ReadTracker vorbei; in Task 5.2 mit dem Prompt gezielt verbessert (siehe Ablationen).
 
 Die erste Baseline mit den 20 ursprünglichen Aufgaben steht in [`bench/reports/20261205-090326-full-dev.md`](bench/reports/20261205-090326-full-dev.md).
+
+### Ablationen auf `dev` (Task 5.2)
+
+Jede Variante ändert gegenüber einem Kontrolllauf genau eine Einstellung; alle laufen am selben Tag mit demselben Commit, 30 Aufgaben × 3 Wiederholungen. Verglichen wird gepaart auf den Aufgaben (Differenz pro Aufgabe, Bootstrap-Intervall). Die Reports liegen in [`bench/reports/`](bench/reports/) als `compare-20261205-173108-full-dev-control-<variante>.md`. Die sieben Läufe kosteten zusammen 20.06 USD.
+
+| Variante | Einstellung | pass@1 [95 %] | Δ pass@1 [95 %] | Kosten Σ | Δ Kosten pro Lauf [95 %] | Aussage |
+|---|---|---|---|---|---|---|
+| Kontrolle | – | 94 % [87–100 %] | – | 3.20 USD | – | – |
+| Ganze Datei statt Edit | `WERKBANK_DISABLED_TOOLS=edit_file` | 93 % [83–100 %] | −1 Pkt. [−7 bis +3] | 3.28 USD | +0.001 USD [−0.001 bis +0.003] | kein belegter Unterschied |
+| Ohne Planung | `WERKBANK_DISABLED_TOOLS=todo_write` | 94 % [87–100 %] | 0 Pkt. [0 bis 0] | 3.27 USD | +0.001 USD [−0.001 bis +0.002] | kein belegter Unterschied |
+| Knapp, `client` | Schwellwert 8'000 | 93 % [84–100 %] | −1 Pkt. [−3 bis 0] | 3.61 USD | +0.005 USD [+0.001 bis +0.008] | kein belegter Unterschied, 18 Kompaktierungen |
+| Knapp, `off` | Schwellwert 8'000, `WERKBANK_COMPACTION=off` | 88 % [78–97 %] | −7 Pkt. [−13 bis −2] | 2.89 USD | −0.003 USD [−0.006 bis −0.001] | schlechter; 15 Läufe enden mit `context_limit` |
+| Verbesserte Prompts | Commit `184463b` | 96 % [88–100 %] | +1 Pkt. [0 bis +3] | 3.38 USD | +0.002 USD [−0.001 bis +0.005] | kein belegter Unterschied |
+
+**Edit-Tool:** Ohne `edit_file` schreibt das Modell die Dateien mit `write_file` ganz neu (89 Aufrufe) und löst fast gleich viel; nur `ts-feature-json-patch` fällt von 2/3 auf 0/3. Output und Kosten steigen kaum, weil die Dateien der Bench-Aufgaben klein sind und das Modell ohnehin viele Änderungen über die Shell macht (siehe unten). Auf diesen Repos ist das Edit-Tool also kein messbarer Vorteil; bei grossen Dateien wäre das anders zu erwarten, ist hier aber nicht gemessen.
+
+**Kontext:** Der knappe Schwellwert liegt bei 8'000 Tokens, weil die Aufgaben pro Anfrage höchstens rund 14'500 Tokens brauchen; so wird in 18 Läufen kompaktiert. Der Arm mit serverseitiger Kompaktierung entfällt, weil der Server erst ab 50'000 Tokens kompaktiert (Entscheidungsprotokoll 2026-12-05). Mit `client`-Kompaktierung bleibt die Lösungsquote 1 Punkt unter dem normalen Budget, das **Kontextziel** (höchstens 10 Punkte darunter) ist erreicht; die Zusammenfassungen kosten rund 13 % mehr. Ohne Kompaktierung brechen 15 Läufe an der Grenze ab, die Quote sinkt belegt um 7 Punkte.
+
+**Planung:** Das Modell ruft `todo_write` auch im Kontrolllauf nie auf. Die Aufgaben sind mit 4 Turns im Mittel zu kurz für eine Aufgabenliste; die Ablation misst deshalb nur, dass der kürzere Prompt nichts ändert. Ob das Tool bei längeren Aufgaben hilft, bleibt offen.
+
+**Prompt Caching:** Aus der Usage berechnet (alle Input-Tokens zum Grundpreis) hätte der Kontrolllauf ohne Caching 6.51 statt 3.20 USD gekostet, Caching spart also rund 51 %. Ein Kontrolllauf ohne Caching (Smoke-Suite, 3 Wiederholungen, 0.43 USD) bestätigt die Rechnung: Bei den zwei Aufgaben mit gleich vielen Turns liegen berechnete und gemessene Kosten weniger als 1 % auseinander (`py-bugfix-rappen` 0.0422 / 0.0418 USD, `ts-bugfix-midnight` 0.0307 / 0.0304 USD); bei `cs-feature-pagination` brauchte das Modell ohne Caching mehr Turns.
+
+**Gezielte Verbesserungen:** Die Transkripte zeigen zwei Muster.
+- In 59 von 90 Kontrollläufen ändert das Modell Dateien über `run_command` (`python - <<EOF` mit `open().write`, `cat >`, `sed -i`), insgesamt 83 Mal gegenüber 100 Änderungen mit den Datei-Tools. Solche Änderungen erscheinen nicht als Diff und laufen am ReadTracker vorbei.
+- Die wiederkehrenden Fehlschläge (`ts-bugfix-lru-ttl`, `ts-feature-json-patch`) liegen in vorhandenem Code, dessen Kommentar eine Regel nennt, die das Modell nicht nachprüft.
+
+Der System-Prompt verlangt deshalb jetzt Änderungen nur über die Datei-Tools und vor dem Abschluss eine Prüfung gegen alle Regeln aus Aufgabe und Kommentaren, auch in vorhandenem Hilfscode; die Beschreibung von `run_command` nennt die Shell-Muster ausdrücklich. Ergebnis: Dateiänderungen über die Shell nur noch in 26 von 90 Läufen (34 Aufrufe, gezählt mit einer Heuristik über die Befehle), Änderungen mit den Datei-Tools 234 statt 100. `ts-feature-json-patch` wird jetzt 3/3 gelöst. `ts-bugfix-lru-ttl` bleibt bei 0/3: Die Regel «an integer of at least 1» steht im Kommentar der Optionen, nicht bei den geänderten Methoden, und wird weiterhin übersehen. Die Lösungsquote steigt um 1 Punkt, belegt ist das nicht. Weitere Anpassungen an einzelne `dev`-Aufgaben unterbleiben, um nicht auf das Set hin zu optimieren.
 
 ## Schnellstart
 

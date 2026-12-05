@@ -118,6 +118,7 @@ Aufgaben-Set (Endstand): mindestens 45 Aufgaben, 30 `dev` und 15 `test` (davon 1
 - Hooks (z. B. Formatter nach jedem Edit)?
 - Vergleich mit dem Agent Harness des Microsoft Agent Framework?
 - Effort-Vergleich (`low`, `medium`, `high`) auf `dev` als weitere Ablation?
+- Ablation Planung auf längeren Aufgaben? In Task 5.2 ruft das Modell `todo_write` bei Aufgaben mit rund 4 Turns nie auf.
 - Beschreibung von `run_command`: Hinweis, dass die Ausgabe schon gekürzt wird und Pipes wie `| tail` den Exit-Code verdecken? In Task 3.4 meldete `npm run lint 2>&1 | tail -60` Exit-Code 0 trotz `eslint: not found`. Ab Phase 4 mit dem Bench vergleichen.
 - Eingaben, die einem Slash-Befehl ohne `/` entsprechen (z. B. `exit`), erkennen und nachfragen, statt sie an das Modell zu schicken?
 - Abhängigkeiten eigener Repos ohne dauerhaftes Netzwerk: ein Installationsschritt mit Netzwerk vor der Session (`npm ci`, `dotnet restore`), danach offline?
