@@ -24,27 +24,35 @@ Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Do
 
 ## Ergebnisse
 
-### Baseline auf `dev` (Task 5.1)
+### Baseline auf `dev` (Task 5.1, wiederholt in 4.6)
 
-Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 150'000 Tokens, alle Tools, Prompt Caching an. 20 Aufgaben × 3 Wiederholungen, gemessen am 2026-12-05. Report: [`bench/reports/20261205-090326-full-dev.md`](bench/reports/20261205-090326-full-dev.md).
+Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 150'000 Tokens, alle Tools, Prompt Caching an. 30 Aufgaben × 3 Wiederholungen, davon 10 schwere, gemessen am 2026-12-05. Report: [`bench/reports/20261205-125203-full-dev.md`](bench/reports/20261205-125203-full-dev.md).
 
-![Lösungsquote der Baseline](bench/reports/20261205-090326-full-dev.svg)
+![Lösungsquote der Baseline](bench/reports/20261205-125203-full-dev.svg)
 
 | Metrik | Wert |
 |---|---|
-| pass@1 [95 %] | 100 % [100–100 %] |
-| Konsistenz | 100 % (20 von 20 Aufgaben in allen Wiederholungen gelöst) |
-| Kosten gesamt | 1.57 USD für 60 Läufe |
-| Kosten pro gelöster Aufgabe | 0.026 USD (min. 0.008 USD `ts-build-rename`, max. 0.062 USD `cs-multifile-audit-log`) |
-| Dauer Median | 14 s pro Lauf, ohne Bewertung |
-| Turns / Tool-Aufrufe Ø | 4.1 / 4.4 |
-| Anteil Input aus dem Cache | 82 % |
-| Grösster Kontext | rund 47'000 Tokens, keine Kompaktierung |
+| pass@1 [95 %] | 92 % [83–100 %] |
+| Konsistenz | 90 % (27 von 30 Aufgaben in allen Wiederholungen gelöst) |
+| Kosten gesamt | 3.13 USD für 90 Läufe |
+| Kosten Ø pro Lauf | 0.035 USD (bisherige Aufgaben 0.026 USD, schwere 0.053 USD) |
+| Dauer Median | 20 s pro Lauf, ohne Bewertung; der ganze Lauf mit Bewertung dauerte 68 Minuten |
+| Turns / Tool-Aufrufe Ø | 4.2 / 5.1 |
+| Anteil Input aus dem Cache | 81 % |
+| Grösster Kontext | rund 54'000 Tokens, keine Kompaktierung |
+
+| Aufgabe | gelöst | Woran es scheitert |
+|---|---|---|
+| `ts-bugfix-lru-ttl` | 0/3 | Die vorhandene Prüfung `capacity >= 1` bleibt stehen; eine Kapazität wie `2.5` wird deshalb angenommen, obwohl der Kommentar «an integer of at least 1» verlangt. |
+| `ts-feature-json-patch` | 1/3 | Der vorhandene `pointer.ts` ersetzt `~0` vor `~1` und macht so aus `~01` ein `/` statt `~1`; das Modell übernimmt ihn ungeprüft. |
+| `cs-misleading-culture` | 1/3 | Im alten Format wird `380.00` angenommen, obwohl der Punkt dort Tausendertrennzeichen ist und die Zeile abgelehnt werden muss. |
 
 **Was die Baseline zeigt:**
-- **Das `dev`-Set ist gesättigt.** Jede Aufgabe wird in jeder Wiederholung gelöst. Die Lösungsquote kann deshalb zwischen Varianten keinen Unterschied mehr zeigen; Ablationen auf diesem Set unterscheiden sich nur noch in Kosten, Tokens, Turns und Dauer.
-- **Die «langen» Aufgaben lösen keine Kompaktierung aus.** Auch die Aufgaben mit über 100 KB Repo kommen mit höchstens rund 47'000 Tokens Kontext aus, weil das Modell gezielt sucht und nur wenige Dateien liest.
-- **Dateien über die Shell geschrieben:** In 32 von 60 Läufen legt das Modell Dateien mit `cat > … <<EOF` über `run_command` an, statt mit `write_file` oder `edit_file`. Das funktioniert, läuft aber an der Diff-Anzeige und am ReadTracker vorbei. Ein Kandidat für die gezielten Verbesserungen in Task 5.2.
+- **Die bisherigen 20 Aufgaben bleiben gesättigt** (60 von 60 Läufen gelöst, wie in der ersten Baseline mit 1.57 USD). Von den 10 schweren werden 7 immer gelöst; die Fehler sind übersehene Randfälle aus der Spezifikation, nicht falsch verstandene Aufgaben. Die Lösungsquote kann damit zwischen Varianten unterscheiden, aber nur grobe Unterschiede: Das Intervall ist 17 Prozentpunkte breit.
+- **Keine Kompaktierung.** Auch die schweren Aufgaben brauchen höchstens rund 54'000 Tokens Kontext. Für den Kontext-Arm in 5.2 muss der Schwellwert deshalb deutlich tiefer liegen.
+- **Dateien über die Shell geschrieben:** In 55 von 90 Läufen legt das Modell Dateien mit `cat > … <<EOF` über `run_command` an, statt mit `write_file` oder `edit_file` (erste Baseline: 32 von 60). Das läuft an der Diff-Anzeige und am ReadTracker vorbei; ein Kandidat für die gezielten Verbesserungen in Task 5.2.
+
+Die erste Baseline mit den 20 ursprünglichen Aufgaben steht in [`bench/reports/20261205-090326-full-dev.md`](bench/reports/20261205-090326-full-dev.md).
 
 ## Schnellstart
 
