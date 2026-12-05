@@ -1,7 +1,7 @@
 {
-  "task_hash": "sha256:854c9e3cb1cfc59e70ff0004a1704131b2a857bcd0f6fb5ed1617fc763c01805",
+  "task_hash": "sha256:990c8496d271793e38ebd3388add3b85da49491972078e278c89a1de41fd40a4",
   "image": "werkbank/sandbox-dotnet:3",
-  "validated_at": "2026-12-04",
+  "validated_at": "2026-12-05",
   "runs": 3,
   "green_at_start": [
     "Lines.Tests.NetworkTests::Lines.Tests.NetworkTests.Duplicate_line_ids_are_rejected",

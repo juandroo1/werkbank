@@ -1,5 +1,5 @@
 {
-  "task_hash": "sha256:39508dba318eef510b1de0ec10b28c2f3c37469a04a1ffc464cd55a95d821994",
+  "task_hash": "sha256:95736447ad79f5eb1b8f2da988ed234f942d63c3dcf6385d6ec2a54d7c37bd33",
   "image": "werkbank/sandbox-dotnet:3",
   "validated_at": "2026-12-05",
   "runs": 3,

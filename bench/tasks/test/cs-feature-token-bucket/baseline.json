@@ -1,7 +1,7 @@
 {
-  "task_hash": "sha256:45707ed64904f289c7d635b69db62fa67dd488074aa4ab9e58c679d4348cf409",
+  "task_hash": "sha256:007b0cf067859e3d1ea224752d0fc7f0cb642394d9ccd24918a9978594881aad",
   "image": "werkbank/sandbox-dotnet:3",
-  "validated_at": "2026-12-04",
+  "validated_at": "2026-12-05",
   "runs": 3,
   "green_at_start": [
     "Throttling.Tests.ApiGateTests::Throttling.Tests.ApiGateTests.Each_client_has_its_own_budget"

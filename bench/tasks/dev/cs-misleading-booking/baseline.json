@@ -1,7 +1,7 @@
 {
-  "task_hash": "sha256:d33af313dc0d0aa4c720240d2b01dbd2e219d3c43b3a19e73b5ac6fe711d8c11",
+  "task_hash": "sha256:e8e122f186cd8b752737045a7d1e7f3201026630e526ac665b5eb91a72e4710a",
   "image": "werkbank/sandbox-dotnet:3",
-  "validated_at": "2026-12-04",
+  "validated_at": "2026-12-05",
   "runs": 3,
   "green_at_start": [
     "Courses.Tests.BookingTests::Courses.Tests.BookingTests.Booking_closes_shortly_before_the_start",

@@ -42,6 +42,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [x] 4.4 `bench report` mit Tabellen, Diagramm, Konfidenzintervallen und gepaarten Vergleichen (AK-9.4)
 - [x] 4.5 Aufgaben-Set auf 20 `dev` und 10 `test` ausbauen (Sandro definiert, prüft die Tests), einige davon lang genug für Kompaktierung. Test-Set einfrieren (`bench/test-set.sha256`)
 - [x] 4.6 Schwerere Aufgaben (Befund aus 5.1: `dev` gesättigt): 10 neue in `dev`, 5 in `test` (Sandro definiert, prüft die Tests). Kalibrierung mit dem echten Modell nur auf `dev`. Test-Set neu einfrieren, danach Baseline 5.1 auf 30 `dev`-Aufgaben wiederholen
+- [x] 4.7 `.gitignore` in den C#-Aufgaben (Befund aus 4.6: gespeicherte Diffs enthalten `bin/` und `obj/`): alle C#-Aufgaben neu validieren, Test-Set neu einfrieren
 
 ## Phase 5 – Auswertung
 

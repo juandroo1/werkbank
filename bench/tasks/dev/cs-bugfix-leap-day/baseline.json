@@ -1,7 +1,7 @@
 {
-  "task_hash": "sha256:78631d8e86d4053a7f977ea5f804f86cef068dad5399a98ab9f64e876f64c6b1",
+  "task_hash": "sha256:6574b47ab9a8e82760189211cfb3f15b0e45304e1b8aa65c845ffe6638d77c85",
   "image": "werkbank/sandbox-dotnet:3",
-  "validated_at": "2026-12-04",
+  "validated_at": "2026-12-05",
   "runs": 3,
   "green_at_start": [
     "People.Tests.AgeCalculatorTests::People.Tests.AgeCalculatorTests.Age(birth: \\\u00221990-01-01\\\u0022, date: \\\u00222026-12-31\\\u0022, age: 36)",
