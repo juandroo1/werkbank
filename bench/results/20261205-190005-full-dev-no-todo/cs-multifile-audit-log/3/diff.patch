@@ -1,0 +1,152 @@
+diff --git a/src/Rental/Services/RentalService.cs b/src/Rental/Services/RentalService.cs
+index f723c6c..c26822c 100755
+--- a/src/Rental/Services/RentalService.cs
++++ b/src/Rental/Services/RentalService.cs
+@@ -1,5 +1,6 @@
+ using System.Globalization;
+ 
++using Rental.Auditing;
+ using Rental.Model;
+ using Rental.Notifications;
+ using Rental.Pricing;
+@@ -19,6 +20,7 @@ public sealed class RentalService
+     private readonly RentalRules _rules;
+     private readonly INotifier _notifier;
+     private readonly TimeProvider _time;
++    private readonly IAuditLog _audit;
+ 
+     public RentalService(
+         IBikeRepository bikes,
+@@ -28,6 +30,19 @@ public sealed class RentalService
+         PriceCalculator prices,
+         INotifier notifier,
+         TimeProvider time)
++        : this(bikes, customers, stations, rentals, prices, notifier, time, new InMemoryAuditLog())
++    {
++    }
++
++    public RentalService(
++        IBikeRepository bikes,
++        ICustomerRepository customers,
++        IStationRepository stations,
++        IRentalRepository rentals,
++        PriceCalculator prices,
++        INotifier notifier,
++        TimeProvider time,
++        IAuditLog audit)
+     {
+         _bikes = bikes;
+         _customers = customers;
+@@ -36,6 +51,7 @@ public sealed class RentalService
+         _prices = prices;
+         _notifier = notifier;
+         _time = time;
++        _audit = audit;
+         _rules = new RentalRules(rentals, bikes);
+     }
+ 
+@@ -52,6 +68,7 @@ public sealed class RentalService
+         bike.Status = BikeStatus.Rented;
+         bike.StationId = null;
+         bike.Rentals++;
++        _audit.Append(new AuditEntry(rental.Start, customer.Id, "rental.started", rental.Id, $"bike={bike.Id} station={station}"));
+         return rental;
+     }
+ 
+@@ -73,6 +90,8 @@ public sealed class RentalService
+         bike.Status = BikeStatus.Available;
+         bike.StationId = station.Id;
+ 
++        _audit.Append(new AuditEntry(end, customer.Id, "rental.ended", rental.Id, $"bike={bike.Id} station={station.Id} price={FormatPrice(rental.Price ?? 0m)}"));
++
+         _notifier.Send(customer.Email, "Your ride with Velo Bern", Receipt.Text(rental, bike, station));
+         return rental;
+     }
+@@ -91,6 +110,7 @@ public sealed class RentalService
+         bike.Status = BikeStatus.Available;
+         bike.StationId = rental.FromStationId;
+         bike.Rentals--;
++        _audit.Append(new AuditEntry(now, rental.CustomerId, "rental.cancelled", rental.Id, $"bike={bike.Id}"));
+         return rental;
+     }
+ 
+diff --git a/src/Rental/Services/StationService.cs b/src/Rental/Services/StationService.cs
+index e8c073b..78e5a38 100755
+--- a/src/Rental/Services/StationService.cs
++++ b/src/Rental/Services/StationService.cs
+@@ -1,3 +1,4 @@
++using Rental.Auditing;
+ using Rental.Model;
+ using Rental.Repositories;
+ using Rental.Validation;
+@@ -10,9 +11,18 @@ public sealed class StationService
+     private readonly IBikeRepository _bikes;
+     private readonly IStationRepository _stations;
+     private readonly RentalRules _rules;
++    private readonly TimeProvider _time;
++    private readonly IAuditLog _audit;
+ 
+     public StationService(IBikeRepository bikes, IStationRepository stations, IRentalRepository rentals)
++        : this(bikes, stations, rentals, TimeProvider.System, new InMemoryAuditLog())
+     {
++    }
++
++    public StationService(IBikeRepository bikes, IStationRepository stations, IRentalRepository rentals, TimeProvider time, IAuditLog audit)
++    {
++        _time = time;
++        _audit = audit;
+         _bikes = bikes;
+         _stations = stations;
+         _rules = new RentalRules(rentals, bikes);
+@@ -39,7 +49,9 @@ public sealed class StationService
+         }
+ 
+         _rules.CheckHasRoom(station);
++        var from = bike.StationId;
+         bike.StationId = station.Id;
++        _audit.Append(new AuditEntry(_time.GetUtcNow(), staffId, "bike.moved", bike.Id, $"from={from} to={station.Id}"));
+     }
+ 
+     /// <summary>Takes a bike out of service.</summary>
+diff --git a/src/Rental/Auditing/Audit.cs b/src/Rental/Auditing/Audit.cs
+new file mode 100644
+index 0000000..5215d33
+--- /dev/null
++++ b/src/Rental/Auditing/Audit.cs
+@@ -0,0 +1,36 @@
++namespace Rental.Auditing;
++
++public sealed record AuditEntry(DateTimeOffset At, string Actor, string Action, string EntityId, string Details);
++
++public interface IAuditLog
++{
++    void Append(AuditEntry entry);
++
++    IReadOnlyList<AuditEntry> Entries { get; }
++}
++
++public sealed class InMemoryAuditLog : IAuditLog
++{
++    private readonly List<AuditEntry> _entries = [];
++    private readonly object _lock = new();
++
++    public void Append(AuditEntry entry)
++    {
++        ArgumentNullException.ThrowIfNull(entry);
++        lock (_lock)
++        {
++            _entries.Add(entry);
++        }
++    }
++
++    public IReadOnlyList<AuditEntry> Entries
++    {
++        get
++        {
++            lock (_lock)
++            {
++                return [.. _entries];
++            }
++        }
++    }
++}

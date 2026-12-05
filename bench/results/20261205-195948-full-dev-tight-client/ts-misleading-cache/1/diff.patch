@@ -1,0 +1,10 @@
+diff --git a/src/keys.ts b/src/keys.ts
+index 010cddb..a04eb83 100755
+--- a/src/keys.ts
++++ b/src/keys.ts
+@@ -1,4 +1,4 @@
+ /** The cache key of a stop: its name in lower case, words joined by "-", e.g. "bern-wankdorf-bahnhof". */
+ export function stopKey(name: string): string {
+-  return name.toLowerCase().replace(" ", "-");
++  return name.toLowerCase().split(/\s+/).filter((w) => w !== "").join("-");
+ }

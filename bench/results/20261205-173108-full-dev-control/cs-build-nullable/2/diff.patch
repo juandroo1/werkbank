@@ -1,0 +1,120 @@
+diff --git a/src/Library/Book.cs b/src/Library/Book.cs
+index 0386775..4ff9668 100755
+--- a/src/Library/Book.cs
++++ b/src/Library/Book.cs
+@@ -2,20 +2,20 @@ namespace Library;
+ 
+ public sealed class Author
+ {
+-    public string Name { get; init; }
++    public required string Name { get; init; }
+ 
+     public int? BornIn { get; init; }
+ }
+ 
+ public sealed class Book
+ {
+-    public string Isbn { get; init; }
++    public required string Isbn { get; init; }
+ 
+-    public string Title { get; init; }
++    public required string Title { get; init; }
+ 
+-    public string Subtitle { get; init; }
++    public string? Subtitle { get; init; }
+ 
+-    public Author Author { get; init; }
++    public required Author Author { get; init; }
+ }
+ 
+ public sealed class Member
+@@ -30,5 +30,5 @@ public sealed class Member
+ 
+     public string Name { get; }
+ 
+-    public string Email { get; set; }
++    public string? Email { get; set; }
+ }
+diff --git a/src/Library/Library.cs b/src/Library/Library.cs
+index c06de11..1db3a5f 100755
+--- a/src/Library/Library.cs
++++ b/src/Library/Library.cs
+@@ -19,12 +19,12 @@ public sealed class OverdueEventArgs : EventArgs
+ public sealed class Library
+ {
+     private readonly List<Book> _books = [];
+-    private readonly Dictionary<string, (Member Member, DateOnly Due)> _loans = [];
+-    private string _lastError;
++    private readonly Dictionary<string, (Book Book, Member Member, DateOnly Due)> _loans = [];
++    private string? _lastError;
+ 
+-    public event EventHandler<OverdueEventArgs> Overdue;
++    public event EventHandler<OverdueEventArgs>? Overdue;
+ 
+-    public string LastError => _lastError;
++    public string? LastError => _lastError;
+ 
+     public void Add(Book book)
+     {
+@@ -32,7 +32,7 @@ public sealed class Library
+         _books.Add(book);
+     }
+ 
+-    public Book FindByIsbn(string isbn)
++    public Book? FindByIsbn(string isbn)
+     {
+         foreach (var book in _books)
+         {
+@@ -47,7 +47,7 @@ public sealed class Library
+ 
+     public string DisplayTitle(Book book)
+     {
+-        return book.Subtitle.Length > 0 ? $"{book.Title}: {book.Subtitle}" : book.Title;
++        return !string.IsNullOrEmpty(book.Subtitle) ? $"{book.Title}: {book.Subtitle}" : book.Title;
+     }
+ 
+     public void Lend(string isbn, Member member, DateOnly due)
+@@ -65,7 +65,7 @@ public sealed class Library
+             throw new InvalidOperationException(_lastError);
+         }
+ 
+-        _loans[book.Isbn] = (member, due);
++        _loans[book.Isbn] = (book, member, due);
+     }
+ 
+     public void Return(string isbn)
+@@ -73,7 +73,7 @@ public sealed class Library
+         _loans.Remove(isbn);
+     }
+ 
+-    public Member BorrowerOf(string isbn)
++    public Member? BorrowerOf(string isbn)
+     {
+         return _loans.TryGetValue(isbn, out var loan) ? loan.Member : null;
+     }
+@@ -81,21 +81,20 @@ public sealed class Library
+     public int CheckOverdue(DateOnly today)
+     {
+         var count = 0;
+-        foreach (var (isbn, loan) in _loans)
++        foreach (var loan in _loans.Values)
+         {
+             if (loan.Due < today)
+             {
+                 count++;
+-                Overdue(this, new OverdueEventArgs(FindByIsbn(isbn), loan.Member, today.DayNumber - loan.Due.DayNumber));
++                Overdue?.Invoke(this, new OverdueEventArgs(loan.Book, loan.Member, today.DayNumber - loan.Due.DayNumber));
+             }
+         }
+ 
+         return count;
+     }
+ 
+-    public string ContactOf(string isbn)
++    public string? ContactOf(string isbn)
+     {
+-        var member = BorrowerOf(isbn);
+-        return member.Email.Trim().ToLowerInvariant();
++        return BorrowerOf(isbn)?.Email?.Trim().ToLowerInvariant();
+     }
+ }

@@ -399,6 +399,20 @@ public class AnthropicModelClientTests
     private static void AssertJson(string expected, JsonNode? actual) =>
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected), actual), $"Erwartet {expected}, erhalten {actual?.ToJsonString()}");
 
+    [Fact]
+    public async Task Without_prompt_caching_no_cache_breakpoint_is_sent()
+    {
+        var api = new FakeAnthropicApi().Stream(SseScript.Start().Text("ok").End());
+        using var client = api.CreateClient();
+
+        await client.SendAsync(Request() with { PromptCaching = false }, cancellationToken: Token);
+
+        var body = Assert.Single(api.Requests).Json;
+        Assert.Equal("""[{"type":"text","text":"Du bist Werkbank."}]""", body["system"]!.ToJsonString());
+        Assert.Null(body["cache_control"]);
+        Assert.DoesNotContain("cache_control", body.ToJsonString(), StringComparison.Ordinal);
+    }
+
     private static ModelRequest Request() => new()
     {
         Model = "claude-sonnet-5-5",

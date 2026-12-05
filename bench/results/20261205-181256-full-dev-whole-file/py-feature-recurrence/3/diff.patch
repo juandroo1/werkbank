@@ -1,0 +1,156 @@
+diff --git a/calendar_ch.py b/calendar_ch.py
+index 2264b58..9da1e5c 100755
+--- a/calendar_ch.py
++++ b/calendar_ch.py
+@@ -16,8 +16,25 @@ HOLIDAYS_2026 = {
+ }
+ 
+ 
++def _easter(year: int) -> date:
++    a = year % 19
++    b, c = divmod(year, 100)
++    d, e = divmod(b, 4)
++    f = (b + 8) // 25
++    g = (b - f + 1) // 3
++    h = (19 * a + b - d - g + 15) % 30
++    i, k = divmod(c, 4)
++    l = (32 + 2 * e + 2 * i - h - k) % 7
++    m = (a + 11 * h + 22 * l) // 451
++    month, dd = divmod(h + l - 7 * m + 114, 31)
++    return date(year, month, dd + 1)
++
++
+ def is_holiday(day: date) -> bool:
+-    return day in HOLIDAYS_2026
++    if (day.month, day.day) in ((1, 1), (1, 2), (8, 1), (12, 25), (12, 26)):
++        return True
++    delta = (day - _easter(day.year)).days
++    return delta in (-2, 1, 39, 50)
+ 
+ 
+ def is_workday(day: date) -> bool:
+diff --git a/recurrence.py b/recurrence.py
+index a6ddf4c..e330318 100755
+--- a/recurrence.py
++++ b/recurrence.py
+@@ -1,22 +1,110 @@
+ """Recurring dates for the club calendar: training sessions, committee meetings, invoices."""
+ 
++import calendar
++import re
+ from datetime import date, timedelta
+ 
++from calendar_ch import is_workday
++
+ _DAYS = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6}
++_ORD = {"first": 0, "second": 1, "third": 2, "fourth": 3, "last": -1}
++
++
++def _weekdays(text: str) -> set[int]:
++    result = set()
++    for code in text.split(","):
++        code = code.strip()
++        if code not in _DAYS:
++            raise ValueError(f"unknown weekday: {code!r}")
++        result.add(_DAYS[code])
++    return result
++
++
++def _month_len(day: date) -> int:
++    return calendar.monthrange(day.year, day.month)[1]
++
++
++def _first_workday(day: date) -> date:
++    d = day.replace(day=1)
++    while not is_workday(d):
++        d += timedelta(days=1)
++    return d
++
++
++def _last_workday(day: date) -> date:
++    d = day.replace(day=_month_len(day))
++    while not is_workday(d):
++        d -= timedelta(days=1)
++    return d
++
++
++def _parse(base: str, start: date):
++    """Return a predicate on dates for the rule, or raise ValueError."""
++    if base == "daily":
++        return lambda d: True
++    if base == "workdays":
++        return is_workday
++    m = re.fullmatch(r"weekly on (.*)", base)
++    if m:
++        wanted = _weekdays(m.group(1))
++        return lambda d: d.weekday() in wanted
++    m = re.fullmatch(r"every (\d+) weeks on (.*)", base)
++    if m:
++        n = int(m.group(1))
++        if n < 1:
++            raise ValueError("n must be at least 1")
++        wanted = _weekdays(m.group(2))
++        monday0 = start - timedelta(days=start.weekday())
++
++        def pred(d):
++            week = ((d - timedelta(days=d.weekday())) - monday0).days // 7
++            return week % n == 0 and d.weekday() in wanted
++
++        return pred
++    m = re.fullmatch(r"monthly on (\d+)", base)
++    if m:
++        n = int(m.group(1))
++        if not 1 <= n <= 31:
++            raise ValueError("day of month out of range")
++        return lambda d: d.day == min(n, _month_len(d))
++    if base == "first workday of month":
++        return lambda d: d == _first_workday(d)
++    if base == "last workday of month":
++        return lambda d: d == _last_workday(d)
++    m = re.fullmatch(r"(\w+) (\w+) of month", base)
++    if m:
++        if m.group(1) not in _ORD:
++            raise ValueError(f"unknown ordinal: {m.group(1)}")
++        if m.group(2) not in _DAYS:
++            raise ValueError(f"unknown weekday: {m.group(2)}")
++        k, wd = _ORD[m.group(1)], _DAYS[m.group(2)]
++        if k == -1:
++            return lambda d: d.weekday() == wd and d.day + 7 > _month_len(d)
++        return lambda d: d.weekday() == wd and (d.day - 1) // 7 == k
++    raise ValueError(f"unknown rule: {base}")
+ 
+ 
+ def occurrences(rule: str, start: date, end: date) -> list[date]:
+     """All dates from start to end (both included) that match the rule, in ascending order."""
+-    text = rule.strip().lower()
+-    days = []
++    parts = [" ".join(p.split()) for p in rule.lower().split(",")]
++    shift = False
++    if len(parts) > 1 and parts[-1] == "shift holidays":
++        shift = True
++        parts = parts[:-1]
++    pred = _parse(", ".join(parts) if False else ",".join(parts), start)
++
++    found = []
+     day = start
+     while day <= end:
+-        days.append(day)
++        if pred(day):
++            found.append(day)
+         day += timedelta(days=1)
+-
+-    if text == "daily":
+-        return days
+-    if text.startswith("weekly on "):
+-        wanted = {_DAYS[code.strip()] for code in text.removeprefix("weekly on ").split(",")}
+-        return [day for day in days if day.weekday() in wanted]
+-    raise ValueError(f"unknown rule: {rule}")
++    if not shift:
++        return found
++    result = set()
++    for d in found:
++        while not is_workday(d):
++            d += timedelta(days=1)
++        if d <= end:
++            result.add(d)
++    return sorted(result)

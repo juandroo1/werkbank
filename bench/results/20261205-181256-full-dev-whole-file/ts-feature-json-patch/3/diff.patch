@@ -1,0 +1,215 @@
+diff --git a/src/patch.ts b/src/patch.ts
+new file mode 100755
+index 0000000..6eb9ab6
+--- /dev/null
++++ b/src/patch.ts
+@@ -0,0 +1,182 @@
++import type { Json } from "./pointer.ts";
++import { parsePointer } from "./pointer.ts";
++
++export type Operation =
++  | { op: "add"; path: string; value: Json }
++  | { op: "remove"; path: string }
++  | { op: "replace"; path: string; value: Json }
++  | { op: "move"; from: string; path: string }
++  | { op: "copy"; from: string; path: string }
++  | { op: "test"; path: string; value: Json };
++
++export class PatchError extends Error {
++  readonly index: number;
++  constructor(message: string, index: number) {
++    super(`operation ${index}: ${message}`);
++    this.name = "PatchError";
++    this.index = index;
++  }
++}
++
++const INDEX = /^(0|[1-9][0-9]*)$/;
++
++function isObject(v: unknown): v is { [key: string]: Json } {
++  return v !== null && typeof v === "object" && !Array.isArray(v);
++}
++
++function setMember(obj: { [key: string]: Json }, key: string, value: Json): void {
++  Object.defineProperty(obj, key, { value, writable: true, enumerable: true, configurable: true });
++}
++
++function clone(v: Json): Json {
++  if (Array.isArray(v)) {
++    return v.map(clone);
++  }
++  if (isObject(v)) {
++    const out: { [key: string]: Json } = {};
++    for (const key of Object.keys(v)) {
++      setMember(out, key, clone(v[key]));
++    }
++    return out;
++  }
++  return v;
++}
++
++function equal(a: Json, b: Json): boolean {
++  if (Array.isArray(a)) {
++    return Array.isArray(b) && a.length === b.length && a.every((x, i) => equal(x, b[i]));
++  }
++  if (isObject(a)) {
++    if (!isObject(b)) return false;
++    const ka = Object.keys(a);
++    if (ka.length !== Object.keys(b).length) return false;
++    return ka.every((k) => Object.hasOwn(b, k) && equal(a[k], b[k]));
++  }
++  return !Array.isArray(b) && !isObject(b) && a === b;
++}
++
++function tokens(pointer: unknown): string[] {
++  if (typeof pointer !== "string") throw new Error("path must be a string");
++  return parsePointer(pointer);
++}
++
++/** Walks to the parent container of the target. */
++function parentOf(root: Json, toks: string[]): Json[] | { [key: string]: Json } {
++  let cur: Json = root;
++  for (const t of toks.slice(0, -1)) {
++    if (Array.isArray(cur)) {
++      if (!INDEX.test(t) || Number(t) >= cur.length) throw new Error("path does not exist");
++      cur = cur[Number(t)];
++    } else if (isObject(cur)) {
++      if (!Object.hasOwn(cur, t)) throw new Error("path does not exist");
++      cur = cur[t];
++    } else {
++      throw new Error("path does not exist");
++    }
++  }
++  if (Array.isArray(cur) || isObject(cur)) return cur;
++  throw new Error("parent is not an object or array");
++}
++
++function getAt(root: Json, toks: string[]): Json {
++  if (toks.length === 0) return root;
++  const parent = parentOf(root, toks);
++  const key = toks[toks.length - 1];
++  if (Array.isArray(parent)) {
++    if (!INDEX.test(key) || Number(key) >= parent.length) throw new Error("target does not exist");
++    return parent[Number(key)];
++  }
++  if (!Object.hasOwn(parent, key)) throw new Error("target does not exist");
++  return parent[key];
++}
++
++function addAt(root: Json, toks: string[], value: Json): Json {
++  if (toks.length === 0) return value;
++  const parent = parentOf(root, toks);
++  const key = toks[toks.length - 1];
++  if (Array.isArray(parent)) {
++    if (key === "-") {
++      parent.push(value);
++    } else {
++      if (!INDEX.test(key) || Number(key) > parent.length) throw new Error("invalid array index");
++      parent.splice(Number(key), 0, value);
++    }
++  } else {
++    setMember(parent, key, value);
++  }
++  return root;
++}
++
++function removeAt(root: Json, toks: string[]): Json {
++  if (toks.length === 0) throw new Error("cannot remove the whole document");
++  getAt(root, toks); // must exist
++  const parent = parentOf(root, toks);
++  const key = toks[toks.length - 1];
++  if (Array.isArray(parent)) {
++    parent.splice(Number(key), 1);
++  } else {
++    delete parent[key];
++  }
++  return root;
++}
++
++function needValue(op: object): Json {
++  if (!("value" in op) || (op as { value: unknown }).value === undefined) {
++    throw new Error("missing value");
++  }
++  return clone((op as { value: Json }).value);
++}
++
++function step(doc: Json, op: Operation): Json {
++  if (op === null || typeof op !== "object") throw new Error("operation must be an object");
++  const name: unknown = (op as { op: unknown }).op;
++  switch (name) {
++    case "add":
++      return addAt(doc, tokens(op.path), needValue(op));
++    case "remove":
++      return removeAt(doc, tokens(op.path));
++    case "replace": {
++      const toks = tokens(op.path);
++      const value = needValue(op);
++      if (toks.length === 0) return value;
++      getAt(doc, toks);
++      return addAt(removeAt(doc, toks), toks, value);
++    }
++    case "move": {
++      const o = op as { from: string; path: string };
++      const from = tokens(o.from);
++      const to = tokens(o.path);
++      const value = getAt(doc, from);
++      if (from.length === to.length && from.every((t, i) => t === to[i])) return doc;
++      if (from.length < to.length && from.every((t, i) => t === to[i])) {
++        throw new Error("cannot move a value into itself");
++      }
++      const moved = clone(value);
++      return addAt(removeAt(doc, from), to, moved);
++    }
++    case "copy": {
++      const o = op as { from: string; path: string };
++      const value = clone(getAt(doc, tokens(o.from)));
++      return addAt(doc, tokens(o.path), value);
++    }
++    case "test": {
++      const value = needValue(op);
++      if (!equal(getAt(doc, tokens(op.path)), value)) throw new Error("test failed");
++      return doc;
++    }
++    default:
++      throw new Error(`unknown op: ${String(name)}`);
++  }
++}
++
++export function applyPatch(document: Json, patch: readonly Operation[]): Json {
++  let doc = clone(document);
++  patch.forEach((op, index) => {
++    try {
++      doc = step(doc, op);
++    } catch (e) {
++      throw new PatchError(e instanceof Error ? e.message : String(e), index);
++    }
++  });
++  return doc;
++}
+diff --git a/tests/patch.test.ts b/tests/patch.test.ts
+new file mode 100644
+index 0000000..9676082
+--- /dev/null
++++ b/tests/patch.test.ts
+@@ -0,0 +1,21 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { applyPatch, PatchError } from "../src/patch.ts";
++
++test("basics", () => {
++  const d = { a: [1, 2], "b/c": { "~": 1 } };
++  const r = applyPatch(d, [
++    { op: "add", path: "/a/-", value: 3 },
++    { op: "replace", path: "/a/0", value: 9 },
++    { op: "move", from: "/b~1c/~0", path: "/a/1" },
++    { op: "copy", from: "/a", path: "/z" },
++    { op: "test", path: "/z", value: [9, 1, 2, 3] },
++  ]);
++  assert.deepEqual(r, { a: [9, 1, 2, 3], "b/c": {}, z: [9, 1, 2, 3] });
++  assert.deepEqual(d, { a: [1, 2], "b/c": { "~": 1 } });
++});
++test("errors", () => {
++  assert.throws(() => applyPatch({ a: 1 }, [{ op: "move", from: "/a", path: "/a/b" }]), (e) => e instanceof PatchError && e.index === 0);
++  assert.throws(() => applyPatch({}, [{ op: "remove", path: "" }]), PatchError);
++  assert.throws(() => applyPatch([1], [{ op: "add", path: "/01", value: 1 }]), PatchError);
++});

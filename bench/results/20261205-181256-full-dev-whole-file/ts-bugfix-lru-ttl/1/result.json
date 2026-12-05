@@ -1,0 +1,27 @@
+{
+  "task": "ts-bugfix-lru-ttl",
+  "repetition": 1,
+  "language": "node",
+  "category": "bugfix",
+  "passed": false,
+  "status": "completed",
+  "problem": null,
+  "hidden_failed": [
+    "tests/lifetime.test.ts::capacity must be a whole number"
+  ],
+  "visible_broken": [],
+  "session_id": "20261205-182155-34db32",
+  "turns": 4,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "approvals": 0,
+  "input_tokens": 8,
+  "output_tokens": 2677,
+  "cache_read_input_tokens": 12254,
+  "cache_creation_input_tokens": 6631,
+  "cost_usd": 0.0445889,
+  "duration_ms": 16912,
+  "compactions": 0,
+  "refused": false,
+  "refusal_category": null
+}

@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text;
 
 using Werkbank.Bench.Running;
+using Werkbank.Core.Llm;
+using Werkbank.Core.Llm.Costs;
 
 namespace Werkbank.Bench.Reporting;
 
@@ -139,12 +141,12 @@ public static class BenchReport
     {
         text.AppendLine("## Konfiguration");
         text.AppendLine();
-        text.AppendLine("| Lauf | Datum | Set | Suite | Modell | Effort | Kompaktierung | SDK | Werkbank | Wiederholungen | Läufe |");
-        text.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|");
+        text.AppendLine("| Lauf | Datum | Set | Suite | Modell | Effort | Kompaktierung | Ablation | SDK | Werkbank | Wiederholungen | Läufe |");
+        text.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var run in runs)
         {
             var info = run.Info;
-            text.AppendLine(Invariant($"| `{info.RunId}` | {info.StartedAt:yyyy-MM-dd} | {Cell(info.Set)} | {Cell(info.Suite)} | {Cell(info.Model)} | {Cell(info.Effort)} | {Cell(info.Compaction)} ab {info.CompactThresholdTokens:N0} Tokens | {Cell(info.SdkVersion)} | {Cell(info.WerkbankCommit is { } commit ? commit[..Math.Min(7, commit.Length)] : "–")} | {info.Repeats} | {run.Results.Count} |"));
+            text.AppendLine(Invariant($"| `{info.RunId}` | {info.StartedAt:yyyy-MM-dd} | {Cell(info.Set)} | {Cell(info.Suite)} | {Cell(info.Model)} | {Cell(info.Effort)} | {Cell(info.Compaction)} ab {info.CompactThresholdTokens:N0} Tokens | {Cell(Ablation(info))} | {Cell(info.SdkVersion)} | {Cell(info.WerkbankCommit is { } commit ? commit[..Math.Min(7, commit.Length)] : "–")} | {info.Repeats} | {run.Results.Count} |"));
         }
 
         text.AppendLine();
@@ -203,13 +205,13 @@ public static class BenchReport
 
     private static void Tokens(StringBuilder text, IReadOnlyList<ReportRun> runs)
     {
-        text.AppendLine("| Lauf | Input Ø | Output Ø | Cache gelesen Ø | Cache geschrieben Ø | Anteil aus dem Cache |");
-        text.AppendLine("|---|---|---|---|---|---|");
+        text.AppendLine("| Lauf | Input Ø | Output Ø | Cache gelesen Ø | Cache geschrieben Ø | Anteil aus dem Cache | Kosten Σ | Kosten Σ ohne Caching (berechnet) |");
+        text.AppendLine("|---|---|---|---|---|---|---|---|");
         foreach (var run in runs)
         {
             var results = run.Results;
             var input = results.Sum(result => result.InputTokens + result.CacheReadInputTokens + result.CacheCreationInputTokens);
-            text.AppendLine(Invariant($"| `{run.Id}` | {results.Average(result => result.InputTokens):N0} | {results.Average(result => result.OutputTokens):N0} | {results.Average(result => result.CacheReadInputTokens):N0} | {results.Average(result => result.CacheCreationInputTokens):N0} | {Percent(input == 0 ? double.NaN : results.Sum(result => result.CacheReadInputTokens) / (double)input)} |"));
+            text.AppendLine(Invariant($"| `{run.Id}` | {results.Average(result => result.InputTokens):N0} | {results.Average(result => result.OutputTokens):N0} | {results.Average(result => result.CacheReadInputTokens):N0} | {results.Average(result => result.CacheCreationInputTokens):N0} | {Percent(input == 0 ? double.NaN : results.Sum(result => result.CacheReadInputTokens) / (double)input)} | {Usd(results.Any(result => result.CostUsd is null) ? null : results.Sum(result => result.CostUsd!.Value))} | {Usd(WithoutCaching(run.Info.Model, results))} |"));
         }
 
         text.AppendLine();
@@ -316,9 +318,37 @@ public static class BenchReport
         Add("Effort", reference.Effort, variant.Effort);
         Add("Kompaktierung", reference.Compaction, variant.Compaction);
         Add("Schwellwert", reference.CompactThresholdTokens, variant.CompactThresholdTokens);
+        Add("Ablation", Ablation(reference), Ablation(variant));
         Add("SDK", reference.SdkVersion, variant.SdkVersion);
         Add("Werkbank", reference.WerkbankCommit?[..Math.Min(7, reference.WerkbankCommit.Length)], variant.WerkbankCommit?[..Math.Min(7, variant.WerkbankCommit.Length)]);
         return differences.Count == 0 ? "gleiche Konfiguration" : string.Join(", ", differences);
+    }
+
+    /// <summary>What an ablation left out: tools and prompt caching; «–» for none.</summary>
+    internal static string Ablation(BenchRunInfo info)
+    {
+        var parts = info.DisabledTools.Select(tool => $"ohne {tool}").ToList();
+        if (!info.PromptCaching)
+        {
+            parts.Add("ohne Caching");
+        }
+
+        return parts.Count == 0 ? "–" : string.Join(", ", parts);
+    }
+
+    /// <summary>
+    /// Plan.md, section 8, evaluation 5: the same tokens with every input token at the base price, as if there were no
+    /// prompt caching; null if the model has no price.
+    /// </summary>
+    internal static decimal? WithoutCaching(string model, IReadOnlyList<TaskRunResult> results)
+    {
+        if (ModelPricing.Default.PriceOf(model) is not { } price)
+        {
+            return null;
+        }
+
+        return results.Sum(result => price.Cost(new TokenUsage(
+            result.InputTokens + result.CacheReadInputTokens + result.CacheCreationInputTokens, result.OutputTokens, 0, 0)));
     }
 
     /// <summary>Escapes a table cell: pipes and line breaks would break the Markdown table.</summary>

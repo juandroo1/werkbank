@@ -51,6 +51,9 @@ public sealed record ModelRequest
     /// <summary>Server-side fallback on a refusal; always off in the bench.</summary>
     public bool RefusalFallback { get; init; }
 
+    /// <summary>Cache breakpoints on the system prompt and the last message (plan.md, section 5).</summary>
+    public bool PromptCaching { get; init; } = true;
+
     /// <summary>Server-side compaction (backend <c>api</c>); null for none (plan.md, section 5).</summary>
     public ServerCompaction? ServerCompaction { get; init; }
 }

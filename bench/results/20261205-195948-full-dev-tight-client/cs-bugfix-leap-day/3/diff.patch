@@ -1,0 +1,36 @@
+diff --git a/src/People/AgeCalculator.cs b/src/People/AgeCalculator.cs
+index de1aafd..033d817 100755
+--- a/src/People/AgeCalculator.cs
++++ b/src/People/AgeCalculator.cs
+@@ -12,7 +12,7 @@ public static class AgeCalculator
+         }
+ 
+         var age = date.Year - birthDate.Year;
+-        if (date.DayOfYear < birthDate.DayOfYear)
++        if (date < BirthdayInYear(birthDate, date.Year))
+         {
+             age--;
+         }
+@@ -20,6 +20,12 @@ public static class AgeCalculator
+         return age;
+     }
+ 
++    private static DateOnly BirthdayInYear(DateOnly birthDate, int year)
++    {
++        var day = birthDate.Month == 2 && birthDate.Day == 29 && !DateTime.IsLeapYear(year) ? 28 : birthDate.Day;
++        return new DateOnly(year, birthDate.Month, day);
++    }
++
+     /// <summary>The next birthday on or after <paramref name="from"/>.</summary>
+     public static DateOnly NextBirthday(DateOnly birthDate, DateOnly from)
+     {
+@@ -28,7 +34,7 @@ public static class AgeCalculator
+             throw new ArgumentOutOfRangeException(nameof(from), "The date is before the birth date.");
+         }
+ 
+-        var birthday = new DateOnly(from.Year, birthDate.Month, birthDate.Day);
+-        return birthday >= from ? birthday : birthday.AddYears(1);
++        var birthday = BirthdayInYear(birthDate, from.Year);
++        return birthday >= from ? birthday : BirthdayInYear(birthDate, from.Year + 1);
+     }
+ }

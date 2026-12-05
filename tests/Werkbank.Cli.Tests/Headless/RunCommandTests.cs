@@ -369,6 +369,42 @@ public sealed class RunCommandTests : IDisposable
         Assert.Equal(["Mach es", "Fertig."], saved.Messages.Where(message => message.Role != ChatRole.System).Select(Text));
     }
 
+    [Fact]
+    public async Task An_ablation_leaves_out_tools_and_prompt_caching_everywhere()
+    {
+        session.Environment["WERKBANK_DISABLED_TOOLS"] = "edit_file,todo_write";
+        session.Environment["WERKBANK_PROMPT_CACHING"] = "false";
+        var replay = session.Replay(
+            ToolCall("toolu_1", "write_file", new { path = "neu.txt", content = "hallo\n" }),
+            Answer("Fertig."));
+
+        Assert.Equal(ExitCodes.Ok, await Run("--mode", "auto"));
+
+        var request = replay.Requests[0];
+        Assert.Equal(["read_file", "list_files", "search", "write_file", "run_command"], request.Tools.Select(tool => tool.Name));
+        Assert.False(request.PromptCaching);
+        Assert.DoesNotContain("edit_file", request.System, StringComparison.Ordinal);
+        Assert.DoesNotContain("todo_write", request.System, StringComparison.Ordinal);
+        Assert.All(request.Tools, tool => Assert.DoesNotContain("edit_file", tool.Description, StringComparison.Ordinal));
+        var header = session.Store.Load(Result().SessionId!).Header;
+        Assert.False(header.PromptCaching);
+        Assert.Equal(request.Tools.Select(tool => tool.Name), header.Tools.Select(tool => tool.Name));
+        Assert.Equal("hallo\n", File.ReadAllText(Path.Join(session.Workspace, "neu.txt")));
+    }
+
+    [Fact]
+    public async Task Without_an_ablation_all_tools_and_prompt_caching_are_there()
+    {
+        var replay = session.Replay(Answer("Fertig."));
+
+        Assert.Equal(ExitCodes.Ok, await Run("--mode", "auto"));
+
+        var request = replay.Requests[0];
+        Assert.Equal(["read_file", "list_files", "search", "edit_file", "write_file", "run_command", "todo_write"], request.Tools.Select(tool => tool.Name));
+        Assert.True(request.PromptCaching);
+        Assert.True(session.Store.Load(Result().SessionId!).Header.PromptCaching);
+    }
+
     private Task<int> Run(params string[] options) =>
         session.RunAsync(["run", "--task", "Mach es", "--workspace", session.Workspace, "--json", .. options]);
 

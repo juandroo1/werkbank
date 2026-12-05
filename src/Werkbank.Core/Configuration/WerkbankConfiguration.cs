@@ -21,6 +21,9 @@ public static class WerkbankConfiguration
 {
     public const string SolutionFileName = "Werkbank.slnx";
 
+    /// <summary>The tools an ablation may leave out (plan.md, section 8): the edit tool and the planning tool.</summary>
+    public static IReadOnlyList<string> AblationTools { get; } = ["edit_file", "todo_write"];
+
     /// <summary>Settings of the running process.</summary>
     public static ConfigurationResult FromProcess()
     {
@@ -86,6 +89,8 @@ public static class WerkbankConfiguration
             RefusalFallback = reader.Choice("WERKBANK_REFUSAL_FALLBACK", true, Booleans),
             WorkspaceMaxMb = reader.PositiveInt("WERKBANK_WORKSPACE_MAX_MB", 2048),
             ModelPrices = reader.Value("WERKBANK_MODEL_PRICES"),
+            DisabledTools = reader.ToolList("WERKBANK_DISABLED_TOOLS", AblationTools),
+            PromptCaching = reader.Choice("WERKBANK_PROMPT_CACHING", true, Booleans),
             BenchRepeats = reader.PositiveInt("BENCH_REPEATS", 3),
             BenchWorkDir = reader.Value("BENCH_WORK_DIR"),
         };
@@ -192,6 +197,25 @@ public static class WerkbankConfiguration
 
             Errors.Add($"{key}: «{value}» ist ungültig (erlaubt: {string.Join(", ", allowed.Keys)}).");
             return fallback;
+        }
+
+        /// <summary>Comma-separated names, each one of <paramref name="allowed"/>; empty means none.</summary>
+        public IReadOnlySet<string> ToolList(string key, IReadOnlyList<string> allowed)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var name in (Value(key) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (allowed.Contains(name, StringComparer.Ordinal))
+                {
+                    names.Add(name);
+                }
+                else
+                {
+                    Errors.Add($"{key}: «{name}» lässt sich nicht ausschalten (erlaubt: {string.Join(", ", allowed)}).");
+                }
+            }
+
+            return names.Count == 0 ? WerkbankSettings.NoTools : names;
         }
 
         public int PositiveInt(string key, int fallback)

@@ -85,6 +85,9 @@ public sealed class ModelPricing
         return (result, errors);
     }
 
+    /// <summary>The base price of a model (without a price tier for long prompts), or null if it has none.</summary>
+    public ModelPrice? PriceOf(string model) => prices.TryGetValue(model, out var entry) ? entry.Price : null;
+
     /// <summary>Cost in USD, or null if the model has no price.</summary>
     public decimal? Cost(string model, TokenUsage usage)
     {

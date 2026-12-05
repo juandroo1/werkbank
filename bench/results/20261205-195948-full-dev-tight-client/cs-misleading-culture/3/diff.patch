@@ -1,0 +1,154 @@
+diff --git a/src/Treasury/BankStatement.cs b/src/Treasury/BankStatement.cs
+index c9b5f33..aeff2f9 100755
+--- a/src/Treasury/BankStatement.cs
++++ b/src/Treasury/BankStatement.cs
+@@ -1,4 +1,6 @@
+ using System.Globalization;
++using System.Text;
++using System.Text.RegularExpressions;
+ 
+ namespace Treasury;
+ 
+@@ -20,11 +22,30 @@ public sealed record Booking(DateOnly Date, string Text, decimal Amount);
+ /// </summary>
+ public static class BankStatement
+ {
++    private static readonly Regex ModernAmount = new(@"^-?(\d+|\d{1,3}(['’]\d{3})+)(\.\d+)?$");
++    private static readonly Regex LegacyAmount = new(@"^-?(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$");
++
+     public static List<Booking> Parse(string content)
+     {
+         ArgumentNullException.ThrowIfNull(content);
+         var bookings = new List<Booking>();
+-        var lines = content.Replace("\r\n", "\n").Split('\n');
++        var lines = content.TrimStart('\uFEFF').Replace("\r\n", "\n").Split('\n');
++        var header = lines[0].Trim();
++        bool modern;
++        if (header == "date;text;amount")
++        {
++            modern = true;
++        }
++        else if (header == "Datum;Text;Betrag")
++        {
++            modern = false;
++        }
++        else
++        {
++            throw new FormatException($"Unknown header: {header}");
++        }
++
++        const NumberStyles Styles = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+         foreach (var line in lines.Skip(1))
+         {
+             if (line.Trim().Length == 0)
+@@ -32,19 +53,91 @@ public static class BankStatement
+                 continue;
+             }
+ 
+-            var fields = line.Split(';');
+-            if (fields.Length != 3)
++            var fields = SplitFields(line);
++            if (fields.Count != 3)
+             {
+                 throw new FormatException($"Expected three fields: {line}");
+             }
+ 
+-            var date = DateOnly.TryParseExact(fields[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso)
+-                ? iso
+-                : DateOnly.ParseExact(fields[0], "dd.MM.yyyy", CultureInfo.InvariantCulture);
+-            var amount = decimal.Parse(fields[2].Replace("'", "").Replace("’", ""), NumberStyles.Number, CultureInfo.InvariantCulture);
++            var dateText = fields[0].Trim();
++            var amountText = fields[2].Trim();
++            DateOnly date;
++            decimal amount;
++            if (modern)
++            {
++                if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date)
++                    || !ModernAmount.IsMatch(amountText))
++                {
++                    throw new FormatException($"Invalid line: {line}");
++                }
++
++                amount = decimal.Parse(amountText.Replace("'", "").Replace("’", ""), Styles, CultureInfo.InvariantCulture);
++            }
++            else
++            {
++                if (!DateOnly.TryParseExact(dateText, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out date)
++                    || !LegacyAmount.IsMatch(amountText))
++                {
++                    throw new FormatException($"Invalid line: {line}");
++                }
++
++                amount = decimal.Parse(amountText.Replace(".", "").Replace(',', '.'), Styles, CultureInfo.InvariantCulture);
++            }
++
+             bookings.Add(new Booking(date, fields[1], amount));
+         }
+ 
+         return bookings;
+     }
++
++    private static List<string> SplitFields(string line)
++    {
++        var fields = new List<string>();
++        var sb = new StringBuilder();
++        var inQuotes = false;
++        for (var i = 0; i < line.Length; i++)
++        {
++            var c = line[i];
++            if (inQuotes)
++            {
++                if (c == '"')
++                {
++                    if (i + 1 < line.Length && line[i + 1] == '"')
++                    {
++                        sb.Append('"');
++                        i++;
++                    }
++                    else
++                    {
++                        inQuotes = false;
++                    }
++                }
++                else
++                {
++                    sb.Append(c);
++                }
++            }
++            else if (c == '"')
++            {
++                inQuotes = true;
++            }
++            else if (c == ';')
++            {
++                fields.Add(sb.ToString());
++                sb.Clear();
++            }
++            else
++            {
++                sb.Append(c);
++            }
++        }
++
++        if (inQuotes)
++        {
++            throw new FormatException($"Unterminated quote: {line}");
++        }
++
++        fields.Add(sb.ToString());
++        return fields;
++    }
+ }
+diff --git a/src/Treasury/FeeSummary.cs b/src/Treasury/FeeSummary.cs
+index 598f64a..4de2666 100755
+--- a/src/Treasury/FeeSummary.cs
++++ b/src/Treasury/FeeSummary.cs
+@@ -18,7 +18,7 @@ public static class FeeSummary
+     public static decimal AverageFee(IEnumerable<Booking> bookings)
+     {
+         var fees = bookings.Where(IsFee).Select(booking => booking.Amount).ToList();
+-        // FIXME: the totals for 2024 do not match the bank. Is ToEven the problem? The bank surely rounds half up.
++        // Banker's rounding is documented behaviour and stays.
+         return fees.Count == 0 ? 0m : Math.Round(fees.Average(), 2, MidpointRounding.ToEven);
+     }
+ 

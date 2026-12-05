@@ -1,0 +1,143 @@
+diff --git a/src/Catalog/Paging.cs b/src/Catalog/Paging.cs
+new file mode 100755
+index 0000000..0fb6f0e
+--- /dev/null
++++ b/src/Catalog/Paging.cs
+@@ -0,0 +1,45 @@
++namespace Catalog;
++
++/// <summary>One page of a larger result list.</summary>
++public sealed record Page<T>(
++    IReadOnlyList<T> Items,
++    int PageNumber,
++    int PageSize,
++    int TotalItems,
++    int TotalPages)
++{
++    public bool HasPrevious => PageNumber > 1;
++
++    public bool HasNext => PageNumber < TotalPages;
++}
++
++public static class Paging
++{
++    public const int MaxPageSize = 100;
++
++    /// <summary>Returns the requested page (1-based). The source is enumerated exactly once.</summary>
++    public static Page<T> Paginate<T>(this IEnumerable<T> source, int pageNumber, int pageSize)
++    {
++        ArgumentNullException.ThrowIfNull(source);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);
++        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
++        ArgumentOutOfRangeException.ThrowIfGreaterThan(pageSize, MaxPageSize);
++
++        long start = (long)(pageNumber - 1) * pageSize;
++        var items = new List<T>();
++        long total = 0;
++
++        foreach (var item in source)
++        {
++            if (total >= start && items.Count < pageSize)
++            {
++                items.Add(item);
++            }
++            total++;
++        }
++
++        int totalItems = checked((int)total);
++        int totalPages = totalItems / pageSize + (totalItems % pageSize > 0 ? 1 : 0);
++        return new Page<T>(items, pageNumber, pageSize, totalItems, totalPages);
++    }
++}
+diff --git a/tests/Catalog.Tests/PagingTests.cs b/tests/Catalog.Tests/PagingTests.cs
+new file mode 100755
+index 0000000..b525c98
+--- /dev/null
++++ b/tests/Catalog.Tests/PagingTests.cs
+@@ -0,0 +1,86 @@
++using Xunit;
++
++namespace Catalog.Tests;
++
++public class PagingTests
++{
++    private static IEnumerable<int> Once(int count)
++    {
++        for (var i = 1; i <= count; i++) yield return i;
++    }
++
++    [Fact]
++    public void Middle_page()
++    {
++        var page = Once(25).Paginate(2, 10);
++        Assert.Equal(Enumerable.Range(11, 10), page.Items);
++        Assert.Equal(25, page.TotalItems);
++        Assert.Equal(3, page.TotalPages);
++        Assert.True(page.HasPrevious);
++        Assert.True(page.HasNext);
++    }
++
++    [Fact]
++    public void Last_page_is_partial()
++    {
++        var page = Once(25).Paginate(3, 10);
++        Assert.Equal(5, page.Items.Count);
++        Assert.False(page.HasNext);
++    }
++
++    [Fact]
++    public void Page_after_last_is_empty_with_correct_totals()
++    {
++        var page = Once(25).Paginate(9, 10);
++        Assert.Empty(page.Items);
++        Assert.Equal(25, page.TotalItems);
++        Assert.Equal(3, page.TotalPages);
++        Assert.False(page.HasNext);
++        Assert.True(page.HasPrevious);
++    }
++
++    [Fact]
++    public void Empty_source()
++    {
++        var page = Array.Empty<int>().Paginate(1, 10);
++        Assert.Equal(0, page.TotalPages);
++        Assert.False(page.HasNext);
++        Assert.False(page.HasPrevious);
++    }
++
++    [Fact]
++    public void Exact_multiple()
++    {
++        Assert.Equal(2, Once(20).Paginate(1, 10).TotalPages);
++    }
++
++    [Theory]
++    [InlineData(0, 10)]
++    [InlineData(-1, 10)]
++    [InlineData(1, 0)]
++    [InlineData(1, 101)]
++    public void Invalid_arguments(int number, int size)
++    {
++        Assert.Throws<ArgumentOutOfRangeException>(() => Once(3).Paginate(number, size));
++    }
++
++    [Fact]
++    public void Null_source()
++    {
++        Assert.Throws<ArgumentNullException>(() => ((IEnumerable<int>)null!).Paginate(1, 10));
++    }
++
++    [Fact]
++    public void Enumerates_once()
++    {
++        var count = 0;
++        IEnumerable<int> Source()
++        {
++            count++;
++            yield return 1;
++            yield return 2;
++        }
++        Source().Paginate(1, 1);
++        Assert.Equal(1, count);
++    }
++}

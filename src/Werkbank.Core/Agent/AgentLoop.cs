@@ -55,6 +55,9 @@ public sealed record AgentOptions
 
     /// <summary>The current todo list for the summary of a compaction; null or empty for none.</summary>
     public Func<string?>? TodoState { get; init; }
+
+    /// <summary>Cache breakpoints in every request; off only for the control run of the caching evaluation.</summary>
+    public bool PromptCaching { get; init; } = true;
 }
 
 /// <param name="Mode">client, server or off.</param>
@@ -610,6 +613,7 @@ public sealed class AgentLoop
             Messages = messages,
             Effort = options.Effort,
             RefusalFallback = options.RefusalFallback,
+            PromptCaching = options.PromptCaching,
             ServerCompaction = options.Compaction.Mode == CompactionMode.Server
                 ? new ServerCompaction(options.Compaction.ThresholdTokens, CompactPrompt)
                 : null,

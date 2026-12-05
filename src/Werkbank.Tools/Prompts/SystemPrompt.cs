@@ -10,7 +10,11 @@ namespace Werkbank.Tools.Prompts;
 /// <param name="Language">Language of the project, e.g. <c>.NET (C#)</c>.</param>
 /// <param name="SandboxImage">Image of the sandbox, e.g. <c>werkbank/sandbox-dotnet:3</c>.</param>
 /// <param name="NetworkAllowed">The sandbox has network (spec AK-3.3).</param>
-public sealed record SystemPromptEnvironment(DateOnly Date, string Language, string SandboxImage, bool NetworkAllowed);
+public sealed record SystemPromptEnvironment(DateOnly Date, string Language, string SandboxImage, bool NetworkAllowed)
+{
+    /// <summary>Tools an ablation leaves out; the prompt then does not mention them (plan.md, section 8).</summary>
+    public IReadOnlySet<string> DisabledTools { get; init; } = PromptVariants.None;
+}
 
 /// <summary>The system prompt with the warnings for the person while building it.</summary>
 public sealed record BuiltSystemPrompt(string Text, IReadOnlyList<string> Warnings);
@@ -25,7 +29,11 @@ public static class SystemPrompt
     public const string AgentsFile = "AGENTS.md";
     public const int MaxAgentsLength = 20_000;
 
-    public static string Base { get; } = Load();
+    /// <summary><c>prompts/system.md</c> with all tools.</summary>
+    public static string Base { get; } = PromptVariants.Render(Load(), PromptVariants.None);
+
+    /// <summary><c>prompts/system.md</c> without the lines about the left-out tools.</summary>
+    public static string BaseWithout(IReadOnlySet<string> disabledTools) => PromptVariants.Render(Load(), disabledTools);
 
     /// <param name="environment">The session section.</param>
     /// <param name="workspace">The guard of the workspace; <c>AGENTS.md</c> is read through it.</param>
@@ -35,7 +43,7 @@ public static class SystemPrompt
         ArgumentNullException.ThrowIfNull(workspace);
 
         var warnings = new List<string>();
-        var text = new StringBuilder(Base).Append("\n\n");
+        var text = new StringBuilder(BaseWithout(environment.DisabledTools)).Append("\n\n");
         text.Append("# Session\n");
         text.Append(CultureInfo.InvariantCulture, $"- Date: {environment.Date:yyyy-MM-dd}\n");
         text.Append(CultureInfo.InvariantCulture, $"- Project: {environment.Language}, sandbox image {environment.SandboxImage}\n");

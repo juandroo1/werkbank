@@ -100,6 +100,7 @@ public sealed class SessionStore
                 Tools = tools,
                 NetworkAllowed = networkAllowed,
                 SandboxImage = sandboxImage,
+                PromptCaching = options.PromptCaching,
             });
             return writer;
         }

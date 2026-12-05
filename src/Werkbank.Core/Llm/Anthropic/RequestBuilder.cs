@@ -19,18 +19,25 @@ internal static class RequestBuilder
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        // Prompt caching (plan.md, section 5): a breakpoint on the system block caches tools and system prompt, the
+        // automatic one at request level follows the growing history. Both 5 minutes. Without caching (control run of
+        // the caching evaluation, plan.md, section 8) neither is set.
+        var system = new JsonObject { ["type"] = "text", ["text"] = request.System };
         var body = new JsonObject
         {
             ["model"] = request.Model,
             ["max_tokens"] = request.MaxTokens,
-            // Prompt caching (plan.md, section 5): a breakpoint on the system block caches tools and system prompt, the
-            // automatic one at request level follows the growing history. Both 5 minutes.
-            ["system"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = request.System, ["cache_control"] = Ephemeral() }),
-            ["cache_control"] = Ephemeral(),
-            ["messages"] = new JsonArray([.. request.Messages.Select(Message)]),
-            ["thinking"] = new JsonObject { ["type"] = "adaptive", ["display"] = "summarized" },
-            ["output_config"] = new JsonObject { ["effort"] = EffortName(request.Effort) },
+            ["system"] = new JsonArray(system),
         };
+        if (request.PromptCaching)
+        {
+            system["cache_control"] = Ephemeral();
+            body["cache_control"] = Ephemeral();
+        }
+
+        body["messages"] = new JsonArray([.. request.Messages.Select(Message)]);
+        body["thinking"] = new JsonObject { ["type"] = "adaptive", ["display"] = "summarized" };
+        body["output_config"] = new JsonObject { ["effort"] = EffortName(request.Effort) };
 
         if (request.Tools.Count > 0)
         {

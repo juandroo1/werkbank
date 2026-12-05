@@ -1,0 +1,31 @@
+diff --git a/iban.py b/iban.py
+index 1002fb0..2050939 100755
+--- a/iban.py
++++ b/iban.py
+@@ -13,7 +13,7 @@ def _checksum_ok(iban: str) -> bool:
+ 
+ def is_valid_iban(raw: str) -> bool:
+     """True if `raw` is a valid Swiss IBAN."""
+-    iban = raw.strip()
++    iban = _normalize(raw)
+     if len(iban) != LENGTH or not iban.startswith(COUNTRY):
+         return False
+     if not (iban.isascii() and iban.isalnum()):
+@@ -21,8 +21,16 @@ def is_valid_iban(raw: str) -> bool:
+     return _checksum_ok(iban)
+ 
+ 
++def _normalize(raw: str) -> str:
++    stripped = "".join(raw.split())
++    if not stripped.isascii():
++        return ""  # non-ASCII characters are never valid; avoid upper() mapping them (e.g. ß -> SS)
++    return stripped.upper()
++
++
+ def format_iban(raw: str) -> str:
+     """The IBAN in groups of four, as printed on payment slips."""
+     if not is_valid_iban(raw):
+         raise ValueError(f"not a valid Swiss IBAN: {raw!r}")
+-    return " ".join(raw[i : i + 4] for i in range(0, len(raw), 4))
++    iban = _normalize(raw)
++    return " ".join(iban[i : i + 4] for i in range(0, len(iban), 4))

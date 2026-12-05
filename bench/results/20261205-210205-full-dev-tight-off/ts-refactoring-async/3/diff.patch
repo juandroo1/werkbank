@@ -1,0 +1,149 @@
+diff --git a/src/network.ts b/src/network.ts
+index 24d45be..32b3827 100755
+--- a/src/network.ts
++++ b/src/network.ts
+@@ -1,5 +1,6 @@
++import { fromCallbackSource } from "./source.ts";
+ import { parseCsv } from "./csv.ts";
+-import type { Callback, CallbackSource } from "./source.ts";
++import type { Callback, CallbackSource, Source } from "./source.ts";
+ 
+ export interface Stop {
+   id: string;
+@@ -22,68 +23,43 @@ export interface Network {
+  * Loads the network: `stops.csv` (id;name), `lines.csv` (id;name) and for each line `line-<id>.csv` (stop), the
+  * stops of the line in order. Every stop of a line must be in `stops.csv`.
+  */
+-export function loadNetwork(source: CallbackSource, done: Callback<Network>): void {
+-  source.read("stops.csv", (error, stopsText) => {
+-    if (error) {
+-      done(error);
+-      return;
++export async function loadNetworkAsync(source: Source): Promise<Network> {
++  const stopsText = await source.read("stops.csv");
++  const stops = new Map<string, Stop>();
++  for (const row of parseCsv(stopsText, "stops.csv", ["id", "name"])) {
++    if (stops.has(row.id)) {
++      throw new Error(`stops.csv: duplicate stop ${row.id}`);
+     }
+-    let stops: Map<string, Stop>;
+-    try {
+-      stops = new Map();
+-      for (const row of parseCsv(stopsText ?? "", "stops.csv", ["id", "name"])) {
+-        if (stops.has(row.id)) {
+-          throw new Error(`stops.csv: duplicate stop ${row.id}`);
++    stops.set(row.id, { id: row.id, name: row.name });
++  }
++  const linesText = await source.read("lines.csv");
++  const rows = parseCsv(linesText, "lines.csv", ["id", "name"]);
++  const results = await Promise.allSettled(
++    rows.map(async (row): Promise<Line> => {
++      const file = `line-${row.id}.csv`;
++      const text = await source.read(file);
++      const ids = parseCsv(text, file, ["stop"]).map((stopRow) => stopRow.stop);
++      for (const id of ids) {
++        if (!stops.has(id)) {
++          throw new Error(`${file}: unknown stop ${id}`);
+         }
+-        stops.set(row.id, { id: row.id, name: row.name });
+       }
+-    } catch (parseError) {
+-      done(parseError as Error);
+-      return;
++      return { id: row.id, name: row.name, stops: ids };
++    }),
++  );
++  const lines: Line[] = [];
++  for (const result of results) {
++    if (result.status === "rejected") {
++      throw result.reason;
+     }
+-    source.read("lines.csv", (error, linesText) => {
+-      if (error) {
+-        done(error);
+-        return;
+-      }
+-      let rows: Record<string, string>[];
+-      try {
+-        rows = parseCsv(linesText ?? "", "lines.csv", ["id", "name"]);
+-      } catch (parseError) {
+-        done(parseError as Error);
+-        return;
+-      }
+-      const lines: Line[] = [];
+-      const next = (index: number): void => {
+-        if (index === rows.length) {
+-          done(null, { stops, lines });
+-          return;
+-        }
+-        const row = rows[index];
+-        const file = `line-${row.id}.csv`;
+-        source.read(file, (error, text) => {
+-          if (error) {
+-            done(error);
+-            return;
+-          }
+-          let line: Line;
+-          try {
+-            const ids = parseCsv(text ?? "", file, ["stop"]).map((stopRow) => stopRow.stop);
+-            for (const id of ids) {
+-              if (!stops.has(id)) {
+-                throw new Error(`${file}: unknown stop ${id}`);
+-              }
+-            }
+-            line = { id: row.id, name: row.name, stops: ids };
+-          } catch (parseError) {
+-            done(parseError as Error);
+-            return;
+-          }
+-          lines.push(line);
+-          next(index + 1);
+-        });
+-      };
+-      next(0);
+-    });
+-  });
++    lines.push(result.value);
++  }
++  return { stops, lines };
++}
++
++export function loadNetwork(source: CallbackSource, done: Callback<Network>): void {
++  loadNetworkAsync(fromCallbackSource(source)).then(
++    (network) => done(null, network),
++    (error) => done(error as Error),
++  );
+ }
+diff --git a/src/source.ts b/src/source.ts
+index 7709f71..5dd5f14 100755
+--- a/src/source.ts
++++ b/src/source.ts
+@@ -5,3 +5,28 @@ export type Callback<T> = (error: Error | null, value?: T) => void;
+ export interface CallbackSource {
+   read(name: string, done: Callback<string>): void;
+ }
++
++/** Promise-based source. */
++export interface Source {
++  read(name: string): Promise<string>;
++}
++
++export function fromCallbackSource(source: CallbackSource): Source {
++  return {
++    read(name: string): Promise<string> {
++      return new Promise<string>((resolve, reject) => {
++        try {
++          source.read(name, (error, value) => {
++            if (error) {
++              reject(error);
++            } else {
++              resolve(value ?? "");
++            }
++          });
++        } catch (thrown) {
++          reject(thrown);
++        }
++      });
++    },
++  };
++}

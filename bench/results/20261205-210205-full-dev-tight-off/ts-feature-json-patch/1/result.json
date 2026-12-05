@@ -1,0 +1,27 @@
+{
+  "task": "ts-feature-json-patch",
+  "repetition": 1,
+  "language": "node",
+  "category": "feature",
+  "passed": false,
+  "status": "completed",
+  "problem": null,
+  "hidden_failed": [
+    "tests/patch.test.ts::RFC 6902 A.14, A.15: escaping and types"
+  ],
+  "visible_broken": [],
+  "session_id": "20261205-211612-a14ce0",
+  "turns": 3,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "approvals": 0,
+  "input_tokens": 6,
+  "output_tokens": 3224,
+  "cache_read_input_tokens": 11980,
+  "cache_creation_input_tokens": 4724,
+  "cost_usd": 0.0452600,
+  "duration_ms": 23004,
+  "compactions": 0,
+  "refused": false,
+  "refusal_category": null
+}

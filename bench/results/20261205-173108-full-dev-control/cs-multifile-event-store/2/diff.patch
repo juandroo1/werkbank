@@ -1,0 +1,110 @@
+diff --git a/src/Reservations/CourtSchedule.cs b/src/Reservations/CourtSchedule.cs
+index e2c8a77..407668c 100755
+--- a/src/Reservations/CourtSchedule.cs
++++ b/src/Reservations/CourtSchedule.cs
+@@ -29,9 +29,9 @@ public sealed class CourtSchedule
+     private CourtSchedule(Snapshot snapshot)
+     {
+         Position = snapshot.Position;
+-        _slots = snapshot.Slots;
+-        _bookings = snapshot.Bookings;
+-        _rejected = snapshot.Rejected;
++        _slots = new Dictionary<Slot, Guid>(snapshot.Slots);
++        _bookings = new Dictionary<Guid, (string Member, Slot Slot)>(snapshot.Bookings);
++        _rejected = [.. snapshot.Rejected];
+     }
+ 
+     public long Position { get; private set; }
+@@ -47,6 +47,16 @@ public sealed class CourtSchedule
+ 
+     public void Apply(StoredEvent stored)
+     {
++        if (stored.Position <= Position)
++        {
++            return;
++        }
++
++        if (stored.Position > Position + 1)
++        {
++            throw new InvalidOperationException($"Event {Position + 1} is missing; got {stored.Position}");
++        }
++
+         switch (stored.Data)
+         {
+             case CourtBooked booked:
+@@ -82,7 +92,11 @@ public sealed class CourtSchedule
+         Position = stored.Position;
+     }
+ 
+-    public Snapshot TakeSnapshot() => new(Position, _slots, _bookings, _rejected);
++    public Snapshot TakeSnapshot() => new(
++        Position,
++        new Dictionary<Slot, Guid>(_slots),
++        new Dictionary<Guid, (string Member, Slot Slot)>(_bookings),
++        [.. _rejected]);
+ 
+     /// <summary>
+     /// Restores the schedule from a snapshot and applies the events that came after it. A snapshot whose position is
+@@ -90,9 +104,13 @@ public sealed class CourtSchedule
+     /// </summary>
+     public static CourtSchedule Rebuild(EventStore store, Snapshot? snapshot)
+     {
++        if (snapshot is not null && snapshot.Position > store.LastPosition)
++        {
++            throw new InvalidOperationException("Snapshot is beyond the end of the store");
++        }
++
+         var schedule = snapshot is null ? new CourtSchedule() : new CourtSchedule(snapshot);
+-        // Start one event early: the event at the snapshot position may have been stored after the snapshot was taken.
+-        foreach (var stored in store.ReadAll(Math.Max(0, schedule.Position - 1)))
++        foreach (var stored in store.ReadAll(schedule.Position))
+         {
+             schedule.Apply(stored);
+         }
+diff --git a/src/Reservations/EventStore.cs b/src/Reservations/EventStore.cs
+index 5a20947..9fafc68 100755
+--- a/src/Reservations/EventStore.cs
++++ b/src/Reservations/EventStore.cs
+@@ -18,17 +18,25 @@ public sealed class EventStore
+     /// </summary>
+     public int Append(Guid streamId, int expectedVersion, params IEvent[] events)
+     {
+-        if (!_streams.TryGetValue(streamId, out var stream))
++        ArgumentNullException.ThrowIfNull(events);
++        ArgumentOutOfRangeException.ThrowIfNegative(expectedVersion);
++        if (events.Length == 0)
+         {
+-            stream = [];
+-            _streams[streamId] = stream;
++            throw new ArgumentException("No events to append", nameof(events));
+         }
+ 
++        var exists = _streams.TryGetValue(streamId, out var stream);
++        stream ??= [];
+         if (stream.Count != expectedVersion)
+         {
+             throw new ConcurrencyException($"Stream {streamId} is at version {stream.Count}, not {expectedVersion}");
+         }
+ 
++        if (!exists)
++        {
++            _streams[streamId] = stream;
++        }
++
+         foreach (var data in events)
+         {
+             stream.Add(new StoredEvent(++_position, streamId, stream.Count + 1, data));
+@@ -37,10 +45,12 @@ public sealed class EventStore
+         return stream.Count;
+     }
+ 
++    public long LastPosition => _position;
++
+     public IReadOnlyList<StoredEvent> ReadStream(Guid streamId) =>
+         _streams.TryGetValue(streamId, out var stream) ? [.. stream] : [];
+ 
+     /// <summary>All events with a position greater than <paramref name="afterPosition"/>, in the order they were appended.</summary>
+     public IReadOnlyList<StoredEvent> ReadAll(long afterPosition = 0) =>
+-        [.. _streams.Values.SelectMany(stream => stream).Where(stored => stored.Position > afterPosition)];
++        [.. _streams.Values.SelectMany(stream => stream).Where(stored => stored.Position > afterPosition).OrderBy(stored => stored.Position)];
+ }

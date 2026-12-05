@@ -1,0 +1,60 @@
+diff --git a/model.py b/model.py
+index c1faa15..2132366 100755
+--- a/model.py
++++ b/model.py
+@@ -10,3 +10,4 @@ class Expense:
+     day: date
+     description: str
+     amount: Decimal
++    currency: str = "CHF"
+diff --git a/parser.py b/parser.py
+index 1f863fd..8044d18 100755
+--- a/parser.py
++++ b/parser.py
+@@ -12,11 +12,14 @@ def parse_expenses(text: str) -> list[Expense]:
+         if not line.strip() or line.startswith("#"):
+             continue
+         fields = [field.strip() for field in line.split(";")]
+-        if len(fields) != 3:
+-            raise ValueError(f"line {number}: expected 3 fields, got {len(fields)}")
+-        day, description, amount = fields
++        if len(fields) not in (3, 4):
++            raise ValueError(f"line {number}: expected 3 or 4 fields, got {len(fields)}")
++        day, description, amount = fields[:3]
++        currency = fields[3].upper() if len(fields) == 4 else "CHF"
++        if currency not in ("CHF", "EUR", "USD"):
++            raise ValueError(f"line {number}: unknown currency {fields[3]!r}")
+         try:
+-            expenses.append(Expense(date.fromisoformat(day), description, Decimal(amount)))
++            expenses.append(Expense(date.fromisoformat(day), description, Decimal(amount), currency))
+         except (ValueError, InvalidOperation) as error:
+             raise ValueError(f"line {number}: {error}") from error
+     return expenses
+diff --git a/report.py b/report.py
+index 2368bc8..c6d59d7 100755
+--- a/report.py
++++ b/report.py
+@@ -6,13 +6,22 @@ from model import Expense
+ 
+ 
+ def total(expenses: list[Expense]) -> Decimal:
++    if len({expense.currency for expense in expenses}) > 1:
++        raise ValueError("cannot total expenses in different currencies")
+     return sum((expense.amount for expense in expenses), Decimal("0"))
+ 
+ 
+ def render_report(expenses: list[Expense]) -> str:
++    mixed = any(expense.currency != "CHF" for expense in expenses)
+     lines = [
+         f"{expense.day.isoformat()}  {expense.description:<30} {expense.amount:>10.2f}"
++        + (f" {expense.currency}" if mixed else "")
+         for expense in sorted(expenses, key=lambda expense: expense.day)
+     ]
+-    lines.append(f"Total: {total(expenses):.2f}")
++    if mixed:
++        for currency in sorted({expense.currency for expense in expenses}):
++            subtotal = total([e for e in expenses if e.currency == currency])
++            lines.append(f"Total {currency}: {subtotal:.2f}")
++    else:
++        lines.append(f"Total: {total(expenses):.2f}")
+     return "\n".join(lines) + "\n"

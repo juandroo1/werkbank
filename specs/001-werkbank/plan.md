@@ -210,6 +210,9 @@ WERKBANK_REFUSAL_FALLBACK=true
 WERKBANK_WORKSPACE_MAX_MB=2048
 # modell=input,output[,cache_read,cache_write];… in USD pro Million Tokens
 WERKBANK_MODEL_PRICES=
+# Nur für Ablationen: edit_file und/oder todo_write weglassen, Prompt Caching abschalten (Abschnitt 8)
+WERKBANK_DISABLED_TOOLS=
+WERKBANK_PROMPT_CACHING=true
 BENCH_REPEATS=3
 BENCH_WORK_DIR=
 ```
@@ -361,3 +364,6 @@ BENCH_WORK_DIR=
 | 2026-12-05 | Schwere `dev`-Aufgaben werden mit zwei echten Läufen kalibriert und bei Bedarf verschärft; `test`-Aufgaben nie | Ohne Kalibrierung lässt sich die Schwierigkeit nicht treffen; auf `test` wäre sie Optimierung auf das Test-Set | Kalibrierung kostet API-Tokens; die Schwierigkeit von `test` ist nur nach Rezept abgeschätzt |
 | 2026-12-05 | Test-Set mit `bench freeze --force` neu eingefroren | Auf `test` wurde noch nie gemessen; es gibt keine Messungen, die ungültig würden | Keins |
 | 2026-12-05 | Die Repos der C#-Aufgaben bekommen eine `.gitignore` mit `bin/`, `obj/` und `TestResults/`; Test-Set erneut eingefroren | Ohne sie enthält jeder gespeicherte Diff Build-Ausgaben, und `list_files` zeigt sie dem Modell; echte C#-Repos haben diese Einträge immer. Auf `test` wurde noch nie gemessen; ein Filter nur im Runner (`.git/info/exclude`) änderte die Sicht des Modells genauso, wäre aber weniger realistisch und sprachabhängig im Code | Die Baseline vom 2026-12-05 lief auf den C#-Aufgaben ohne `.gitignore`; Ablationen in 5.2 messen deshalb ihre Kontrolle neu |
+| 2026-12-05 | Kontext-Ablation ohne den Arm `server`; knapper Schwellwert 8'000 Tokens für `client` und `off` | Der grösste Kontext einer Anfrage in der Baseline liegt bei rund 14'500 Tokens, der Mindestwert der Kompaktierung auf dem Server bei 50'000: Der Arm würde nie kompaktieren. Bei 8'000 kompaktieren rund ein Drittel der Läufe, und nach einer Kompaktierung bleibt Platz (System, Tools und Zusammenfassung rund 5'000). Die Implementierung von `server` bleibt | Aufgaben, die über 50'000 Tokens brauchen, wären künstlich und ein eigener Task |
+| 2026-12-05 | Ablationen messen ihre Kontrolle neu, statt die Baseline wiederzuverwenden | Gleicher Zeitraum und gleicher Stand der Aufgaben (C#-Aufgaben mit `.gitignore` seit 4.7) | Kosten eines zusätzlichen Laufs, rund 3 USD |
+| 2026-12-05 | Ablationen über `WERKBANK_DISABLED_TOOLS` (nur `edit_file`, `todo_write`) und `WERKBANK_PROMPT_CACHING`; Prompt-Zeilen mit `[if tool]` und `[if !tool]` | Ein ausgeschaltetes Tool darf weder in der Tool-Liste noch in Prompts vorkommen; ohne Marker bleibt der Standard-Prompt byte-gleich | Die Marker sind eine kleine eigene Syntax in `prompts/` |

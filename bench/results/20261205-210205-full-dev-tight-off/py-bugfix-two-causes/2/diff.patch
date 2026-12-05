@@ -1,0 +1,33 @@
+diff --git a/payroll.py b/payroll.py
+index 5b5485e..e843820 100755
+--- a/payroll.py
++++ b/payroll.py
+@@ -11,7 +11,7 @@ Every amount is rounded to 5 Rappen, halves up (2.025 → 2.05).
+ """
+ 
+ from dataclasses import dataclass
+-from decimal import ROUND_HALF_EVEN, Decimal
++from decimal import ROUND_HALF_UP, Decimal
+ 
+ AHV_RATE = Decimal("0.053")
+ ALV_RATE = Decimal("0.011")
+@@ -29,7 +29,7 @@ class Payslip:
+ 
+ def round_05(amount: Decimal) -> Decimal:
+     """Rounds to 5 Rappen."""
+-    return ((amount * 20).quantize(Decimal(1), rounding=ROUND_HALF_EVEN) / 20).quantize(Decimal("0.01"))
++    return ((amount * 20).quantize(Decimal(1), rounding=ROUND_HALF_UP) / 20).quantize(Decimal("0.01"))
+ 
+ 
+ def payslip(full_time_annual: Decimal, pensum: int) -> Payslip:
+@@ -39,8 +39,7 @@ def payslip(full_time_annual: Decimal, pensum: int) -> Payslip:
+     share = Decimal(pensum) / 100
+     exact = full_time_annual * share / SALARIES_PER_YEAR
+     gross = round_05(exact)
+-    # Deductions from the exact salary, so that rounding errors of the gross salary do not add up.
+-    ahv = round_05(exact * AHV_RATE)
+-    insured = min(full_time_annual / SALARIES_PER_YEAR, ALV_CAP_YEAR / SALARIES_PER_YEAR) * share
++    ahv = round_05(gross * AHV_RATE)
++    insured = min(gross, ALV_CAP_YEAR / SALARIES_PER_YEAR)
+     alv = round_05(insured * ALV_RATE)
+     return Payslip(gross, ahv, alv, gross - ahv - alv)

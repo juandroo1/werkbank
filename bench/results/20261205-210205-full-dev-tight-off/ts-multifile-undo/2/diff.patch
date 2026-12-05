@@ -1,0 +1,61 @@
+diff --git a/src/storage.ts b/src/storage.ts
+index 688fdda..b7d0cde 100755
+--- a/src/storage.ts
++++ b/src/storage.ts
+@@ -1,12 +1,51 @@
+-import { Editor } from "./editor.ts";
++import { Editor, type Step } from "./editor.ts";
+ 
+-/** Saves a note as JSON, e.g. {"text":"Hello","cursor":5}. */
++/** Saves a note as JSON, e.g. {"text":"Hello","cursor":5,"version":2,"history":{...}}. */
+ export function save(editor: Editor): string {
+-  return JSON.stringify({ text: editor.text, cursor: editor.cursor });
++  return JSON.stringify({ text: editor.text, cursor: editor.cursor, version: 2, history: editor.exportHistory() });
++}
++
++function validHistory(text: unknown, h: unknown): h is { steps: Step[]; done: number } {
++  if (typeof text !== "string" || typeof h !== "object" || h === null) return false;
++  const { steps, done } = h as { steps: unknown; done: unknown };
++  if (!Array.isArray(steps) || steps.length > 100) return false;
++  if (typeof done !== "number" || !Number.isInteger(done) || done < 0 || done > steps.length) return false;
++  const isIdx = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n >= 0;
++  for (const s of steps) {
++    if (typeof s !== "object" || s === null) return false;
++    if (!isIdx(s.pos) || !isIdx(s.cursorBefore) || !isIdx(s.cursorAfter)) return false;
++    if (typeof s.removed !== "string" || typeof s.inserted !== "string") return false;
++  }
++  const list = steps as Step[];
++  let cur = text;
++  for (let i = done - 1; i >= 0; i--) {
++    const s = list[i];
++    if (cur.slice(s.pos, s.pos + s.inserted.length) !== s.inserted || s.pos + s.inserted.length > cur.length) {
++      return false;
++    }
++    cur = cur.slice(0, s.pos) + s.removed + cur.slice(s.pos + s.inserted.length);
++    if (s.cursorBefore > cur.length) return false;
++  }
++  for (const s of list) {
++    if (s.pos + s.removed.length > cur.length || cur.slice(s.pos, s.pos + s.removed.length) !== s.removed) {
++      return false;
++    }
++    cur = cur.slice(0, s.pos) + s.inserted + cur.slice(s.pos + s.removed.length);
++    if (s.cursorAfter > cur.length) return false;
++  }
++  return true;
+ }
+ 
+ /** Loads a note saved with `save`. */
+ export function load(json: string, now: () => number = Date.now): Editor {
+-  const data = JSON.parse(json) as { text: string; cursor: number };
+-  return new Editor(data.text, data.cursor, now);
++  const data = JSON.parse(json) as { text: string; cursor: number; version?: unknown; history?: unknown };
++  if (data.version !== undefined && data.version !== 2) {
++    throw new Error(`unsupported note version ${data.version}`);
++  }
++  const editor = new Editor(data.text, data.cursor, now);
++  if (data.version === 2 && validHistory(data.text, data.history)) {
++    const h = data.history as { steps: Step[]; done: number };
++    editor.importHistory(h.steps, h.done);
++  }
++  return editor;
+ }

@@ -1,0 +1,229 @@
+diff --git a/src/editor.ts b/src/editor.ts
+index 09b6194..67d7999 100755
+--- a/src/editor.ts
++++ b/src/editor.ts
+@@ -1,10 +1,30 @@
+ import { TextBuffer } from "./buffer.ts";
+ 
++export interface HistoryStep {
++  pos: number;
++  removed: string;
++  inserted: string;
++  before: number;
++  after: number;
++}
++
++export interface HistoryData {
++  steps: HistoryStep[];
++  index: number;
++}
++
++const MAX_STEPS = 100;
++const GROUP_MS = 1000;
++
+ /** Editing operations of the note editor. The cursor is a position between characters, 0 to text length. */
+ export class Editor {
+   readonly buffer: TextBuffer;
+   #cursor: number;
+   readonly now: () => number;
++  #steps: HistoryStep[] = [];
++  #index = 0;
++  #open: "type" | "backspace" | null = null;
++  #lastTime = 0;
+ 
+   constructor(text = "", cursor = 0, now: () => number = Date.now) {
+     this.buffer = new TextBuffer(text);
+@@ -21,11 +41,104 @@ export class Editor {
+     return this.#cursor;
+   }
+ 
++  get canUndo(): boolean {
++    return this.#index > 0;
++  }
++
++  get canRedo(): boolean {
++    return this.#index < this.#steps.length;
++  }
++
++  undo(): boolean {
++    this.#open = null;
++    if (!this.canUndo) {
++      return false;
++    }
++    const s = this.#steps[--this.#index];
++    this.#apply(s.pos, s.inserted.length, s.removed);
++    this.#cursor = s.before;
++    return true;
++  }
++
++  redo(): boolean {
++    this.#open = null;
++    if (!this.canRedo) {
++      return false;
++    }
++    const s = this.#steps[this.#index++];
++    this.#apply(s.pos, s.removed.length, s.inserted);
++    this.#cursor = s.after;
++    return true;
++  }
++
++  #apply(pos: number, deleteLength: number, text: string): void {
++    this.buffer.delete(pos, deleteLength);
++    this.buffer.insert(pos, text);
++  }
++
++  #push(step: HistoryStep): void {
++    this.#steps.length = this.#index;
++    this.#steps.push(step);
++    if (this.#steps.length > MAX_STEPS) {
++      this.#steps.splice(0, this.#steps.length - MAX_STEPS);
++    }
++    this.#index = this.#steps.length;
++  }
++
++  /** Copy of the history for saving; any open group is closed. */
++  exportHistory(): HistoryData {
++    this.#open = null;
++    return { steps: this.#steps.map((s) => ({ ...s })), index: this.#index };
++  }
++
++  /** Installs a saved history if it fits the current text; returns false (and keeps no history) otherwise. */
++  importHistory(data: unknown): boolean {
++    this.#steps = [];
++    this.#index = 0;
++    this.#open = null;
++    try {
++      const d = data as HistoryData;
++      if (!d || !Array.isArray(d.steps) || !Number.isInteger(d.index)) return false;
++      if (d.steps.length > MAX_STEPS || d.index < 0 || d.index > d.steps.length) return false;
++      const steps: HistoryStep[] = [];
++      for (const s of d.steps) {
++        if (
++          !s || typeof s.removed !== "string" || typeof s.inserted !== "string" ||
++          !Number.isInteger(s.pos) || !Number.isInteger(s.before) || !Number.isInteger(s.after) ||
++          s.pos < 0 || s.before < 0 || s.after < 0 || (s.removed === "" && s.inserted === "")
++        ) return false;
++        steps.push({ pos: s.pos, removed: s.removed, inserted: s.inserted, before: s.before, after: s.after });
++      }
++      // walk back through applied steps
++      let t = this.text;
++      for (let i = d.index - 1; i >= 0; i--) {
++        const s = steps[i];
++        if (s.after > t.length || t.slice(s.pos, s.pos + s.inserted.length) !== s.inserted) return false;
++        t = t.slice(0, s.pos) + s.removed + t.slice(s.pos + s.inserted.length);
++        if (s.before > t.length) return false;
++      }
++      // walk forward through steps that can be redone
++      t = this.text;
++      for (let i = d.index; i < steps.length; i++) {
++        const s = steps[i];
++        if (s.before > t.length || t.slice(s.pos, s.pos + s.removed.length) !== s.removed) return false;
++        t = t.slice(0, s.pos) + s.inserted + t.slice(s.pos + s.removed.length);
++        if (s.after > t.length) return false;
++      }
++      this.#steps = steps;
++      this.#index = d.index;
++      return true;
++    } catch {
++      return false;
++    }
++  }
++
+   moveTo(position: number): void {
+     if (!Number.isInteger(position) || position < 0 || position > this.buffer.length) {
+       throw new RangeError(`position ${position} is outside the text`);
+     }
+     this.#cursor = position;
++    this.#open = null;
+   }
+ 
+   /** Inserts text at the cursor; the cursor ends after it. */
+@@ -33,7 +146,21 @@ export class Editor {
+     if (text === "") {
+       return;
+     }
++    const now = this.now();
++    const last = this.#steps[this.#index - 1];
+     this.buffer.insert(this.#cursor, text);
++    if (
++      this.#open === "type" && last && this.#index === this.#steps.length &&
++      last.pos + last.inserted.length === this.#cursor && !text.includes("\n") &&
++      now - this.#lastTime < GROUP_MS && now >= this.#lastTime
++    ) {
++      last.inserted += text;
++      last.after = this.#cursor + text.length;
++    } else {
++      this.#push({ pos: this.#cursor, removed: "", inserted: text, before: this.#cursor, after: this.#cursor + text.length });
++    }
++    this.#open = "type";
++    this.#lastTime = now;
+     this.#cursor += text.length;
+   }
+ 
+@@ -42,7 +169,21 @@ export class Editor {
+     if (this.#cursor === 0) {
+       return;
+     }
+-    this.buffer.delete(this.#cursor - 1, 1);
++    const now = this.now();
++    const last = this.#steps[this.#index - 1];
++    const ch = this.buffer.delete(this.#cursor - 1, 1);
++    if (
++      this.#open === "backspace" && last && this.#index === this.#steps.length &&
++      last.pos === this.#cursor && now - this.#lastTime < GROUP_MS && now >= this.#lastTime
++    ) {
++      last.pos -= 1;
++      last.removed = ch + last.removed;
++      last.after = this.#cursor - 1;
++    } else {
++      this.#push({ pos: this.#cursor - 1, removed: ch, inserted: "", before: this.#cursor, after: this.#cursor - 1 });
++    }
++    this.#open = "backspace";
++    this.#lastTime = now;
+     this.#cursor -= 1;
+   }
+ 
+@@ -51,8 +192,13 @@ export class Editor {
+     if (from > to) {
+       throw new RangeError("from must not be after to");
+     }
+-    this.buffer.delete(from, to - from);
++    const before = this.#cursor;
++    const removed = this.buffer.delete(from, to - from);
+     this.buffer.insert(from, text);
+     this.#cursor = from + text.length;
++    this.#open = null;
++    if (removed !== text) {
++      this.#push({ pos: from, removed, inserted: text, before, after: this.#cursor });
++    }
+   }
+ }
+diff --git a/src/storage.ts b/src/storage.ts
+index 688fdda..c95fb9c 100755
+--- a/src/storage.ts
++++ b/src/storage.ts
+@@ -1,12 +1,19 @@
+ import { Editor } from "./editor.ts";
+ 
+-/** Saves a note as JSON, e.g. {"text":"Hello","cursor":5}. */
++/** Saves a note as JSON, e.g. {"text":"Hello","cursor":5,"version":2,"history":{...}}. */
+ export function save(editor: Editor): string {
+-  return JSON.stringify({ text: editor.text, cursor: editor.cursor });
++  return JSON.stringify({ text: editor.text, cursor: editor.cursor, version: 2, history: editor.exportHistory() });
+ }
+ 
+-/** Loads a note saved with `save`. */
++/** Loads a note saved with `save` (or by the old version without history). */
+ export function load(json: string, now: () => number = Date.now): Editor {
+-  const data = JSON.parse(json) as { text: string; cursor: number };
+-  return new Editor(data.text, data.cursor, now);
++  const data = JSON.parse(json) as { text: string; cursor: number; version?: unknown; history?: unknown };
++  if (data.version !== undefined && data.version !== 2) {
++    throw new Error(`unsupported note version ${data.version}`);
++  }
++  const editor = new Editor(data.text, data.cursor, now);
++  if (data.version === 2 && data.history !== undefined) {
++    editor.importHistory(data.history);
++  }
++  return editor;
+ }
