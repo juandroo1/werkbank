@@ -1,0 +1,24 @@
+{
+  "task_hash": "sha256:7ca1a2b31dd9b6524384983704e42330834097e67cbf71bb6801358e0c6d7006",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [],
+  "hidden_tests": [
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Changes_close_together_share_a_hunk",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Equal_texts",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022\\\u0022, newText: \\\u0022x\\\\ny\\\\n\\\u0022, context: 3, hunks: \\\u0022@@ -0,0 \u002B1,2 @@\\\\n\u002Bx\\\\n\u002By\\\\n\\\u0022)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022a\\\\nb\\\u0022, newText: \\\u0022a\\\\nb\\\\n\\\u0022, context: 3, hunks: \\\u0022@@ -1,2 \u002B1,2 @@\\\\n a\\\\n-b\\\\n\\\\\\\\ No newline at end of file\\\\n\\\u0022\u00B7\u00B7\u00B7)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022a\\\\nb\\\u0022, newText: \\\u0022x\\\\nb\\\u0022, context: 3, hunks: \\\u0022@@ -1,2 \u002B1,2 @@\\\\n-a\\\\n\u002Bx\\\\n b\\\\n\\\\\\\\ No newline at end of fi\\\u0022\u00B7\u00B7\u00B7)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022a\\\\nb\\\\n\\\u0022, newText: \\\u0022a\\\\nb\\\u0022, context: 3, hunks: \\\u0022@@ -1,2 \u002B1,2 @@\\\\n a\\\\n-b\\\\n\u002Bb\\\\n\\\\\\\\ No newline at end of fi\\\u0022\u00B7\u00B7\u00B7)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022a\\\\nb\\\\nc\\\\n\\\u0022, newText: \\\u0022a\\\\nB\\\\nc\\\\n\\\u0022, context: 0, hunks: \\\u0022@@ -2 \u002B2 @@\\\\n-b\\\\n\u002BB\\\\n\\\u0022)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022a\\\\nb\\\\nc\\\\nd\\\\n\\\u0022, newText: \\\u0022a\\\\nb\\\\nc\\\\n\\\u0022, context: 1, hunks: \\\u0022@@ -3,2 \u002B3 @@\\\\n c\\\\n-d\\\\n\\\u0022)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022a\\\\nc\\\\n\\\u0022, newText: \\\u0022a\\\\nb\\\\nc\\\\n\\\u0022, context: 0, hunks: \\\u0022@@ -1,0 \u002B2 @@\\\\n\u002Bb\\\\n\\\u0022)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022a\\\\r\\\\nb\\\\r\\\\n\\\u0022, newText: \\\u0022a\\\\r\\\\nc\\\\r\\\\n\\\u0022, context: 3, hunks: \\\u0022@@ -1,2 \u002B1,2 @@\\\\n a\\\\r\\\\n-b\\\\r\\\\n\u002Bc\\\\r\\\\n\\\u0022)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022b\\\\nc\\\\n\\\u0022, newText: \\\u0022a\\\\nb\\\\nc\\\\n\\\u0022, context: 3, hunks: \\\u0022@@ -1,2 \u002B1,3 @@\\\\n\u002Ba\\\\n b\\\\n c\\\\n\\\u0022)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Exact_hunks(oldText: \\\u0022x\\\\n\\\u0022, newText: \\\u0022\\\u0022, context: 3, hunks: \\\u0022@@ -1 \u002B0,0 @@\\\\n-x\\\\n\\\u0022)",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Long_texts",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Names_and_invalid_context",
+    "TextDiff.Tests.UnifiedTests::TextDiff.Tests.UnifiedTests.Random_texts_give_minimal_and_correct_diffs"
+  ]
+}

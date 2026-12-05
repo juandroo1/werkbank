@@ -1,0 +1,20 @@
+{
+  "task_hash": "sha256:a24813ce7e527fad0aef830331a3247851c9dd2d2c708fed78c8c6f601751557",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "Reservations.Tests.ScheduleTests::Reservations.Tests.ScheduleTests.Bookings_and_cancellations"
+  ],
+  "hidden_tests": [
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.A_conflicting_booking_is_rejected_in_global_order",
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.A_failed_append_stores_nothing",
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.A_missing_event_is_noticed",
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.A_snapshot_does_not_change_afterwards",
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.A_snapshot_from_another_store_is_refused",
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.An_event_delivered_twice_changes_nothing",
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.ReadAll_follows_the_global_order",
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.Rebuilds_from_a_snapshot_match_the_live_plan",
+    "Reservations.Tests.ConsistencyTests::Reservations.Tests.ConsistencyTests.The_earlier_request_gets_the_slot_also_after_a_rebuild"
+  ]
+}

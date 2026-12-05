@@ -1,0 +1,193 @@
+diff --git a/calendar_ch.py b/calendar_ch.py
+index 2264b58..5e293d1 100755
+--- a/calendar_ch.py
++++ b/calendar_ch.py
+@@ -1,6 +1,6 @@
+ """Workdays for the club office in Bern."""
+ 
+-from datetime import date
++from datetime import date, timedelta
+ 
+ # Public holidays in the canton of Bern, 2026.
+ HOLIDAYS_2026 = {
+@@ -16,8 +16,38 @@ HOLIDAYS_2026 = {
+ }
+ 
+ 
++def easter(year: int) -> date:
++    """Easter Sunday, Gregorian calendar."""
++    a = year % 19
++    b, c = divmod(year, 100)
++    d, e = divmod(b, 4)
++    f = (b + 8) // 25
++    g = (b - f + 1) // 3
++    h = (19 * a + b - d - g + 15) % 30
++    i, k = divmod(c, 4)
++    l = (32 + 2 * e + 2 * i - h - k) % 7
++    m = (a + 11 * h + 22 * l) // 451
++    month, day = divmod(h + l - 7 * m + 114, 31)
++    return date(year, month, day + 1)
++
++
++def holidays(year: int) -> set[date]:
++    e = easter(year)
++    return {
++        date(year, 1, 1),
++        date(year, 1, 2),
++        e - timedelta(days=2),
++        e + timedelta(days=1),
++        e + timedelta(days=39),
++        e + timedelta(days=50),
++        date(year, 8, 1),
++        date(year, 12, 25),
++        date(year, 12, 26),
++    }
++
++
+ def is_holiday(day: date) -> bool:
+-    return day in HOLIDAYS_2026
++    return day in holidays(day.year)
+ 
+ 
+ def is_workday(day: date) -> bool:
+diff --git a/recurrence.py b/recurrence.py
+index a6ddf4c..53bd160 100755
+--- a/recurrence.py
++++ b/recurrence.py
+@@ -1,22 +1,129 @@
+ """Recurring dates for the club calendar: training sessions, committee meetings, invoices."""
+ 
++import calendar
++import re
+ from datetime import date, timedelta
+ 
++from calendar_ch import is_workday
++
+ _DAYS = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6}
++_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "last": -1}
++
++
++def _bad(rule):
++    return ValueError(f"invalid rule: {rule!r}")
++
++
++def _split_days(parts, rule):
++    """Day codes from the first part (already stripped of prefix) and following parts.
++
++    Returns (day set, remaining parts)."""
++    codes = []
++    rest = list(parts)
++    while rest and rest[0] in _DAYS:
++        codes.append(rest.pop(0))
++    if not codes:
++        raise _bad(rule)
++    return {_DAYS[c] for c in codes}, rest
++
++
++def _months(start, end):
++    y, m = start.year, start.month
++    while (y, m) <= (end.year, end.month):
++        yield y, m
++        m += 1
++        if m == 13:
++            y, m = y + 1, 1
++
++
++def _month_days(y, m):
++    return [date(y, m, d) for d in range(1, calendar.monthrange(y, m)[1] + 1)]
++
++
++def _next_workday(day):
++    day += timedelta(days=1)
++    while not is_workday(day):
++        day += timedelta(days=1)
++    return day
+ 
+ 
+ def occurrences(rule: str, start: date, end: date) -> list[date]:
+     """All dates from start to end (both included) that match the rule, in ascending order."""
+-    text = rule.strip().lower()
++    parts = [" ".join(p.split()) for p in rule.lower().split(",")]
++    head, rest = parts[0], parts[1:]
+     days = []
+     day = start
+     while day <= end:
+         days.append(day)
+         day += timedelta(days=1)
+ 
+-    if text == "daily":
+-        return days
+-    if text.startswith("weekly on "):
+-        wanted = {_DAYS[code.strip()] for code in text.removeprefix("weekly on ").split(",")}
+-        return [day for day in days if day.weekday() in wanted]
+-    raise ValueError(f"unknown rule: {rule}")
++    pick = None  # function producing the matching dates
++    m = None
++    if head == "daily":
++        pick = lambda: days
++    elif head == "workdays":
++        pick = lambda: [d for d in days if is_workday(d)]
++    elif head.startswith("weekly on ") or head.startswith("every "):
++        if head.startswith("weekly on "):
++            n = 1
++            first = head[len("weekly on "):]
++        else:
++            m = re.fullmatch(r"every (\d+) weeks on (.*)", head)
++            if not m or not m.group(1).isascii():
++                raise _bad(rule)
++            n = int(m.group(1))
++            first = m.group(2)
++            if n < 1:
++                raise _bad(rule)
++        wanted, rest = _split_days([first] + rest, rule)
++        monday0 = start - timedelta(days=start.weekday())
++
++        def pick():
++            return [
++                d for d in days
++                if d.weekday() in wanted
++                and ((d - timedelta(days=d.weekday()) - monday0).days // 7) % n == 0
++            ]
++    elif (m := re.fullmatch(r"monthly on (\d+)", head)):
++        d = int(m.group(1))
++        if not m.group(1).isascii() or not 1 <= d <= 31:
++            raise _bad(rule)
++
++        def pick():
++            out = []
++            for y, mo in _months(start, end):
++                out.append(date(y, mo, min(d, calendar.monthrange(y, mo)[1])))
++            return out
++    elif (m := re.fullmatch(r"(first|last) workday of month", head)):
++        idx = 0 if m.group(1) == "first" else -1
++
++        def pick():
++            return [[x for x in _month_days(y, mo) if is_workday(x)][idx] for y, mo in _months(start, end)]
++    elif (m := re.fullmatch(r"(\w+) (\w+) of month", head)):
++        if m.group(1) not in _ORDINALS or m.group(2) not in _DAYS:
++            raise _bad(rule)
++        k, wd = _ORDINALS[m.group(1)], _DAYS[m.group(2)]
++
++        def pick():
++            out = []
++            for y, mo in _months(start, end):
++                c = [x for x in _month_days(y, mo) if x.weekday() == wd]
++                out.append(c[k - 1] if k > 0 else c[-1])
++            return out
++    if pick is None:
++        raise _bad(rule)
++
++    shift = False
++    if rest:
++        if rest == ["shift holidays"]:
++            shift = True
++        else:
++            raise _bad(rule)
++
++    if end < start:
++        return []
++    found = {d for d in pick() if start <= d <= end}
++    if shift:
++        found = {d if is_workday(d) else _next_workday(d) for d in found}
++        found = {d for d in found if d <= end}
++    return sorted(found)

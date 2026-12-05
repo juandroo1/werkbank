@@ -1,0 +1,189 @@
+diff --git a/src/patch.ts b/src/patch.ts
+new file mode 100755
+index 0000000..f173788
+--- /dev/null
++++ b/src/patch.ts
+@@ -0,0 +1,183 @@
++import { parsePointer } from "./pointer.ts";
++import type { Json } from "./pointer.ts";
++
++export type Operation =
++  | { op: "add"; path: string; value: Json }
++  | { op: "remove"; path: string }
++  | { op: "replace"; path: string; value: Json }
++  | { op: "move"; from: string; path: string }
++  | { op: "copy"; from: string; path: string }
++  | { op: "test"; path: string; value: Json };
++
++export class PatchError extends Error {
++  readonly index: number;
++  constructor(message: string, index: number) {
++    super(`operation ${index}: ${message}`);
++    this.name = "PatchError";
++    this.index = index;
++  }
++}
++
++const INDEX = /^(0|[1-9][0-9]*)$/;
++
++function setOwn(obj: { [key: string]: Json }, key: string, value: Json): void {
++  Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
++}
++
++function clone(value: Json): Json {
++  if (Array.isArray(value)) {
++    return value.map(clone);
++  }
++  if (value !== null && typeof value === "object") {
++    const out: { [key: string]: Json } = {};
++    for (const key of Object.keys(value)) {
++      setOwn(out, key, clone(value[key]));
++    }
++    return out;
++  }
++  return value;
++}
++
++function equal(a: Json, b: Json): boolean {
++  if (a === b) {
++    return true;
++  }
++  if (Array.isArray(a)) {
++    return Array.isArray(b) && a.length === b.length && a.every((x, i) => equal(x, b[i]));
++  }
++  if (a !== null && b !== null && typeof a === "object" && typeof b === "object" && !Array.isArray(b)) {
++    const ka = Object.keys(a);
++    const kb = Object.keys(b);
++    return (
++      ka.length === kb.length &&
++      ka.every((k) => Object.hasOwn(b, k) && equal(a[k], b[k]))
++    );
++  }
++  return false;
++}
++
++function tokens(path: unknown): string[] {
++  if (typeof path !== "string") {
++    throw new Error("path must be a string");
++  }
++  return parsePointer(path);
++}
++
++type Holder = { v: Json };
++
++function parentOf(root: Holder, toks: string[]): Json[] | { [key: string]: Json } {
++  let cur: Json = root.v;
++  for (const t of toks.slice(0, -1)) {
++    if (Array.isArray(cur)) {
++      if (!INDEX.test(t) || Number(t) >= cur.length) throw new Error("path does not exist");
++      cur = cur[Number(t)];
++    } else if (cur !== null && typeof cur === "object") {
++      if (!Object.hasOwn(cur, t)) throw new Error("path does not exist");
++      cur = cur[t];
++    } else {
++      throw new Error("path does not exist");
++    }
++  }
++  if (cur === null || typeof cur !== "object") {
++    throw new Error("parent is not an object or array");
++  }
++  return cur;
++}
++
++function getAt(root: Holder, toks: string[]): Json {
++  if (toks.length === 0) return root.v;
++  const parent = parentOf(root, toks);
++  const last = toks[toks.length - 1];
++  if (Array.isArray(parent)) {
++    if (!INDEX.test(last) || Number(last) >= parent.length) throw new Error("target does not exist");
++    return parent[Number(last)];
++  }
++  if (!Object.hasOwn(parent, last)) throw new Error("target does not exist");
++  return (parent as { [key: string]: Json })[last];
++}
++
++function addAt(root: Holder, toks: string[], value: Json): void {
++  if (toks.length === 0) {
++    root.v = value;
++    return;
++  }
++  const parent = parentOf(root, toks);
++  const last = toks[toks.length - 1];
++  if (Array.isArray(parent)) {
++    if (last === "-") {
++      parent.push(value);
++    } else if (INDEX.test(last) && Number(last) <= parent.length) {
++      parent.splice(Number(last), 0, value);
++    } else {
++      throw new Error("invalid array index");
++    }
++  } else {
++    setOwn(parent as { [key: string]: Json }, last, value);
++  }
++}
++
++function removeAt(root: Holder, toks: string[]): Json {
++  if (toks.length === 0) throw new Error("cannot remove the whole document");
++  const old = getAt(root, toks);
++  const parent = parentOf(root, toks);
++  const last = toks[toks.length - 1];
++  if (Array.isArray(parent)) {
++    parent.splice(Number(last), 1);
++  } else {
++    delete (parent as { [key: string]: Json })[last];
++  }
++  return old;
++}
++
++export function applyPatch(document: Json, patch: readonly Operation[]): Json {
++  const root: Holder = { v: clone(document) };
++  patch.forEach((operation, index) => {
++    try {
++      const op = operation as Operation;
++      switch (op.op) {
++        case "add":
++          addAt(root, tokens(op.path), clone(op.value));
++          break;
++        case "remove":
++          removeAt(root, tokens(op.path));
++          break;
++        case "replace": {
++          const t = tokens(op.path);
++          getAt(root, t);
++          if (t.length === 0) {
++            root.v = clone(op.value);
++          } else {
++            removeAt(root, t);
++            addAt(root, t, clone(op.value));
++          }
++          break;
++        }
++        case "move": {
++          const from = tokens(op.from);
++          const to = tokens(op.path);
++          getAt(root, from);
++          const inside = to.length >= from.length && from.every((t, i) => t === to[i]);
++          if (inside && to.length === from.length) break;
++          if (inside) throw new Error("cannot move a value into itself");
++          const value = removeAt(root, from);
++          addAt(root, to, value);
++          break;
++        }
++        case "copy": {
++          const value = clone(getAt(root, tokens(op.from)));
++          addAt(root, tokens(op.path), value);
++          break;
++        }
++        case "test":
++          if (!equal(getAt(root, tokens(op.path)), op.value)) throw new Error("test failed");
++          break;
++        default:
++          throw new Error(`unknown op: ${String((op as { op: unknown }).op)}`);
++      }
++    } catch (e) {
++      if (e instanceof PatchError) throw e;
++      throw new PatchError(e instanceof Error ? e.message : String(e), index);
++    }
++  });
++  return root.v;
++}

@@ -1,0 +1,223 @@
+diff --git a/src/patch.ts b/src/patch.ts
+new file mode 100644
+index 0000000..a922449
+--- /dev/null
++++ b/src/patch.ts
+@@ -0,0 +1,204 @@
++// JSON Patch (RFC 6902) for the settings documents.
++
++import { parsePointer, type Json } from "./pointer.ts";
++
++export type Operation =
++  | { op: "add"; path: string; value: Json }
++  | { op: "remove"; path: string }
++  | { op: "replace"; path: string; value: Json }
++  | { op: "move"; from: string; path: string }
++  | { op: "copy"; from: string; path: string }
++  | { op: "test"; path: string; value: Json };
++
++export class PatchError extends Error {
++  readonly index: number;
++
++  constructor(index: number, message: string) {
++    super(`operation ${index}: ${message}`);
++    this.name = "PatchError";
++    this.index = index;
++  }
++}
++
++type Container = Json[] | { [key: string]: Json };
++
++class Failure extends Error {}
++
++function isContainer(value: Json | undefined): value is Container {
++  return value !== null && typeof value === "object";
++}
++
++function tokens(path: unknown): string[] {
++  if (typeof path !== "string") {
++    throw new Failure("path must be a string");
++  }
++  try {
++    return parsePointer(path);
++  } catch {
++    throw new Failure(`invalid path ${JSON.stringify(path)}`);
++  }
++}
++
++function index(array: Json[], token: string, forAdd: boolean): number {
++  if (token === "-") {
++    if (forAdd) {
++      return array.length;
++    }
++    throw new Failure("'-' is only valid when adding");
++  }
++  if (!/^(0|[1-9][0-9]*)$/.test(token)) {
++    throw new Failure(`invalid array index ${JSON.stringify(token)}`);
++  }
++  const value = Number(token);
++  if (value > array.length || (!forAdd && value === array.length)) {
++    throw new Failure(`array index ${token} out of range`);
++  }
++  return value;
++}
++
++function parentOf(document: Json, path: string[]): Container {
++  let current: Json = document;
++  for (const token of path.slice(0, -1)) {
++    if (Array.isArray(current)) {
++      current = current[index(current, token, false)];
++    } else if (isContainer(current) && Object.hasOwn(current, token)) {
++      current = current[token];
++    } else {
++      throw new Failure(`path ${JSON.stringify(token)} does not exist`);
++    }
++  }
++  if (!isContainer(current)) {
++    throw new Failure("the parent is not an object or array");
++  }
++  return current;
++}
++
++function valueAt(document: Json, path: string[]): Json {
++  if (path.length === 0) {
++    return document;
++  }
++  const parent = parentOf(document, path);
++  const last = path[path.length - 1];
++  if (Array.isArray(parent)) {
++    return parent[index(parent, last, false)];
++  }
++  if (!Object.hasOwn(parent, last)) {
++    throw new Failure(`member ${JSON.stringify(last)} does not exist`);
++  }
++  return parent[last];
++}
++
++function add(document: Json, path: string[], value: Json): Json {
++  if (path.length === 0) {
++    return value;
++  }
++  const parent = parentOf(document, path);
++  const last = path[path.length - 1];
++  if (Array.isArray(parent)) {
++    parent.splice(index(parent, last, true), 0, value);
++  } else {
++    parent[last] = value;
++  }
++  return document;
++}
++
++function remove(document: Json, path: string[]): Json {
++  if (path.length === 0) {
++    throw new Failure("the whole document cannot be removed");
++  }
++  const parent = parentOf(document, path);
++  const last = path[path.length - 1];
++  if (Array.isArray(parent)) {
++    return parent.splice(index(parent, last, false), 1)[0];
++  }
++  if (!Object.hasOwn(parent, last)) {
++    throw new Failure(`member ${JSON.stringify(last)} does not exist`);
++  }
++  const value = parent[last];
++  delete parent[last];
++  return value;
++}
++
++function equal(a: Json, b: Json): boolean {
++  if (a === b) {
++    return true;
++  }
++  if (Array.isArray(a) || Array.isArray(b)) {
++    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, i) => equal(item, b[i]));
++  }
++  if (isContainer(a) && isContainer(b)) {
++    const keys = Object.keys(a);
++    return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && equal(a[key], b[key]));
++  }
++  return false;
++}
++
++function required(operation: Record<string, unknown>, field: string): Json {
++  if (!(field in operation)) {
++    throw new Failure(`missing ${field}`);
++  }
++  return structuredClone(operation[field] as Json);
++}
++
++function apply(document: Json, operation: Operation): Json {
++  const raw = operation as unknown as Record<string, unknown>;
++  const path = tokens(raw.path);
++  switch (raw.op) {
++    case "add":
++      return add(document, path, required(raw, "value"));
++    case "remove":
++      remove(document, path);
++      return document;
++    case "replace": {
++      const value = required(raw, "value");
++      valueAt(document, path);
++      if (path.length === 0) {
++        return value;
++      }
++      const parent = parentOf(document, path);
++      const last = path[path.length - 1];
++      if (Array.isArray(parent)) {
++        parent[index(parent, last, false)] = value;
++      } else {
++        parent[last] = value;
++      }
++      return document;
++    }
++    case "move": {
++      const from = tokens(raw.from);
++      valueAt(document, from);
++      if (from.length === path.length && from.every((token, i) => token === path[i])) {
++        return document;
++      }
++      if (path.length > from.length && from.every((token, i) => token === path[i])) {
++        throw new Failure("a value cannot be moved into itself");
++      }
++      return add(document, path, remove(document, from));
++    }
++    case "copy":
++      return add(document, path, structuredClone(valueAt(document, tokens(raw.from))));
++    case "test":
++      if (!equal(valueAt(document, path), required(raw, "value"))) {
++        throw new Failure("test failed");
++      }
++      return document;
++    default:
++      throw new Failure(`unknown op ${JSON.stringify(raw.op)}`);
++  }
++}
++
++/** Applies a JSON Patch atomically; the document is never changed. */
++export function applyPatch(document: Json, patch: readonly Operation[]): Json {
++  let result = structuredClone(document);
++  patch.forEach((operation, i) => {
++    try {
++      result = apply(result, operation);
++    } catch (error) {
++      if (error instanceof Failure) {
++        throw new PatchError(i, error.message);
++      }
++      throw error;
++    }
++  });
++  return result;
++}
+diff --git a/src/pointer.ts b/src/pointer.ts
+index ca16ce1..25107ec 100644
+--- a/src/pointer.ts
++++ b/src/pointer.ts
+@@ -13,7 +13,7 @@ export function parsePointer(pointer: string): string[] {
+   return pointer
+     .slice(1)
+     .split("/")
+-    .map((token) => token.replace(/~0/g, "~").replace(/~1/g, "/"));
++    .map((token) => token.replace(/~1/g, "/").replace(/~0/g, "~"));
+ }
+ 
+ /** The value a pointer refers to, or undefined if there is none. */

@@ -1,0 +1,139 @@
+diff --git a/src/TextDiff/Differ.cs b/src/TextDiff/Differ.cs
+index 936e14e..2fc8314 100644
+--- a/src/TextDiff/Differ.cs
++++ b/src/TextDiff/Differ.cs
+@@ -1,11 +1,133 @@
++using System.Text;
++
+ namespace TextDiff;
+ 
+ /// <summary>Line-based differences between two texts.</summary>
+ public static class Differ
+ {
++    private const string NoNewline = "\\ No newline at end of file\n";
++
++    private readonly record struct Line(string Text, bool Newline);
++
++    private enum Kind
++    {
++        Same,
++        Removed,
++        Added,
++    }
++
++    private readonly record struct Op(Kind Kind, int Old, int New);
++
+     /// <summary>The differences in unified format; see task.md.</summary>
+     public static string Unified(string oldText, string newText, string oldName = "a", string newName = "b", int context = 3)
+     {
+-        throw new NotImplementedException();
++        ArgumentNullException.ThrowIfNull(oldText);
++        ArgumentNullException.ThrowIfNull(newText);
++        ArgumentOutOfRangeException.ThrowIfNegative(context);
++        if (oldText == newText)
++        {
++            return "";
++        }
++
++        var a = Lines(oldText);
++        var b = Lines(newText);
++        var ops = Script(a, b);
++        var output = new StringBuilder($"--- {oldName}\n+++ {newName}\n");
++        var changes = Enumerable.Range(0, ops.Count).Where(i => ops[i].Kind != Kind.Same).ToList();
++        var index = 0;
++        while (index < changes.Count)
++        {
++            var last = index;
++            while (last + 1 < changes.Count && changes[last + 1] - changes[last] - 1 <= 2 * context)
++            {
++                last++;
++            }
++
++            var from = Math.Max(0, changes[index] - context);
++            var to = Math.Min(ops.Count - 1, changes[last] + context);
++            Hunk(output, ops, from, to, a, b);
++            index = last + 1;
++        }
++
++        return output.ToString();
++    }
++
++    private static void Hunk(StringBuilder output, List<Op> ops, int from, int to, Line[] a, Line[] b)
++    {
++        var slice = ops.GetRange(from, to - from + 1);
++        var oldCount = slice.Count(op => op.Kind != Kind.Added);
++        var newCount = slice.Count(op => op.Kind != Kind.Removed);
++        var oldStart = oldCount == 0 ? slice.Min(op => op.Old) : slice.Where(op => op.Kind != Kind.Added).Min(op => op.Old) + 1;
++        var newStart = newCount == 0 ? slice.Min(op => op.New) : slice.Where(op => op.Kind != Kind.Removed).Min(op => op.New) + 1;
++        output.Append($"@@ -{Range(oldStart, oldCount)} +{Range(newStart, newCount)} @@\n");
++        foreach (var op in slice)
++        {
++            var line = op.Kind == Kind.Added ? b[op.New] : a[op.Old];
++            output.Append(op.Kind switch { Kind.Same => ' ', Kind.Removed => '-', _ => '+' }).Append(line.Text).Append('\n');
++            if (!line.Newline)
++            {
++                output.Append(NoNewline);
++            }
++        }
++    }
++
++    private static string Range(int start, int count) => count == 1 ? $"{start}" : $"{start},{count}";
++
++    private static Line[] Lines(string text)
++    {
++        if (text.Length == 0)
++        {
++            return [];
++        }
++
++        var parts = text.Split('\n');
++        var endsWithNewline = parts[^1].Length == 0;
++        var count = endsWithNewline ? parts.Length - 1 : parts.Length;
++        return [.. parts.Take(count).Select((part, i) => new Line(part, i < count - 1 || endsWithNewline))];
++    }
++
++    /// <summary>A minimal edit script; in every run of changes the removals come before the additions.</summary>
++    private static List<Op> Script(Line[] a, Line[] b)
++    {
++        var lcs = new int[a.Length + 1, b.Length + 1];
++        for (var i = a.Length - 1; i >= 0; i--)
++        {
++            for (var j = b.Length - 1; j >= 0; j--)
++            {
++                lcs[i, j] = a[i] == b[j] ? lcs[i + 1, j + 1] + 1 : Math.Max(lcs[i + 1, j], lcs[i, j + 1]);
++            }
++        }
++
++        var ops = new List<Op>();
++        var removed = new List<Op>();
++        var added = new List<Op>();
++        int x = 0, y = 0;
++        while (x < a.Length || y < b.Length)
++        {
++            if (x < a.Length && y < b.Length && a[x] == b[y])
++            {
++                Flush();
++                ops.Add(new Op(Kind.Same, x++, y++));
++            }
++            else if (y == b.Length || (x < a.Length && lcs[x + 1, y] >= lcs[x, y + 1]))
++            {
++                removed.Add(new Op(Kind.Removed, x++, y));
++            }
++            else
++            {
++                added.Add(new Op(Kind.Added, x, y++));
++            }
++        }
++
++        Flush();
++        return ops;
++
++        void Flush()
++        {
++            ops.AddRange(removed);
++            ops.AddRange(added);
++            removed.Clear();
++            added.Clear();
++        }
+     }
+ }

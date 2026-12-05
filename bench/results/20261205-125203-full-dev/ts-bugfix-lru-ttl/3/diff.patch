@@ -1,0 +1,81 @@
+diff --git a/src/cache.ts b/src/cache.ts
+index 433116c..4ebf225 100755
+--- a/src/cache.ts
++++ b/src/cache.ts
+@@ -41,12 +41,16 @@ export class TtlCache<K, V> {
+     this.#now = options.now ?? Date.now;
+   }
+ 
++  #valid(entry: Entry<V>): boolean {
++    return this.#now() < entry.expires;
++  }
++
+   get(key: K): V | undefined {
+     const entry = this.#entries.get(key);
+     if (entry === undefined) {
+       return undefined;
+     }
+-    if (this.#now() > entry.expires) {
++    if (!this.#valid(entry)) {
+       this.#entries.delete(key);
+       return undefined;
+     }
+@@ -56,7 +60,15 @@ export class TtlCache<K, V> {
+   }
+ 
+   set(key: K, value: V): void {
++    this.#entries.delete(key);
+     this.#entries.set(key, { value, expires: this.#now() + this.#ttlMs });
++    if (this.#entries.size > this.#capacity) {
++      for (const [k, e] of [...this.#entries]) {
++        if (!this.#valid(e)) {
++          this.#entries.delete(k);
++        }
++      }
++    }
+     while (this.#entries.size > this.#capacity) {
+       const oldest = this.#entries.keys().next().value as K;
+       this.#entries.delete(oldest);
+@@ -64,20 +76,37 @@ export class TtlCache<K, V> {
+   }
+ 
+   has(key: K): boolean {
+-    return this.get(key) !== undefined;
++    const entry = this.#entries.get(key);
++    if (entry === undefined) {
++      return false;
++    }
++    if (!this.#valid(entry)) {
++      this.#entries.delete(key);
++      return false;
++    }
++    return true;
+   }
+ 
+   delete(key: K): boolean {
+-    const valid = this.has(key);
++    const entry = this.#entries.get(key);
++    if (entry === undefined) {
++      return false;
++    }
+     this.#entries.delete(key);
+-    return valid;
++    return this.#valid(entry);
+   }
+ 
+   get size(): number {
+-    return this.#entries.size;
++    return this.keys().length;
+   }
+ 
+   keys(): K[] {
+-    return [...this.#entries.keys()];
++    const result: K[] = [];
++    for (const [k, e] of this.#entries) {
++      if (this.#valid(e)) {
++        result.push(k);
++      }
++    }
++    return result;
+   }
+ }

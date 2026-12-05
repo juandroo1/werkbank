@@ -1,0 +1,62 @@
+diff --git a/src/jobs.ts b/src/jobs.ts
+index b49d2f9..a90bc45 100644
+--- a/src/jobs.ts
++++ b/src/jobs.ts
+@@ -53,20 +53,47 @@ export function executionOrder(jobs: readonly Job[]): string[] {
+     byName.set(job.name, job);
+   }
+ 
++  for (const job of jobs) {
++    for (const dependency of job.dependsOn) {
++      if (!byName.has(dependency)) {
++        throw new UnknownJobError(job.name, dependency);
++      }
++    }
++  }
++
+   const done = new Set<string>();
+   const order: string[] = [];
+-  let remaining = [...jobs];
+-  while (remaining.length > 0) {
+-    const ready = remaining.filter((job) => job.dependsOn.every((dependency) => done.has(dependency) || !byName.has(dependency)));
+-    if (ready.length === 0) {
+-      throw new CycleError([...remaining.map((job) => job.name).sort(), remaining.map((job) => job.name).sort()[0]]);
++  while (order.length < jobs.length) {
++    let next: Job | undefined;
++    for (const job of jobs) {
++      if (done.has(job.name) || !job.dependsOn.every((dependency) => done.has(dependency))) {
++        continue;
++      }
++      if (next === undefined || job.priority > next.priority || (job.priority === next.priority && job.name < next.name)) {
++        next = job;
++      }
+     }
+-    ready.sort((a, b) => b.priority - a.priority);
+-    for (const job of ready) {
+-      order.push(job.name);
+-      done.add(job.name);
++    if (next === undefined) {
++      throw new CycleError(findCycle(jobs.filter((job) => !done.has(job.name)), byName));
+     }
+-    remaining = remaining.filter((job) => !done.has(job.name));
++    order.push(next.name);
++    done.add(next.name);
+   }
+   return order;
+ }
++
++/** A cycle among jobs that are not done: follow dependencies that are not done until a job repeats. */
++function findCycle(waiting: readonly Job[], byName: ReadonlyMap<string, Job>): string[] {
++  const open = new Set(waiting.map((job) => job.name));
++  const path: string[] = [];
++  let current = waiting[0].name;
++  while (!path.includes(current)) {
++    path.push(current);
++    current = byName.get(current)!.dependsOn.find((dependency) => open.has(dependency))!;
++  }
++  const cycle = path.slice(path.indexOf(current));
++  const first = cycle.reduce((a, b) => (b < a ? b : a));
++  const start = cycle.indexOf(first);
++  const rotated = [...cycle.slice(start), ...cycle.slice(0, start)];
++  return [...rotated, first];
++}

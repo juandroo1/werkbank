@@ -1,0 +1,33 @@
+{
+  "task_hash": "sha256:9ebc0e787bd5bda3bee0fc98ee7750a5290b22ceb8e25aad60de148a359612bc",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_payroll::test_pensum_out_of_range",
+    "tests.test_payroll::test_round_salary"
+  ],
+  "hidden_tests": [
+    "tests.test_payslips::test_alv_of_part_time_employees_with_a_high_salary[160000-40-54.15]",
+    "tests.test_payslips::test_alv_of_part_time_employees_with_a_high_salary[180000-70-106.60]",
+    "tests.test_payslips::test_alv_of_part_time_employees_with_a_high_salary[200000-50-84.60]",
+    "tests.test_payslips::test_alv_of_part_time_employees_with_a_high_salary[260000-60-125.40]",
+    "tests.test_payslips::test_deductions_follow_the_payslip",
+    "tests.test_payslips::test_halves_are_rounded_up[31525-100]",
+    "tests.test_payslips::test_halves_are_rounded_up[41031-80]",
+    "tests.test_payslips::test_halves_are_rounded_up[63050-50]",
+    "tests.test_payslips::test_payslips_checked_by_the_fiduciary[150000-100-expected5]",
+    "tests.test_payslips::test_payslips_checked_by_the_fiduciary[260000-100-expected6]",
+    "tests.test_payslips::test_payslips_checked_by_the_fiduciary[60148-80-expected2]",
+    "tests.test_payslips::test_payslips_checked_by_the_fiduciary[61110-60-expected3]",
+    "tests.test_payslips::test_payslips_checked_by_the_fiduciary[62627-100-expected1]",
+    "tests.test_payslips::test_payslips_checked_by_the_fiduciary[63737-50-expected4]",
+    "tests.test_payslips::test_payslips_checked_by_the_fiduciary[78000-100-expected0]",
+    "tests.test_payslips::test_rounding_to_5_rappen[0-0.00]",
+    "tests.test_payslips::test_rounding_to_5_rappen[128.525-128.55]",
+    "tests.test_payslips::test_rounding_to_5_rappen[2.024-2.00]",
+    "tests.test_payslips::test_rounding_to_5_rappen[2.025-2.05]",
+    "tests.test_payslips::test_rounding_to_5_rappen[2.075-2.10]",
+    "tests.test_payslips::test_rounding_to_5_rappen[2.0751-2.10]"
+  ]
+}

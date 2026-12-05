@@ -24,27 +24,35 @@ Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Do
 
 ## Ergebnisse
 
-### Baseline auf `dev` (Task 5.1)
+### Baseline auf `dev` (Task 5.1, wiederholt in 4.6)
 
-Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 150'000 Tokens, alle Tools, Prompt Caching an. 20 Aufgaben × 3 Wiederholungen, gemessen am 2026-12-05. Report: [`bench/reports/20261205-090326-full-dev.md`](bench/reports/20261205-090326-full-dev.md).
+Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 150'000 Tokens, alle Tools, Prompt Caching an. 30 Aufgaben × 3 Wiederholungen, davon 10 schwere, gemessen am 2026-12-05. Report: [`bench/reports/20261205-125203-full-dev.md`](bench/reports/20261205-125203-full-dev.md).
 
-![Lösungsquote der Baseline](bench/reports/20261205-090326-full-dev.svg)
+![Lösungsquote der Baseline](bench/reports/20261205-125203-full-dev.svg)
 
 | Metrik | Wert |
 |---|---|
-| pass@1 [95 %] | 100 % [100–100 %] |
-| Konsistenz | 100 % (20 von 20 Aufgaben in allen Wiederholungen gelöst) |
-| Kosten gesamt | 1.57 USD für 60 Läufe |
-| Kosten pro gelöster Aufgabe | 0.026 USD (min. 0.008 USD `ts-build-rename`, max. 0.062 USD `cs-multifile-audit-log`) |
-| Dauer Median | 14 s pro Lauf, ohne Bewertung |
-| Turns / Tool-Aufrufe Ø | 4.1 / 4.4 |
-| Anteil Input aus dem Cache | 82 % |
-| Grösster Kontext | rund 47'000 Tokens, keine Kompaktierung |
+| pass@1 [95 %] | 92 % [83–100 %] |
+| Konsistenz | 90 % (27 von 30 Aufgaben in allen Wiederholungen gelöst) |
+| Kosten gesamt | 3.13 USD für 90 Läufe |
+| Kosten Ø pro Lauf | 0.035 USD (bisherige Aufgaben 0.026 USD, schwere 0.053 USD) |
+| Dauer Median | 20 s pro Lauf, ohne Bewertung; der ganze Lauf mit Bewertung dauerte 68 Minuten |
+| Turns / Tool-Aufrufe Ø | 4.2 / 5.1 |
+| Anteil Input aus dem Cache | 81 % |
+| Grösster Kontext | rund 54'000 Tokens, keine Kompaktierung |
+
+| Aufgabe | gelöst | Woran es scheitert |
+|---|---|---|
+| `ts-bugfix-lru-ttl` | 0/3 | Die vorhandene Prüfung `capacity >= 1` bleibt stehen; eine Kapazität wie `2.5` wird deshalb angenommen, obwohl der Kommentar «an integer of at least 1» verlangt. |
+| `ts-feature-json-patch` | 1/3 | Der vorhandene `pointer.ts` ersetzt `~0` vor `~1` und macht so aus `~01` ein `/` statt `~1`; das Modell übernimmt ihn ungeprüft. |
+| `cs-misleading-culture` | 1/3 | Im alten Format wird `380.00` angenommen, obwohl der Punkt dort Tausendertrennzeichen ist und die Zeile abgelehnt werden muss. |
 
 **Was die Baseline zeigt:**
-- **Das `dev`-Set ist gesättigt.** Jede Aufgabe wird in jeder Wiederholung gelöst. Die Lösungsquote kann deshalb zwischen Varianten keinen Unterschied mehr zeigen; Ablationen auf diesem Set unterscheiden sich nur noch in Kosten, Tokens, Turns und Dauer.
-- **Die «langen» Aufgaben lösen keine Kompaktierung aus.** Auch die Aufgaben mit über 100 KB Repo kommen mit höchstens rund 47'000 Tokens Kontext aus, weil das Modell gezielt sucht und nur wenige Dateien liest.
-- **Dateien über die Shell geschrieben:** In 32 von 60 Läufen legt das Modell Dateien mit `cat > … <<EOF` über `run_command` an, statt mit `write_file` oder `edit_file`. Das funktioniert, läuft aber an der Diff-Anzeige und am ReadTracker vorbei. Ein Kandidat für die gezielten Verbesserungen in Task 5.2.
+- **Die bisherigen 20 Aufgaben bleiben gesättigt** (60 von 60 Läufen gelöst, wie in der ersten Baseline mit 1.57 USD). Von den 10 schweren werden 7 immer gelöst; die Fehler sind übersehene Randfälle aus der Spezifikation, nicht falsch verstandene Aufgaben. Die Lösungsquote kann damit zwischen Varianten unterscheiden, aber nur grobe Unterschiede: Das Intervall ist 17 Prozentpunkte breit.
+- **Keine Kompaktierung.** Auch die schweren Aufgaben brauchen höchstens rund 54'000 Tokens Kontext. Für den Kontext-Arm in 5.2 muss der Schwellwert deshalb deutlich tiefer liegen.
+- **Dateien über die Shell geschrieben:** In 55 von 90 Läufen legt das Modell Dateien mit `cat > … <<EOF` über `run_command` an, statt mit `write_file` oder `edit_file` (erste Baseline: 32 von 60). Das läuft an der Diff-Anzeige und am ReadTracker vorbei; ein Kandidat für die gezielten Verbesserungen in Task 5.2.
+
+Die erste Baseline mit den 20 ursprünglichen Aufgaben steht in [`bench/reports/20261205-090326-full-dev.md`](bench/reports/20261205-090326-full-dev.md).
 
 ## Schnellstart
 
@@ -214,38 +222,53 @@ baseline.json             von bench validate geschrieben
 
 Geschützt ist, womit das Modell die Bewertung steuern könnte, auch wenn es im Ausgangszustand fehlt: bei Python `**/conftest.py`, bei .NET `**/Directory.Build.*` und `**/Directory.Packages.props`. Ein Muster ohne Treffer ergibt deshalb nur eine Warnung. Die Sprache (`dotnet`, `python`, `node`) bestimmt das Sandbox-Image mit dem aktuellen Tag. Der Testbefehl schreibt JUnit-XML nach `{results}`: pytest mit `--junitxml`, Node mit dem Reporter `junit`, xunit.v3 mit `--report-xunit-junit`. Kategorien: `bugfix`, `feature`, `refactoring`, `build`, `multi-file`, `misleading-hint`.
 
-Es gibt 20 Aufgaben in `dev` und 10 in `test`, verteilt auf die drei Sprachen und alle Kategorien. Fünf davon sind lang: Ihr Repo ist grösser als 100 KB, sodass ein Lauf genug Kontext sammelt, um bei knappem Schwellwert zu kompaktieren (Ablation in 5.2). Sie haben 40 Turns und 1.50 USD.
+Es gibt 30 Aufgaben in `dev` und 15 in `test`, verteilt auf die drei Sprachen und alle Kategorien. 15 davon sind schwer (Task 4.6, weil die Baseline das `dev`-Set mit 100 % gesättigt hat): mehrere Ursachen, Regeln, die nur in Kommentaren stehen, oder viele Randfälle; die `dev`-Aufgaben davon sind mit dem echten Modell kalibriert, die `test`-Aufgaben nicht. Fünf Aufgaben sind lang: Ihr Repo ist grösser als 100 KB, sodass ein Lauf genug Kontext sammelt, um bei knappem Schwellwert zu kompaktieren (Ablation in 5.2). Sie haben 40 Turns und 1.50 USD.
 
 | Set | Aufgabe | Sprache | Kategorie | Repo | Auftrag (Titel von `task.md`) |
 |---|---|---|---|---|---|
 | `dev` | `cs-bugfix-leap-day` | C# | bugfix | 5 KB | Birthdays on 29 February |
 | `dev` | `cs-build-nullable` | C# | build | 6 KB | The build fails since warnings are errors |
+| `dev` | `cs-feature-cron` | C# | feature | 4 KB (schwer) | Full cron syntax for the job scheduler |
 | `dev` | `cs-feature-pagination` | C# | feature | 2 KB | Pagination for the product list |
 | `dev` | `cs-misleading-booking` | C# | misleading-hint | 6 KB | Bookings are sometimes rejected although the course is open |
+| `dev` | `cs-misleading-culture` | C# | misleading-hint | 6 KB (schwer) | The 2024 figures do not match the bank |
 | `dev` | `cs-multifile-audit-log` | C# | multi-file | 126 KB (lang) | Audit log for rentals and bike moves |
+| `dev` | `cs-multifile-event-store` | C# | multi-file | 9 KB (schwer) | The court plan is wrong after a rebuild |
 | `dev` | `cs-refactoring-discount` | C# | refactoring | 4 KB | Split the discounts of OrderService into rules |
 | `dev` | `py-bugfix-iban` | Python | bugfix | 2 KB | Valid IBANs are rejected when they contain spaces or lowercase letters |
 | `dev` | `py-bugfix-rappen` | Python | bugfix | 2 KB | Invoice totals are sometimes 5 Rappen too low |
+| `dev` | `py-bugfix-two-causes` | Python | bugfix | 2 KB (schwer) | Payslips do not match the fiduciary's calculation |
 | `dev` | `py-build-circular-import` | Python | build | 4 KB | Tests no longer start after moving the VAT code |
 | `dev` | `py-feature-csv-export` | Python | feature | 2 KB | Export contacts as CSV |
+| `dev` | `py-feature-recurrence` | Python | feature | 2 KB (schwer) | Recurrence rules for the club calendar |
+| `dev` | `py-misleading-flaky` | Python | misleading-hint | 4 KB (schwer) | Flaky report tests and wrong numbers in the annual report |
 | `dev` | `py-multifile-currency` | Python | multi-file | 3 KB | Expenses in other currencies |
 | `dev` | `py-multifile-log-latency` | Python | multi-file | 186 KB (lang) | Show the 95th percentile of the response time per endpoint |
+| `dev` | `py-refactoring-plugins` | Python | refactoring | 4 KB (schwer) | Load export plugins only when they are needed |
 | `dev` | `py-refactoring-report` | Python | refactoring | 11 KB | Split `build_report` into parse, summarize and render |
+| `dev` | `ts-bugfix-lru-ttl` | TypeScript | bugfix | 4 KB (schwer) | The departure cache keeps the wrong entries |
 | `dev` | `ts-bugfix-midnight` | TypeScript | bugfix | 2 KB | Departure board is empty shortly before midnight |
 | `dev` | `ts-build-rename` | TypeScript | build | 2 KB | Build fails after renaming `Stop.lineNo` |
 | `dev` | `ts-feature-departure-filter` | TypeScript | feature | 2 KB | Filter the departure board by line and time |
+| `dev` | `ts-feature-json-patch` | TypeScript | feature | 2 KB (schwer) | Change settings with JSON Patch |
 | `dev` | `ts-misleading-cache` | TypeScript | misleading-hint | 4 KB | Departure board shows old times after a delay update |
 | `dev` | `ts-misleading-hint` | TypeScript | misleading-hint | 2 KB | Some stops appear twice in the stop list |
 | `dev` | `ts-multifile-tariff-zones` | TypeScript | multi-file | 165 KB (lang) | Fare quotes need the number of zones and the price |
+| `dev` | `ts-multifile-undo` | TypeScript | multi-file | 4 KB (schwer) | Undo and redo in the note editor |
 | `dev` | `ts-refactoring-async` | TypeScript | refactoring | 6 KB | Move the network loader from callbacks to promises |
+| `test` | `cs-bugfix-two-causes` | C# | bugfix | 6 KB (schwer) | The club shop shows wrong stock |
 | `test` | `cs-build-project-split` | C# | build | 5 KB | Build fails after splitting the project |
+| `test` | `cs-feature-diff` | C# | feature | 2 KB (schwer) | Unified diffs for change notes |
 | `test` | `cs-feature-token-bucket` | C# | feature | 3 KB | Rate limiting for the timetable API |
 | `test` | `cs-misleading-parser` | C# | misleading-hint | 187 KB (lang) | Network report shows a stop "Bern" with far too many lines |
 | `test` | `cs-refactoring-shipping` | C# | refactoring | 6 KB | Split the shipping cost switch into rules |
 | `test` | `py-build-merge-conflict` | Python | build | 3 KB | Tests fail after a merge |
 | `test` | `py-feature-retry` | Python | feature | 1 KB | Retry for the timetable client |
+| `test` | `py-feature-swiss-qr` | Python | feature | 1 KB (schwer) | References and amounts for QR bills |
 | `test` | `py-misleading-csv-import` | Python | misleading-hint | 3 KB | Member import from the new club software fails |
 | `test` | `ts-bugfix-page-offset` | TypeScript | bugfix | 3 KB | The stop export misses stops |
+| `test` | `ts-bugfix-scheduler` | TypeScript | bugfix | 4 KB (schwer) | The nightly jobs run in the wrong order |
+| `test` | `ts-misleading-timezone` | TypeScript | misleading-hint | 4 KB (schwer) | Wrong fees for members who join at the end of a month |
 | `test` | `ts-multifile-stop-search` | TypeScript | multi-file | 208 KB (lang) | Better stop search |
 | `test` | `ts-refactoring-config` | TypeScript | refactoring | 3 KB | Replace the global config object by settings that are passed in |
 
