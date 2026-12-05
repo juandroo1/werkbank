@@ -1,0 +1,111 @@
+diff --git a/src/graph.ts b/src/graph.ts
+index 5930bbb..a1b35f7 100755
+--- a/src/graph.ts
++++ b/src/graph.ts
+@@ -44,3 +44,71 @@ export function shortestHops(graph: Graph, from: string, to: string): number | u
+   }
+   return undefined;
+ }
++
++export interface ZoneRoute {
++  hops: number;
++  zones: number;
++}
++
++/**
++ * Among the routes with the fewest links, takes those with the fewest zone changes; of these, the smallest number of
++ * different zones is returned. Undefined without a connection.
++ */
++export function bestRoute(graph: Graph, zoneOf: (id: string) => number, from: string, to: string): ZoneRoute | undefined {
++  const dist = new Map<string, number>([[from, 0]]);
++  const order = [from];
++  for (let i = 0; i < order.length; i++) {
++    const id = order[i];
++    if (id === to) {
++      break;
++    }
++    for (const n of graph.get(id) ?? []) {
++      if (!dist.has(n)) {
++        dist.set(n, dist.get(id)! + 1);
++        order.push(n);
++      }
++    }
++  }
++  if (!dist.has(to)) {
++    return undefined;
++  }
++  interface State {
++    changes: number;
++    sets: Map<string, number[]>;
++  }
++  const states = new Map<string, State>();
++  const z0 = zoneOf(from);
++  states.set(from, { changes: 0, sets: new Map([[String(z0), [z0]]]) });
++  for (const id of order) {
++    const s = states.get(id);
++    if (s === undefined || id === to) {
++      continue;
++    }
++    const d = dist.get(id)!;
++    const zv = zoneOf(id);
++    for (const n of graph.get(id) ?? []) {
++      if (dist.get(n) !== d + 1) {
++        continue;
++      }
++      const zn = zoneOf(n);
++      const changes = s.changes + (zn === zv ? 0 : 1);
++      let t = states.get(n);
++      if (t === undefined || changes < t.changes) {
++        t = { changes, sets: new Map() };
++        states.set(n, t);
++      } else if (changes > t.changes) {
++        continue;
++      }
++      for (const set of s.sets.values()) {
++        const merged = set.includes(zn) ? set : [...set, zn].sort((a, b) => a - b);
++        t.sets.set(merged.join(","), merged);
++      }
++    }
++  }
++  const end = states.get(to)!;
++  let zones = Infinity;
++  for (const set of end.sets.values()) {
++    zones = Math.min(zones, set.length);
++  }
++  return { hops: dist.get(to)!, zones };
++}
+diff --git a/src/quote.ts b/src/quote.ts
+index e836981..e2101cb 100755
+--- a/src/quote.ts
++++ b/src/quote.ts
+@@ -1,4 +1,5 @@
+-import { buildGraph, type Graph, shortestHops } from "./graph.ts";
++import { buildGraph, type Graph, bestRoute } from "./graph.ts";
++import { priceForZones } from "./fares.ts";
+ import { findStop } from "./names.ts";
+ import type { Network, Stop } from "./network.ts";
+ 
+@@ -7,6 +8,10 @@ export interface Quote {
+   to: Stop;
+   /** Number of links on the route. */
+   hops: number;
++  /** Number of different zones on the route. */
++  zones: number;
++  /** Single ticket price for that many zones. */
++  price: number;
+ }
+ 
+ const graphs = new WeakMap<Network, Graph>();
+@@ -30,9 +35,9 @@ export function quote(network: Network, fromName: string, toName: string): Quote
+   if (to === undefined) {
+     throw new Error(`unknown stop: ${toName}`);
+   }
+-  const hops = shortestHops(graphOf(network), from.id, to.id);
+-  if (hops === undefined) {
++  const route = bestRoute(graphOf(network), (id) => network.stops.get(id)!.zone, from.id, to.id);
++  if (route === undefined) {
+     throw new Error(`no connection: ${from.name} - ${to.name}`);
+   }
+-  return { from, to, hops };
++  return { from, to, hops: route.hops, zones: route.zones, price: priceForZones(route.zones) };
+ }
