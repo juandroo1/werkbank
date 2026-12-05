@@ -1,0 +1,14 @@
+{
+  "id": "py-refactoring-plugins",
+  "language": "python",
+  "category": "refactoring",
+  "test_command": "pytest -q -p no:cacheprovider --junitxml={results}/junit.xml",
+  "protected": [
+    "tests/**",
+    "pytest.ini",
+    "**/conftest.py"
+  ],
+  "max_turns": 30,
+  "max_cost_usd": 1.0,
+  "test_timeout_seconds": 120
+}

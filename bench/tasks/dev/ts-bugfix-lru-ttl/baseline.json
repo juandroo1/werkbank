@@ -1,0 +1,23 @@
+{
+  "task_hash": "sha256:89413d2cb280287daa794230010e4f745074e4b71df96adefb0d096acb1a29b0",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "tests/cache.test.ts::get and set",
+    "tests/cache.test.ts::invalid options",
+    "tests/cache.test.ts::the least recently used entry goes first"
+  ],
+  "hidden_tests": [
+    "tests/lifetime.test.ts::an entry is valid until just before its lifetime ends",
+    "tests/lifetime.test.ts::capacity must be a whole number",
+    "tests/lifetime.test.ts::capacity one",
+    "tests/lifetime.test.ts::delete tells whether a valid entry existed",
+    "tests/lifetime.test.ts::expired entries make room before valid ones",
+    "tests/lifetime.test.ts::get does not extend the lifetime, set does",
+    "tests/lifetime.test.ts::has does not change the order",
+    "tests/lifetime.test.ts::size and keys count only valid entries",
+    "tests/lifetime.test.ts::undefined and null are values like any other",
+    "tests/lifetime.test.ts::updating keeps one entry per key"
+  ]
+}

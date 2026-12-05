@@ -1,0 +1,27 @@
+{
+  "task_hash": "sha256:60f7b3a2cc09d09432af15e0d5fd0e0692604cc18335e583b97b5a6c80b339ea",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_exporters::test_available",
+    "tests.test_exporters::test_csv",
+    "tests.test_exporters::test_json",
+    "tests.test_exporters::test_pdf",
+    "tests.test_exporters::test_unknown",
+    "tests.test_exporters::test_xlsx_and_aliases"
+  ],
+  "hidden_tests": [
+    "tests.test_lazy_plugins::test_aliases_and_instances",
+    "tests.test_lazy_plugins::test_failed_load_is_reported_and_retried",
+    "tests.test_lazy_plugins::test_get_loads_only_its_plugin",
+    "tests.test_lazy_plugins::test_import_and_available_load_no_plugin",
+    "tests.test_lazy_plugins::test_invalid_target",
+    "tests.test_lazy_plugins::test_no_decorator_registration_left",
+    "tests.test_lazy_plugins::test_one_instance_for_many_threads",
+    "tests.test_lazy_plugins::test_plugin_module_imported_first",
+    "tests.test_lazy_plugins::test_taken_names_and_aliases",
+    "tests.test_lazy_plugins::test_third_party_plugin_is_registered_without_import",
+    "tests.test_lazy_plugins::test_unknown_name_lists_registered_plugins"
+  ]
+}
