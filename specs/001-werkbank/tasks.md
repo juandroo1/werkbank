@@ -44,7 +44,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 5 – Auswertung
 
-- [ ] 5.1 Baseline auf `dev`, 3 Wiederholungen. Kosten vorher mit `--dry-run` schätzen und bestätigen lassen
+- [x] 5.1 Baseline auf `dev`, 3 Wiederholungen. Kosten vorher mit `--dry-run` schätzen und bestätigen lassen
 - [ ] 5.2 Ablationen gemäss plan.md, Abschnitt 8 (Edit-Tool, Kontext mit vier Armen, Planung, Caching aus der Usage mit Kontrolllauf); Fehlschläge anhand der Transkripte analysieren und Prompts oder Tools gezielt verbessern
 - [ ] 5.3 Schlussvergleich auf `test`, 3 Wiederholungen. Danach keine Optimierung mehr auf `test`
 

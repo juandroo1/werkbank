@@ -1,0 +1,24 @@
+diff --git a/export.py b/export.py
+new file mode 100755
+index 0000000..b52f080
+--- /dev/null
++++ b/export.py
+@@ -0,0 +1,18 @@
++"""CSV export of contacts (RFC 4180)."""
++
++from contacts import Contact
++
++
++def _field(value: str | None) -> str:
++    if value is None:
++        return ""
++    if any(c in value for c in ',"\r\n') or value.startswith(" ") or value.endswith(" "):
++        return '"' + value.replace('"', '""') + '"'
++    return value
++
++
++def export_csv(contacts: list[Contact]) -> str:
++    lines = ["name,email,phone,note"]
++    for c in sorted(contacts, key=lambda c: c.name.casefold()):
++        lines.append(",".join(_field(v) for v in (c.name, c.email, c.phone, c.note)))
++    return "".join(line + "\r\n" for line in lines)
