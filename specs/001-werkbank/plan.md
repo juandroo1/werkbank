@@ -182,7 +182,7 @@ Der Runner läuft auf Sandros Rechner (Windows, Docker Desktop). Dauer-Werte sin
 
 ### Statistik
 - Lösungsquote: pass@1 als Mittel über 3 Wiederholungen; 95-%-Konfidenzintervall per Bootstrap über die Aufgaben. Zusätzlich die Konsistenz (Anteil Aufgaben, die in allen Wiederholungen gelöst werden).
-- Ablationen laufen auf `dev` und werden gepaart ausgewertet (gleiche Aufgaben, alle Varianten), mit Bootstrap-Intervall für die Differenz. Mit 20 Aufgaben sind nur grössere Unterschiede belastbar; der Report sagt das.
+- Ablationen laufen auf `dev` und werden gepaart ausgewertet (gleiche Aufgaben, alle Varianten), mit Bootstrap-Intervall für die Differenz. Mit 30 Aufgaben sind nur grössere Unterschiede belastbar; der Report sagt das.
 
 ### Auswertungen fürs README
 1. Lösungsquote, Kosten und Dauer pro Kategorie und Sprache.
@@ -357,3 +357,6 @@ BENCH_WORK_DIR=
 | 2026-12-04 | Kosten ohne Caching (Auswertung 5) und Sicherheits-Tabelle (Auswertung 6) nicht im Report von 4.4 | Erstere gehört zu den Ablationen in 5.2, Letztere steht schon im README | Alles in 4.4 |
 | 2026-12-05 | Neuer Befehl `bench freeze` schreibt `bench/test-set.sha256`; nur mit aktueller Baseline für jede Aufgabe, ein anderer Stand nur mit `--force` | Das Einfrieren soll nicht von Hand geschehen, und ein versehentliches Überschreiben soll scheitern; die Git-Geschichte zeigt jede Änderung |
 | 2026-12-05 | «Lang» heisst: Repo grösser als 100 KB, 40 Turns, 1.50 USD; fünf Aufgaben (drei in `dev`, zwei in `test`) | Genug Kontext, damit ein knapper Schwellwert in 5.2 eine Kompaktierung auslöst; ob es reicht, zeigt erst die Ablation |
+| 2026-12-05 | Aufgaben-Set auf 30 `dev` und 15 `test` erweitert: 10 und 5 schwere Aufgaben ergänzt, die bisherigen bleiben | Die Baseline (5.1) löst alle 60 Läufe; ohne schwerere Aufgaben kann die Lösungsquote in den Ablationen nichts unterscheiden. Ergänzen statt ersetzen hält die alten Messungen vergleichbar | Ein volles Bench kostet rund 50 % mehr |
+| 2026-12-05 | Schwere `dev`-Aufgaben werden mit zwei echten Läufen kalibriert und bei Bedarf verschärft; `test`-Aufgaben nie | Ohne Kalibrierung lässt sich die Schwierigkeit nicht treffen; auf `test` wäre sie Optimierung auf das Test-Set | Kalibrierung kostet API-Tokens; die Schwierigkeit von `test` ist nur nach Rezept abgeschätzt |
+| 2026-12-05 | Test-Set mit `bench freeze --force` neu eingefroren | Auf `test` wurde noch nie gemessen; es gibt keine Messungen, die ungültig würden | Keins |

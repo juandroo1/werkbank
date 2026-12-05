@@ -1,0 +1,39 @@
+{
+  "task_hash": "sha256:178cb46e202053c456af28d55ab9ebbeb6ee4b45b85f593dbce6031297890e7d",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "Treasury.Tests.StatementTests::Treasury.Tests.StatementTests.Statement_2025"
+  ],
+  "hidden_tests": [
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Average_keeps_bankers_rounding",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Byte_order_mark_and_quoted_texts",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022Datum;Text;Betrag\\\\n15.01.2024;Test;1\u0027250,00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022Datum;Text;Betrag\\\\n15.01.2024;Test;380.00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022Datum;Text;Betrag\\\\n2024-01-15;Test;380,00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022date;amount\\\\n2025-01-15;380.00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022date;text;amount\\\\n15.01.2025;Test;380.00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022date;text;amount\\\\n2025-01-15;Kurs; Halle;380.00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022date;text;amount\\\\n2025-01-15;Test;1.250.00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022date;text;amount\\\\n2025-01-15;Test;380,00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022date;text;amount\\\\n2025-01-15;\\\\\\\u0022Kurs;380.00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Lines_that_do_not_fit_their_format(content: \\\u0022datum;text;betrag\\\\n2025-01-15;Test;380.00\\\\n\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.New_format(text: \\\u0022-1\u2019000.50\\\u0022, expected: \\\u0022-1000.50\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.New_format(text: \\\u00220.05\\\u0022, expected: \\\u00220.05\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.New_format(text: \\\u00221\u0027234\u0027567.89\\\u0022, expected: \\\u00221234567.89\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.New_format(text: \\\u00221\u0027250.00\\\u0022, expected: \\\u00221250.00\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.New_format(text: \\\u00221\u2019250.00\\\u0022, expected: \\\u00221250.00\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.New_format(text: \\\u0022380.00\\\u0022, expected: \\\u0022380.00\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.New_format(text: \\\u002275\\\u0022, expected: \\\u002275\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Old_format(text: \\\u0022-1.000,05\\\u0022, expected: \\\u0022-1000.05\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Old_format(text: \\\u0022-45,50\\\u0022, expected: \\\u0022-45.50\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Old_format(text: \\\u00220,05\\\u0022, expected: \\\u00220.05\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Old_format(text: \\\u00221.234.567,89\\\u0022, expected: \\\u00221234567.89\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Old_format(text: \\\u00221.250,00\\\u0022, expected: \\\u00221250.00\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Old_format(text: \\\u002212,5\\\u0022, expected: \\\u002212.5\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Old_format(text: \\\u0022380,00\\\u0022, expected: \\\u0022380.00\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.Old_format(text: \\\u002275\\\u0022, expected: \\\u002275\\\u0022)",
+    "Treasury.Tests.FormatTests::Treasury.Tests.FormatTests.The_2024_statement"
+  ]
+}

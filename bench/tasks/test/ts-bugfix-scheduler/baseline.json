@@ -1,0 +1,21 @@
+{
+  "task_hash": "sha256:0c5d473cc6196b407923f70fad364a50fbf327d2e088650eecda9731fc352467",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "tests/jobs.test.ts::dependencies first",
+    "tests/jobs.test.ts::duplicate names"
+  ],
+  "hidden_tests": [
+    "tests/order.test.ts::a job that depends on itself",
+    "tests/order.test.ts::a ready job with a high priority goes first",
+    "tests/order.test.ts::an unknown dependency is an error",
+    "tests/order.test.ts::equal priorities go by name, compared with \u003C",
+    "tests/order.test.ts::negative and fractional priorities",
+    "tests/order.test.ts::no jobs",
+    "tests/order.test.ts::the cycle lists only its own jobs, from the alphabetically first",
+    "tests/order.test.ts::the error message names the cycle",
+    "tests/order.test.ts::the input order does not matter"
+  ]
+}

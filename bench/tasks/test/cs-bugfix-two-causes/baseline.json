@@ -1,0 +1,20 @@
+{
+  "task_hash": "sha256:39508dba318eef510b1de0ec10b28c2f3c37469a04a1ffc464cd55a95d821994",
+  "image": "werkbank/sandbox-dotnet:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "Shop.Tests.StockTests::Shop.Tests.StockTests.Not_enough_stock",
+    "Shop.Tests.StockTests::Shop.Tests.StockTests.Reserve_and_confirm"
+  ],
+  "hidden_tests": [
+    "Shop.Tests.ExpiryTests::Shop.Tests.ExpiryTests.A_completely_confirmed_reservation_is_over",
+    "Shop.Tests.ExpiryTests::Shop.Tests.ExpiryTests.A_reservation_lasts_less_than_15_minutes",
+    "Shop.Tests.ExpiryTests::Shop.Tests.ExpiryTests.An_expired_reservation_cannot_be_confirmed",
+    "Shop.Tests.ExpiryTests::Shop.Tests.ExpiryTests.Expired_stock_can_be_reserved_again",
+    "Shop.Tests.ExpiryTests::Shop.Tests.ExpiryTests.Expiry_is_checked_even_without_other_reservations",
+    "Shop.Tests.ExpiryTests::Shop.Tests.ExpiryTests.Partial_confirmation",
+    "Shop.Tests.ExpiryTests::Shop.Tests.ExpiryTests.Products_are_separate",
+    "Shop.Tests.ExpiryTests::Shop.Tests.ExpiryTests.The_rest_of_a_partly_confirmed_reservation_expires"
+  ]
+}

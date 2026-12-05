@@ -1,0 +1,23 @@
+{
+  "task_hash": "sha256:74f2881c9ccad69ed7197b5919be1e956dd000e367598d00996296c55527b94e",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "tests/pointer.test.ts::pointer syntax",
+    "tests/pointer.test.ts::read settings"
+  ],
+  "hidden_tests": [
+    "tests/patch.test.ts::RFC 6902 A.1, A.2, A.10, A.16: add",
+    "tests/patch.test.ts::RFC 6902 A.14, A.15: escaping and types",
+    "tests/patch.test.ts::RFC 6902 A.3, A.4, A.5: remove and replace",
+    "tests/patch.test.ts::RFC 6902 A.6, A.7: move",
+    "tests/patch.test.ts::RFC 6902 A.8, A.9, A.11, A.12: test, extra members, missing parent",
+    "tests/patch.test.ts::array indices",
+    "tests/patch.test.ts::errors carry the index and change nothing",
+    "tests/patch.test.ts::move edge cases",
+    "tests/patch.test.ts::test compares deeply",
+    "tests/patch.test.ts::the result shares nothing with the input",
+    "tests/patch.test.ts::the whole document"
+  ]
+}

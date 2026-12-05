@@ -1,0 +1,86 @@
+diff --git a/src/cache.ts b/src/cache.ts
+index 433116c..04dcc0e 100644
+--- a/src/cache.ts
++++ b/src/cache.ts
+@@ -33,8 +33,8 @@ export class TtlCache<K, V> {
+   readonly #now: () => number;
+ 
+   constructor(options: CacheOptions) {
+-    if (!(options.capacity >= 1) || !(options.ttlMs >= 1)) {
+-      throw new RangeError("capacity and ttlMs must be at least 1");
++    if (!Number.isInteger(options.capacity) || options.capacity < 1 || !(options.ttlMs >= 1)) {
++      throw new RangeError("capacity must be an integer of at least 1, ttlMs at least 1");
+     }
+     this.#capacity = options.capacity;
+     this.#ttlMs = options.ttlMs;
+@@ -42,21 +42,21 @@ export class TtlCache<K, V> {
+   }
+ 
+   get(key: K): V | undefined {
+-    const entry = this.#entries.get(key);
++    const entry = this.#valid(key);
+     if (entry === undefined) {
+       return undefined;
+     }
+-    if (this.#now() > entry.expires) {
+-      this.#entries.delete(key);
+-      return undefined;
+-    }
+     this.#entries.delete(key);
+     this.#entries.set(key, entry);
+     return entry.value;
+   }
+ 
+   set(key: K, value: V): void {
++    this.#entries.delete(key);
+     this.#entries.set(key, { value, expires: this.#now() + this.#ttlMs });
++    if (this.#entries.size > this.#capacity) {
++      this.#removeExpired();
++    }
+     while (this.#entries.size > this.#capacity) {
+       const oldest = this.#entries.keys().next().value as K;
+       this.#entries.delete(oldest);
+@@ -64,20 +64,41 @@ export class TtlCache<K, V> {
+   }
+ 
+   has(key: K): boolean {
+-    return this.get(key) !== undefined;
++    return this.#valid(key) !== undefined;
+   }
+ 
+   delete(key: K): boolean {
+-    const valid = this.has(key);
++    const valid = this.#valid(key) !== undefined;
+     this.#entries.delete(key);
+     return valid;
+   }
+ 
+   get size(): number {
++    this.#removeExpired();
+     return this.#entries.size;
+   }
+ 
+   keys(): K[] {
++    this.#removeExpired();
+     return [...this.#entries.keys()];
+   }
++
++  /** The entry if it is still valid; an expired entry is removed. */
++  #valid(key: K): Entry<V> | undefined {
++    const entry = this.#entries.get(key);
++    if (entry !== undefined && this.#now() >= entry.expires) {
++      this.#entries.delete(key);
++      return undefined;
++    }
++    return entry;
++  }
++
++  #removeExpired(): void {
++    const now = this.#now();
++    for (const [key, entry] of this.#entries) {
++      if (now >= entry.expires) {
++        this.#entries.delete(key);
++      }
++    }
++  }
+ }

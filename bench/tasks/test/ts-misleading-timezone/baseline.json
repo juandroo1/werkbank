@@ -1,0 +1,17 @@
+{
+  "task_hash": "sha256:ca0fd639f5c37d8b858883ce9cb5183313f182bebc9fa9bbeea27671383fd861",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "tests/billing.test.ts::dates",
+    "tests/billing.test.ts::joining on the first of January pays the whole year",
+    "tests/billing.test.ts::joining on the first of a month"
+  ],
+  "hidden_tests": [
+    "tests/calendar.test.ts::days in every month",
+    "tests/calendar.test.ts::first-year fees",
+    "tests/calendar.test.ts::occupancy per month",
+    "tests/calendar.test.ts::real dates only"
+  ]
+}

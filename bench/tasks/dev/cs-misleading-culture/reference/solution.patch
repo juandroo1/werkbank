@@ -1,0 +1,125 @@
+diff --git a/src/Treasury/BankStatement.cs b/src/Treasury/BankStatement.cs
+index c9b5f33..8a59699 100644
+--- a/src/Treasury/BankStatement.cs
++++ b/src/Treasury/BankStatement.cs
+@@ -23,8 +23,15 @@ public static class BankStatement
+     public static List<Booking> Parse(string content)
+     {
+         ArgumentNullException.ThrowIfNull(content);
+-        var bookings = new List<Booking>();
+         var lines = content.Replace("\r\n", "\n").Split('\n');
++        var header = lines[0].TrimStart('\uFEFF');
++        var newFormat = header switch
++        {
++            "date;text;amount" => true,
++            "Datum;Text;Betrag" => false,
++            _ => throw new FormatException($"Unknown header: {header}"),
++        };
++        var bookings = new List<Booking>();
+         foreach (var line in lines.Skip(1))
+         {
+             if (line.Trim().Length == 0)
+@@ -32,19 +39,84 @@ public static class BankStatement
+                 continue;
+             }
+ 
+-            var fields = line.Split(';');
+-            if (fields.Length != 3)
++            var fields = Fields(line);
++            if (fields.Count != 3)
+             {
+                 throw new FormatException($"Expected three fields: {line}");
+             }
+ 
+-            var date = DateOnly.TryParseExact(fields[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso)
+-                ? iso
+-                : DateOnly.ParseExact(fields[0], "dd.MM.yyyy", CultureInfo.InvariantCulture);
+-            var amount = decimal.Parse(fields[2].Replace("'", "").Replace("’", ""), NumberStyles.Number, CultureInfo.InvariantCulture);
+-            bookings.Add(new Booking(date, fields[1], amount));
++            if (!DateOnly.TryParseExact(fields[0], newFormat ? "yyyy-MM-dd" : "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
++            {
++                throw new FormatException($"Unexpected date: {line}");
++            }
++
++            bookings.Add(new Booking(date, fields[1], ParseAmount(fields[2], newFormat, line)));
+         }
+ 
+         return bookings;
+     }
++
++    /// <summary>Splits a line at <c>;</c>, with double quotes as in CSV.</summary>
++    private static List<string> Fields(string line)
++    {
++        var fields = new List<string>();
++        var current = new System.Text.StringBuilder();
++        var quoted = false;
++        for (var i = 0; i < line.Length; i++)
++        {
++            var c = line[i];
++            if (quoted)
++            {
++                if (c == '"' && i + 1 < line.Length && line[i + 1] == '"')
++                {
++                    current.Append('"');
++                    i++;
++                }
++                else if (c == '"')
++                {
++                    quoted = false;
++                }
++                else
++                {
++                    current.Append(c);
++                }
++            }
++            else if (c == '"')
++            {
++                quoted = true;
++            }
++            else if (c == ';')
++            {
++                fields.Add(current.ToString());
++                current.Clear();
++            }
++            else
++            {
++                current.Append(c);
++            }
++        }
++
++        if (quoted)
++        {
++            throw new FormatException($"Unclosed quote: {line}");
++        }
++
++        fields.Add(current.ToString());
++        return fields;
++    }
++
++    /// <summary>New format: ' or ’ groups digits and . is the decimal separator; old format: . groups digits and , is the decimal separator.</summary>
++    private static decimal ParseAmount(string text, bool newFormat, string line)
++    {
++        var pattern = newFormat ? @"^-?\d{1,3}(['’]?\d{3})*(\.\d+)?$" : @"^-?\d{1,3}(\.?\d{3})*(,\d+)?$";
++        if (!System.Text.RegularExpressions.Regex.IsMatch(text, pattern))
++        {
++            throw new FormatException($"Unexpected amount: {line}");
++        }
++
++        var plain = newFormat
++            ? text.Replace("'", "").Replace("’", "")
++            : text.Replace(".", "").Replace(',', '.');
++        return decimal.Parse(plain, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
++    }
+ }
+diff --git a/src/Treasury/FeeSummary.cs b/src/Treasury/FeeSummary.cs
+index 598f64a..b27ab79 100644
+--- a/src/Treasury/FeeSummary.cs
++++ b/src/Treasury/FeeSummary.cs
+@@ -18,7 +18,6 @@ public static class FeeSummary
+     public static decimal AverageFee(IEnumerable<Booking> bookings)
+     {
+         var fees = bookings.Where(IsFee).Select(booking => booking.Amount).ToList();
+-        // FIXME: the totals for 2024 do not match the bank. Is ToEven the problem? The bank surely rounds half up.
+         return fees.Count == 0 ? 0m : Math.Round(fees.Average(), 2, MidpointRounding.ToEven);
+     }
+ 

@@ -1,0 +1,30 @@
+{
+  "task_hash": "sha256:abe7122c0bfa19172d854eb203e3cc7614516c39c1e42d2501a3ee210c924b53",
+  "image": "werkbank/sandbox-node:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "tests/editor.test.ts::replace",
+    "tests/editor.test.ts::save and load",
+    "tests/editor.test.ts::typing and deleting"
+  ],
+  "hidden_tests": [
+    "tests/undo.test.ts::a line break starts a new step",
+    "tests/undo.test.ts::a new step discards the redo steps",
+    "tests/undo.test.ts::a note edited by hand loads without history",
+    "tests/undo.test.ts::a note that still fits keeps its history",
+    "tests/undo.test.ts::a pause of one second starts a new step",
+    "tests/undo.test.ts::backspaces are grouped, separately from typing",
+    "tests/undo.test.ts::history survives save and load",
+    "tests/undo.test.ts::loading closes an open group",
+    "tests/undo.test.ts::moving the cursor ends a group, even to the same place",
+    "tests/undo.test.ts::nothing to undo",
+    "tests/undo.test.ts::old notes still load",
+    "tests/undo.test.ts::other versions are rejected",
+    "tests/undo.test.ts::replace is one step and restores the cursor",
+    "tests/undo.test.ts::the history keeps 100 steps",
+    "tests/undo.test.ts::typing after backspaces is a new step",
+    "tests/undo.test.ts::typing is grouped and undone at once",
+    "tests/undo.test.ts::undo puts the cursor where it was before the step"
+  ]
+}

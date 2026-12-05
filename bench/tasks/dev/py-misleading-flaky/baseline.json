@@ -1,0 +1,19 @@
+{
+  "task_hash": "sha256:7a70a6af7f64bc6fae6ce8ef2ba0056e4d0c816b7fb9728ce0da014f950f62c0",
+  "image": "werkbank/sandbox-python:3",
+  "validated_at": "2026-12-05",
+  "runs": 3,
+  "green_at_start": [
+    "tests.test_report::test_report_of_a_small_club"
+  ],
+  "hidden_tests": [
+    "tests.test_shared_state::test_a_tag_list_can_be_used_for_several_members",
+    "tests.test_shared_state::test_counts_follow_changes",
+    "tests.test_shared_state::test_members_get_their_own_tags",
+    "tests.test_shared_state::test_options_apply_to_one_report_only",
+    "tests.test_shared_state::test_registries_are_independent",
+    "tests.test_shared_state::test_registries_do_not_share_members",
+    "tests.test_shared_state::test_tag_statistics_follow_changes",
+    "tests.test_shared_state::test_the_same_report_twice"
+  ]
+}
