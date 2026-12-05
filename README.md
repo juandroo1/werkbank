@@ -24,6 +24,23 @@ Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Do
 
 ## Ergebnisse
 
+### Schlussvergleich auf `test` (Task 5.3)
+
+Konfiguration wie nach den Ablationen: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 150'000 Tokens, alle Tools, Prompt Caching an, Prompts aus Task 5.2. 15 Aufgaben × 3 Wiederholungen, davon 5 schwere, gemessen einmal am 2026-12-05 auf dem eingefrorenen Test-Set. Report: [`bench/reports/20261205-225304-full-test.md`](bench/reports/20261205-225304-full-test.md).
+
+![Lösungsquote auf test](bench/reports/20261205-225304-full-test.svg)
+
+| Metrik | Wert | Ziel |
+|---|---|---|
+| pass@1 [95 %] | 100 % [100–100 %], 45 von 45 Läufen | ≥ 70 %, erreicht |
+| Konsistenz | 100 % (alle 15 Aufgaben in allen Wiederholungen gelöst) | – |
+| Kosten gesamt | 1.46 USD für 45 Läufe (ohne Caching berechnet 3.14 USD) | – |
+| Kosten pro gelöster Aufgabe | 0.032 USD (C# 0.038, TypeScript 0.031, Python 0.026 USD) | ausgewiesen |
+| Dauer Median | 16 s pro Lauf, ohne Bewertung | – |
+| Turns / Tool-Aufrufe Ø | 4.4 / 7.0 | – |
+
+**Einordnung:** Das Bootstrap-Intervall hat die Breite null, weil jede Aufgabe gelöst wurde; Sicherheit bedeutet das nicht. Mit 15 von 15 gelösten Aufgaben liegt die Lösungsquote nach der Dreierregel mit 95 % Konfidenz bei mindestens rund 80 %. Das Test-Set ist für dieses Modell zu leicht, um Varianten an der Spitze zu unterscheiden: Auch die 5 schweren Aufgaben wurden immer gelöst. Ihre Schwierigkeit war nur nach Rezept abgeschätzt, weil auf `test` nicht kalibriert wird (Entscheidungsprotokoll 2026-12-05); auf `dev` scheiterten die schweren Aufgaben an ähnlich versteckten Regeln in vorhandenem Code. Das Ergebnis gilt für ein Modell, eine Konfiguration und kleine, eigens gebaute Repos, nicht für grosse fremde Codebasen. Auf `test` wird danach nicht mehr optimiert.
+
 ### Baseline auf `dev` (Task 5.1, wiederholt in 4.6)
 
 Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 150'000 Tokens, alle Tools, Prompt Caching an. 30 Aufgaben × 3 Wiederholungen, davon 10 schwere, gemessen am 2026-12-05. Report: [`bench/reports/20261205-125203-full-dev.md`](bench/reports/20261205-125203-full-dev.md).
