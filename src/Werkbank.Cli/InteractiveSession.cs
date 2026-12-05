@@ -115,7 +115,7 @@ public sealed class InteractiveSession
         try
         {
             var header = saved.Header;
-            if (!await OpenAsync(new SessionPlace(sessionId, header.Workspace, header.NetworkAllowed, header.SandboxImage, header.SystemPrompt), cancellationToken))
+            if (!await OpenAsync(new SessionPlace(sessionId, header.Workspace, header.NetworkAllowed, header.SandboxImage, header.SystemPrompt, DisabledOf(header)), cancellationToken))
             {
                 return ExitCodes.Error;
             }
@@ -351,6 +351,10 @@ public sealed class InteractiveSession
         Info($"Kosten: {SessionView.Cost(usage.CostUsd, usage.CostIsEstimate)}{(usage.CostIsEstimate ? " (geschätzt)" : "")}");
         Info($"Kompaktierungen: {active.Loop.Compactions}");
     }
+
+    /// <summary>The ablation tools missing from the tools of a saved session; resume needs the same tool list.</summary>
+    private static HashSet<string> DisabledOf(Core.Sessions.SessionStartEvent header) =>
+        [.. Core.Configuration.WerkbankConfiguration.AblationTools.Where(tool => header.Tools.All(definition => definition.Name != tool))];
 
     private async Task CompactAsync(CancellationToken cancellationToken)
     {

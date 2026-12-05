@@ -54,6 +54,9 @@ public sealed record SessionStartEvent : TranscriptEvent
 
     /// <summary>The sandbox image the system prompt names; <c>resume</c> starts the same. Missing in older lines.</summary>
     public string? SandboxImage { get; init; }
+
+    /// <summary>Cache breakpoints were set (plan.md, section 8). Missing in older lines: true.</summary>
+    public bool PromptCaching { get; init; } = true;
 }
 
 /// <summary>A user or system message appended to the history (input, tool results, notes).</summary>

@@ -19,7 +19,9 @@ public sealed class SessionStartException(string message) : Exception(message);
 
 /// <summary>Where and how a session runs.</summary>
 /// <param name="SystemPrompt">The frozen prompt of a resumed session; null to build a new one.</param>
-public sealed record SessionPlace(string SessionId, string Workspace, bool AllowNetwork, string? Image = null, string? SystemPrompt = null);
+/// <param name="DisabledTools">Tools left out by an ablation; null for those of the settings. <c>resume</c> passes those of the transcript.</param>
+public sealed record SessionPlace(
+    string SessionId, string Workspace, bool AllowNetwork, string? Image = null, string? SystemPrompt = null, IReadOnlySet<string>? DisabledTools = null);
 
 /// <summary>One conversation: its transcript, loop, gate and todo list.</summary>
 public sealed record SessionConversation(TranscriptWriter Writer, AgentLoop Loop, PermissionGate Gate, TodoList Todos)
@@ -84,6 +86,9 @@ public sealed class SessionRuntime : IAsyncDisposable
 
     public required bool AllowNetwork { get; init; }
 
+    /// <summary>Tools left out by an ablation (plan.md, section 8).</summary>
+    public IReadOnlySet<string> DisabledTools { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+
     /// <summary>Warnings while building the system prompt, for the person.</summary>
     public IReadOnlyList<string> PromptWarnings { get; init; } = [];
 
@@ -122,10 +127,14 @@ public sealed class SessionRuntime : IAsyncDisposable
         }
 
         var image = place.Image ?? SandboxImages.ForWorkspace(root);
+        var disabledTools = place.DisabledTools ?? settings.DisabledTools;
         var prompt = place.SystemPrompt is { } frozen
             ? new BuiltSystemPrompt(frozen, [])
             : global::Werkbank.Tools.Prompts.SystemPrompt.Build(
-                new SystemPromptEnvironment(DateOnly.FromDateTime(context.Time.GetLocalNow().DateTime), SandboxImages.Language(image), image, place.AllowNetwork),
+                new SystemPromptEnvironment(DateOnly.FromDateTime(context.Time.GetLocalNow().DateTime), SandboxImages.Language(image), image, place.AllowNetwork)
+                {
+                    DisabledTools = disabledTools,
+                },
                 guard);
 
         IModelClient model;
@@ -176,6 +185,7 @@ public sealed class SessionRuntime : IAsyncDisposable
             SystemPrompt = prompt.Text,
             Image = image,
             AllowNetwork = place.AllowNetwork,
+            DisabledTools = disabledTools,
             PromptWarnings = prompt.Warnings,
         };
     }
@@ -213,6 +223,7 @@ public sealed class SessionRuntime : IAsyncDisposable
             MaxCostUsd = maxCostUsd,
             Compaction = Compaction(),
             TodoState = TodoState(todos),
+            PromptCaching = settings.PromptCaching,
         };
         var writer = context.Sessions.Create(
             settings.Backend, Guard.Root, options, [.. tools.Select(tool => tool.Definition)], context.Time,
@@ -335,7 +346,7 @@ public sealed class SessionRuntime : IAsyncDisposable
     }
 
     private IReadOnlyList<ITool> Tools(TodoList todos) =>
-        SessionTools.Create(Guard, new ReadTracker(), todos, Sandbox, Rules.Rules, files, commands);
+        SessionTools.Create(Guard, new ReadTracker(), todos, Sandbox, Rules.Rules, files, commands, DisabledTools);
 
     private PermissionGate Gate(TranscriptWriter writer, PermissionMode mode, IApprovalPrompt? prompt) =>
         new(Guard, Rules, mode, new TranscriptAuditLog(writer), prompt);

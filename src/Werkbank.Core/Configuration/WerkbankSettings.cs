@@ -69,6 +69,15 @@ public sealed record WerkbankSettings
     /// <summary>Raw price overrides, validated when loading; see <see cref="Pricing"/>.</summary>
     public string? ModelPrices { get; init; }
 
+    /// <summary>Tools left out for an ablation (plan.md, section 8); only <see cref="WerkbankConfiguration.AblationTools"/>.</summary>
+    public IReadOnlySet<string> DisabledTools { get; init; } = NoTools;
+
+    /// <summary>The one empty tool set, so that settings without an ablation compare equal.</summary>
+    public static IReadOnlySet<string> NoTools { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>Prompt caching; off only for the control run of the caching evaluation (plan.md, section 8).</summary>
+    public bool PromptCaching { get; init; } = true;
+
     public required int BenchRepeats { get; init; }
 
     public string? BenchWorkDir { get; init; }

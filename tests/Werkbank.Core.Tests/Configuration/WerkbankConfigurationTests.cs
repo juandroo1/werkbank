@@ -25,6 +25,28 @@ public sealed class WerkbankConfigurationTests : IDisposable
         Assert.Equal(2048, settings.WorkspaceMaxMb);
         Assert.Equal(3, settings.BenchRepeats);
         Assert.False(settings.HasApiKey);
+        Assert.Empty(settings.DisabledTools);
+        Assert.True(settings.PromptCaching);
+    }
+
+    [Fact]
+    public void Ablations_leave_out_tools_and_prompt_caching()
+    {
+        var settings = Load([("WERKBANK_DISABLED_TOOLS", " edit_file, todo_write "), ("WERKBANK_PROMPT_CACHING", "false")]).Settings!;
+
+        Assert.Equal(["edit_file", "todo_write"], settings.DisabledTools.Order(StringComparer.Ordinal));
+        Assert.False(settings.PromptCaching);
+    }
+
+    [Theory]
+    [InlineData("run_command")]
+    [InlineData("read_file")]
+    [InlineData("Edit_File")]
+    public void Only_the_edit_and_planning_tools_can_be_left_out(string tool)
+    {
+        var result = Load([("WERKBANK_DISABLED_TOOLS", $"edit_file,{tool}")]);
+
+        Assert.Equal([$"WERKBANK_DISABLED_TOOLS: «{tool}» lässt sich nicht ausschalten (erlaubt: edit_file, todo_write)."], result.Errors);
     }
 
     [Fact]
