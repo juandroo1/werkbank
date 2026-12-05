@@ -199,7 +199,7 @@ Bei einer Nachfrage kann man einmal erlauben, für die Session erlauben (genau d
 Eine Aufgabe liegt in `bench/tasks/<set>/<id>/` (Sets `dev` und `test`):
 
 ```
-repo/                     Ausgangszustand, ohne .git
+repo/                     Ausgangszustand, ohne .git; C#-Repos mit .gitignore für bin/, obj/ und TestResults/
 task.md                   Auftrag wie ein Ticket, mit der Schnittstelle, die die versteckten Tests aufrufen
 hidden_tests/             Pfade wie im Repo; kommen erst zur Bewertung dazu
 reference/solution.patch  Referenzlösung
