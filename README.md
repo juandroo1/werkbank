@@ -24,7 +24,27 @@ Befehle des Modells laufen nie auf dem Host, sondern ausschliesslich in einem Do
 
 ## Ergebnisse
 
-Folgen mit Phase 5.
+### Baseline auf `dev` (Task 5.1)
+
+Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 150'000 Tokens, alle Tools, Prompt Caching an. 20 Aufgaben × 3 Wiederholungen, gemessen am 2026-12-05. Report: [`bench/reports/20261205-090326-full-dev.md`](bench/reports/20261205-090326-full-dev.md).
+
+![Lösungsquote der Baseline](bench/reports/20261205-090326-full-dev.svg)
+
+| Metrik | Wert |
+|---|---|
+| pass@1 [95 %] | 100 % [100–100 %] |
+| Konsistenz | 100 % (20 von 20 Aufgaben in allen Wiederholungen gelöst) |
+| Kosten gesamt | 1.57 USD für 60 Läufe |
+| Kosten pro gelöster Aufgabe | 0.026 USD (min. 0.008 USD `ts-build-rename`, max. 0.062 USD `cs-multifile-audit-log`) |
+| Dauer Median | 14 s pro Lauf, ohne Bewertung |
+| Turns / Tool-Aufrufe Ø | 4.1 / 4.4 |
+| Anteil Input aus dem Cache | 82 % |
+| Grösster Kontext | rund 47'000 Tokens, keine Kompaktierung |
+
+**Was die Baseline zeigt:**
+- **Das `dev`-Set ist gesättigt.** Jede Aufgabe wird in jeder Wiederholung gelöst. Die Lösungsquote kann deshalb zwischen Varianten keinen Unterschied mehr zeigen; Ablationen auf diesem Set unterscheiden sich nur noch in Kosten, Tokens, Turns und Dauer.
+- **Die «langen» Aufgaben lösen keine Kompaktierung aus.** Auch die Aufgaben mit über 100 KB Repo kommen mit höchstens rund 47'000 Tokens Kontext aus, weil das Modell gezielt sucht und nur wenige Dateien liest.
+- **Dateien über die Shell geschrieben:** In 32 von 60 Läufen legt das Modell Dateien mit `cat > … <<EOF` über `run_command` an, statt mit `write_file` oder `edit_file`. Das funktioniert, läuft aber an der Diff-Anzeige und am ReadTracker vorbei. Ein Kandidat für die gezielten Verbesserungen in Task 5.2.
 
 ## Schnellstart
 
