@@ -1,0 +1,59 @@
+diff --git a/src/jobs.ts b/src/jobs.ts
+index b49d2f9..3fbcf4c 100755
+--- a/src/jobs.ts
++++ b/src/jobs.ts
+@@ -53,20 +53,45 @@ export function executionOrder(jobs: readonly Job[]): string[] {
+     byName.set(job.name, job);
+   }
+ 
++  const sorted = [...jobs].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
++  for (const job of sorted) {
++    for (const dependency of [...job.dependsOn].sort()) {
++      if (!byName.has(dependency)) {
++        throw new UnknownJobError(job.name, dependency);
++      }
++    }
++  }
++
+   const done = new Set<string>();
+   const order: string[] = [];
+-  let remaining = [...jobs];
++  let remaining = sorted;
+   while (remaining.length > 0) {
+-    const ready = remaining.filter((job) => job.dependsOn.every((dependency) => done.has(dependency) || !byName.has(dependency)));
+-    if (ready.length === 0) {
+-      throw new CycleError([...remaining.map((job) => job.name).sort(), remaining.map((job) => job.name).sort()[0]]);
++    let best: Job | undefined;
++    for (const job of remaining) {
++      if (!job.dependsOn.every((dependency) => done.has(dependency))) continue;
++      if (best === undefined || job.priority > best.priority) best = job;
+     }
+-    ready.sort((a, b) => b.priority - a.priority);
+-    for (const job of ready) {
+-      order.push(job.name);
+-      done.add(job.name);
++    if (best === undefined) {
++      // Every remaining job waits for another remaining job; follow dependencies until a job repeats.
++      const path: string[] = [];
++      const seen = new Map<string, number>();
++      let current = remaining[0].name;
++      while (!seen.has(current)) {
++        seen.set(current, path.length);
++        path.push(current);
++        current = [...byName.get(current)!.dependsOn].filter((d) => !done.has(d)).sort()[0];
++      }
++      const cycle = path.slice(seen.get(current)!);
++      let min = 0;
++      for (let i = 1; i < cycle.length; i++) {
++        if (cycle[i] < cycle[min]) min = i;
++      }
++      const rotated = [...cycle.slice(min), ...cycle.slice(0, min)];
++      throw new CycleError([...rotated, rotated[0]]);
+     }
+-    remaining = remaining.filter((job) => !done.has(job.name));
++    order.push(best.name);
++    done.add(best.name);
++    remaining = remaining.filter((job) => job !== best);
+   }
+   return order;
+ }

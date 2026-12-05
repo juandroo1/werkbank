@@ -1,0 +1,123 @@
+diff --git a/src/api.ts b/src/api.ts
+index de8be59..eaeeeb5 100755
+--- a/src/api.ts
++++ b/src/api.ts
+@@ -1,13 +1,14 @@
+ import type { Stop } from "./data.ts";
++import { normalize } from "./normalize.ts";
+ import { rank } from "./rank.ts";
+-import { prefixMatches, type SearchIndex } from "./searchIndex.ts";
++import { findMatches, type SearchIndex } from "./searchIndex.ts";
+ 
+ /** The stops for the search field of the app, best first. */
+ export function searchStops(index: SearchIndex, query: string, limit = 10): Stop[] {
+-  if (query.trim() === "") {
++  if (normalize(query) === "") {
+     return [];
+   }
+-  return rank(prefixMatches(index, query))
++  return rank(findMatches(index, query))
+     .slice(0, limit)
+-    .map((entry) => entry.stop);
++    .map((m) => m.entry.stop);
+ }
+diff --git a/src/normalize.ts b/src/normalize.ts
+index 92fe032..24969a1 100755
+--- a/src/normalize.ts
++++ b/src/normalize.ts
+@@ -1,4 +1,10 @@
+ /** The form of names and queries that the search compares. */
+ export function normalize(text: string): string {
+-  return text.trim().toLowerCase();
++  return text
++    .normalize("NFD")
++    .replace(/\p{M}/gu, "")
++    .toLowerCase()
++    .replace(/[,.\-/()]/g, " ")
++    .replace(/\s+/gu, " ")
++    .trim();
+ }
+diff --git a/src/rank.ts b/src/rank.ts
+index 9fd7ca3..333e8b2 100755
+--- a/src/rank.ts
++++ b/src/rank.ts
+@@ -1,8 +1,22 @@
+ import type { IndexedStop } from "./searchIndex.ts";
+ 
+-/** Stops with more lines first, then by name. */
+-export function rank(matches: readonly IndexedStop[]): IndexedStop[] {
++export interface Match {
++  entry: IndexedStop;
++  /** 0 exact, 1 all words by prefix, 2 needed a typo. */
++  group: number;
++}
++
++function cmp(a: string, b: string): number {
++  return a < b ? -1 : a > b ? 1 : 0;
++}
++
++/** Exact first, then prefix, then typo; more lines first, then name, then id. */
++export function rank(matches: readonly Match[]): Match[] {
+   return [...matches].sort(
+-    (a, b) => b.stop.lines.length - a.stop.lines.length || a.key.localeCompare(b.key) || a.stop.id.localeCompare(b.stop.id),
++    (a, b) =>
++      a.group - b.group ||
++      b.entry.stop.lines.length - a.entry.stop.lines.length ||
++      cmp(a.entry.key, b.entry.key) ||
++      cmp(a.entry.stop.id, b.entry.stop.id),
+   );
+ }
+diff --git a/src/searchIndex.ts b/src/searchIndex.ts
+index d547780..28fd424 100755
+--- a/src/searchIndex.ts
++++ b/src/searchIndex.ts
+@@ -15,8 +15,46 @@ export function buildIndex(stops: readonly Stop[]): SearchIndex {
+   return { entries: stops.map((stop) => ({ stop, key: normalize(stop.name) })) };
+ }
+ 
+-/** Stops whose normalized name starts with the normalized query. */
+-export function prefixMatches(index: SearchIndex, query: string): IndexedStop[] {
++/** True if a and b differ by one insertion, removal, replacement or adjacent swap. */
++function oneTypo(a: string, b: string): boolean {
++  const x = [...a];
++  const y = [...b];
++  if (Math.abs(x.length - y.length) > 1) return false;
++  let i = 0;
++  while (i < x.length && i < y.length && x[i] === y[i]) i++;
++  if (i === x.length && i === y.length) return false;
++  const restEq = (p: string[], q: string[]) => p.length === q.length && p.every((c, k) => c === q[k]);
++  if (x.length === y.length) {
++    if (restEq(x.slice(i + 1), y.slice(i + 1))) return true;
++    return x[i] === y[i + 1] && x[i + 1] === y[i] && restEq(x.slice(i + 2), y.slice(i + 2));
++  }
++  if (x.length > y.length) return restEq(x.slice(i + 1), y.slice(i));
++  return restEq(x.slice(i), y.slice(i + 1));
++}
++
++/** Stops matching the query, with their group (0 exact, 1 prefix, 2 typo). */
++export function findMatches(index: SearchIndex, query: string): { entry: IndexedStop; group: number }[] {
+   const wanted = normalize(query);
+-  return index.entries.filter((entry) => entry.key.startsWith(wanted));
++  const words = wanted.split(" ").filter((w) => w !== "");
++  const out: { entry: IndexedStop; group: number }[] = [];
++  for (const entry of index.entries) {
++    if (entry.key === wanted) {
++      out.push({ entry, group: 0 });
++      continue;
++    }
++    const nameWords = entry.key.split(" ").filter((w) => w !== "");
++    let group = 1;
++    let ok = true;
++    for (const w of words) {
++      if (nameWords.some((n) => n.startsWith(w))) continue;
++      if ([...w].length >= 4 && nameWords.some((n) => oneTypo(w, n))) {
++        group = 2;
++        continue;
++      }
++      ok = false;
++      break;
++    }
++    if (ok) out.push({ entry, group });
++  }
++  return out;
+ }

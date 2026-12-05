@@ -1,0 +1,43 @@
+diff --git a/src/Shop/Stock.cs b/src/Shop/Stock.cs
+index b2772d4..d5e9ef1 100755
+--- a/src/Shop/Stock.cs
++++ b/src/Shop/Stock.cs
+@@ -46,7 +46,7 @@ public sealed class Stock
+     public int OnHand(string sku) => _onHand.GetValueOrDefault(sku);
+ 
+     public int Available(string sku, DateTimeOffset now) =>
+-        OnHand(sku) - _reservations.Values.Where(reservation => reservation.Sku == sku).Sum(reservation => reservation.Quantity - reservation.Confirmed);
++        OnHand(sku) - _reservations.Values.Where(reservation => reservation.Sku == sku && IsActive(reservation, now)).Sum(reservation => reservation.Quantity - reservation.Confirmed);
+ 
+     public Guid Reserve(string sku, int quantity, DateTimeOffset now)
+     {
+@@ -66,6 +66,7 @@ public sealed class Stock
+     public void Confirm(Guid id, int quantity, DateTimeOffset now)
+     {
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
++        RemoveExpired(now);
+         if (!_reservations.TryGetValue(id, out var reservation))
+         {
+             throw new ReservationNotFoundException(id);
+@@ -86,6 +87,7 @@ public sealed class Stock
+ 
+     public void Cancel(Guid id, DateTimeOffset now)
+     {
++        RemoveExpired(now);
+         if (!_reservations.Remove(id))
+         {
+             throw new ReservationNotFoundException(id);
+@@ -96,10 +98,12 @@ public sealed class Stock
+     {
+         foreach (var (id, reservation) in _reservations.ToList())
+         {
+-            if (now > reservation.Created + Lifetime)
++            if (!IsActive(reservation, now))
+             {
+                 _reservations.Remove(id);
+             }
+         }
+     }
++
++    private static bool IsActive(Reservation reservation, DateTimeOffset now) => now < reservation.Created + Lifetime;
+ }

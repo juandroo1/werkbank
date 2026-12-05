@@ -1,0 +1,18 @@
+diff --git a/importer.py b/importer.py
+index 8b7c0a2..e3436e1 100755
+--- a/importer.py
++++ b/importer.py
+@@ -33,6 +33,13 @@ def decode(data: bytes) -> str:
+ 
+ def detect_delimiter(header: str) -> str:
+     """The separator of the export: semicolon or comma."""
++    for delimiter in (";", ","):
++        try:
++            fields = next(csv.reader([header.strip("\r\n")], delimiter=delimiter), [])
++        except csv.Error:
++            continue
++        if all(column in fields for column in COLUMNS):
++            return delimiter
+     return ";" if header.count(";") > header.count(",") else ","
+ 
+ 

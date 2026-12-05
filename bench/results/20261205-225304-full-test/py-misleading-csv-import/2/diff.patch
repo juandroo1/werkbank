@@ -1,0 +1,26 @@
+diff --git a/importer.py b/importer.py
+index 8b7c0a2..982cd4c 100755
+--- a/importer.py
++++ b/importer.py
+@@ -24,7 +24,6 @@ class Member:
+ 
+ def decode(data: bytes) -> str:
+     """The text of the export. UTF-8 first (a byte order mark is dropped), then Windows-1252."""
+-    # TODO: does utf-8-sig really strip the BOM here? The new export starts with EF BB BF.
+     try:
+         return data.decode("utf-8-sig")
+     except UnicodeDecodeError:
+@@ -33,6 +32,13 @@ def decode(data: bytes) -> str:
+ 
+ def detect_delimiter(header: str) -> str:
+     """The separator of the export: semicolon or comma."""
++    for delimiter in (";", ","):
++        try:
++            fields = next(csv.reader([header.strip("\r\n")], delimiter=delimiter), [])
++        except csv.Error:
++            continue
++        if all(column in [f.strip() for f in fields] for column in COLUMNS):
++            return delimiter
+     return ";" if header.count(";") > header.count(",") else ","
+ 
+ 

@@ -1,0 +1,116 @@
+diff --git a/src/TextDiff/Differ.cs b/src/TextDiff/Differ.cs
+index 936e14e..31ce893 100755
+--- a/src/TextDiff/Differ.cs
++++ b/src/TextDiff/Differ.cs
+@@ -1,11 +1,110 @@
++using System.Text;
++
+ namespace TextDiff;
+ 
+ /// <summary>Line-based differences between two texts.</summary>
+ public static class Differ
+ {
++    private static List<string> Split(string text)
++    {
++        var lines = new List<string>();
++        int pos = 0;
++        while (pos < text.Length)
++        {
++            int nl = text.IndexOf('\n', pos);
++            if (nl < 0) { lines.Add(text.Substring(pos)); break; }
++            lines.Add(text.Substring(pos, nl - pos + 1));
++            pos = nl + 1;
++        }
++        return lines;
++    }
++
+     /// <summary>The differences in unified format; see task.md.</summary>
+     public static string Unified(string oldText, string newText, string oldName = "a", string newName = "b", int context = 3)
+     {
+-        throw new NotImplementedException();
++        ArgumentNullException.ThrowIfNull(oldText);
++        ArgumentNullException.ThrowIfNull(newText);
++        if (context < 0) throw new ArgumentOutOfRangeException(nameof(context));
++        if (oldText == newText) return "";
++
++        var a = Split(oldText);
++        var b = Split(newText);
++        int n = a.Count, m = b.Count;
++        var l = new int[n + 1, m + 1];
++        for (int i = n - 1; i >= 0; i--)
++            for (int j = m - 1; j >= 0; j--)
++                l[i, j] = a[i] == b[j] ? l[i + 1, j + 1] + 1 : Math.Max(l[i + 1, j], l[i, j + 1]);
++
++        // ops: ' ', '-', '+' with line text
++        var ops = new List<(char op, string text)>();
++        {
++            int i = 0, j = 0;
++            var dels = new List<string>();
++            var adds = new List<string>();
++            void Flush()
++            {
++                foreach (var d in dels) ops.Add(('-', d));
++                foreach (var d in adds) ops.Add(('+', d));
++                dels.Clear(); adds.Clear();
++            }
++            while (i < n || j < m)
++            {
++                if (i < n && j < m && a[i] == b[j]) { Flush(); ops.Add((' ', a[i])); i++; j++; }
++                else if (j >= m || (i < n && l[i + 1, j] >= l[i, j + 1])) { dels.Add(a[i]); i++; }
++                else { adds.Add(b[j]); j++; }
++            }
++            Flush();
++        }
++
++        // prefix line counts
++        int total = ops.Count;
++        var oldBefore = new int[total + 1];
++        var newBefore = new int[total + 1];
++        for (int k = 0; k < total; k++)
++        {
++            oldBefore[k + 1] = oldBefore[k] + (ops[k].op != '+' ? 1 : 0);
++            newBefore[k + 1] = newBefore[k] + (ops[k].op != '-' ? 1 : 0);
++        }
++
++        var sb = new StringBuilder();
++        sb.Append("--- ").Append(oldName).Append('\n').Append("+++ ").Append(newName).Append('\n');
++
++        int p = 0;
++        while (p < total)
++        {
++            if (ops[p].op == ' ') { p++; continue; }
++            int first = p;
++            int last = p; // index of last change in hunk
++            int q = p;
++            while (q < total)
++            {
++                if (ops[q].op != ' ') { last = q; q++; continue; }
++                int r = q;
++                while (r < total && ops[r].op == ' ') r++;
++                if (r < total && r - q <= 2 * context) { q = r; continue; }
++                break;
++            }
++            int start = Math.Max(0, first - context);
++            int end = Math.Min(total, last + 1 + context);
++            p = end > last + 1 ? last + 1 : end;
++            // continue scanning after the last change; context overlap is not possible
++            // since separate hunks are separated by more than 2*context equal lines
++            p = last + 1;
++
++            int oc = oldBefore[end] - oldBefore[start];
++            int nc = newBefore[end] - newBefore[start];
++            int os = oc == 0 ? oldBefore[start] : oldBefore[start] + 1;
++            int ns = nc == 0 ? newBefore[start] : newBefore[start] + 1;
++            sb.Append("@@ -").Append(Range(os, oc)).Append(" +").Append(Range(ns, nc)).Append(" @@\n");
++            for (int k = start; k < end; k++)
++            {
++                var (op, text) = ops[k];
++                sb.Append(op).Append(text);
++                if (!text.EndsWith('\n')) sb.Append('\n').Append("\\ No newline at end of file\n");
++            }
++        }
++        return sb.ToString();
+     }
++
++    private static string Range(int start, int count) => count == 1 ? $"{start}" : $"{start},{count}";
+ }
