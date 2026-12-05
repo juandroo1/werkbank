@@ -1,7 +1,7 @@
 {
-  "task_hash": "sha256:44236a50b788d25785aa90d0406075d2752d3591ebd29ec71137ab281a08d8f4",
+  "task_hash": "sha256:ec3952df00e574658f40c8d3ceae1a880eb5cf0f3d710ef9c07354a7fbfd0ed6",
   "image": "werkbank/sandbox-dotnet:3",
-  "validated_at": "2026-12-04",
+  "validated_at": "2026-12-05",
   "runs": 3,
   "green_at_start": [
     "Catalog.Tests.ProductQueryTests::Catalog.Tests.ProductQueryTests.Filters_by_category_ignoring_case",

@@ -1,7 +1,7 @@
 {
-  "task_hash": "sha256:dfcb74a8b52814e14f6aa63b3945f2797911702793e8b95897d106f8144d3b03",
+  "task_hash": "sha256:a5fc1d7f5d25c63f9413ecace71b8b3619c669db47ea26699338b9d4648055a2",
   "image": "werkbank/sandbox-dotnet:3",
-  "validated_at": "2026-12-04",
+  "validated_at": "2026-12-05",
   "runs": 3,
   "green_at_start": [
     "Shipping.Tests.ShippingCostTests::Shipping.Tests.ShippingCostTests.Bulky_by_girth_and_weight",

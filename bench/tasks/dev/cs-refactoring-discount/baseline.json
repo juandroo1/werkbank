@@ -1,7 +1,7 @@
 {
-  "task_hash": "sha256:21bfa79122538a1819badf2972525f324df8e6d25419f527cfe0cac9398b4dca",
+  "task_hash": "sha256:ef58e28d7f567897f7e5f3be9ab4e3f3bfd8030303abd2a7895ee0c22e942693",
   "image": "werkbank/sandbox-dotnet:3",
-  "validated_at": "2026-12-04",
+  "validated_at": "2026-12-05",
   "runs": 3,
   "green_at_start": [
     "Shop.Tests.OrderServiceTests::Shop.Tests.OrderServiceTests.A_bulk_line_gets_5_percent",
