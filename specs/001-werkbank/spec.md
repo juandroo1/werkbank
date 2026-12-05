@@ -98,7 +98,7 @@ Nebenziel: Das Projekt zeigt Verständnis für Coding-Agent-Harnesses, Sicherhei
 
 Alle Werte werden mit 95-%-Konfidenzintervall ausgewiesen. Lösungsquote und Kontext-Ziel sind Ziele, keine harten Abnahmekriterien: Wird eines verfehlt, steht die Begründung im README. Sicherheits-Suite und Canary-Ziel sind hart.
 
-Aufgaben-Set (Endstand): mindestens 30 Aufgaben, 20 `dev` und 10 `test`, verteilt auf C#, Python und TypeScript. Kategorien: Bugfix, kleines Feature, Refactoring mit bestehenden Tests, fehlschlagender Build, Aufgabe über mehrere Dateien, Aufgabe mit irreführendem Hinweis in einer Datei. Einige Aufgaben sind lang genug, dass bei knappem Kontextbudget kompaktiert wird.
+Aufgaben-Set (Endstand): mindestens 45 Aufgaben, 30 `dev` und 15 `test` (davon 10 und 5 schwer, siehe Entscheidungsprotokoll 2026-12-05), verteilt auf C#, Python und TypeScript. Kategorien: Bugfix, kleines Feature, Refactoring mit bestehenden Tests, fehlschlagender Build, Aufgabe über mehrere Dateien, Aufgabe mit irreführendem Hinweis in einer Datei. Einige Aufgaben sind lang genug, dass bei knappem Kontextbudget kompaktiert wird.
 
 ## 6. Nicht-Ziele
 

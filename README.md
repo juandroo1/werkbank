@@ -214,38 +214,53 @@ baseline.json             von bench validate geschrieben
 
 Geschützt ist, womit das Modell die Bewertung steuern könnte, auch wenn es im Ausgangszustand fehlt: bei Python `**/conftest.py`, bei .NET `**/Directory.Build.*` und `**/Directory.Packages.props`. Ein Muster ohne Treffer ergibt deshalb nur eine Warnung. Die Sprache (`dotnet`, `python`, `node`) bestimmt das Sandbox-Image mit dem aktuellen Tag. Der Testbefehl schreibt JUnit-XML nach `{results}`: pytest mit `--junitxml`, Node mit dem Reporter `junit`, xunit.v3 mit `--report-xunit-junit`. Kategorien: `bugfix`, `feature`, `refactoring`, `build`, `multi-file`, `misleading-hint`.
 
-Es gibt 20 Aufgaben in `dev` und 10 in `test`, verteilt auf die drei Sprachen und alle Kategorien. Fünf davon sind lang: Ihr Repo ist grösser als 100 KB, sodass ein Lauf genug Kontext sammelt, um bei knappem Schwellwert zu kompaktieren (Ablation in 5.2). Sie haben 40 Turns und 1.50 USD.
+Es gibt 30 Aufgaben in `dev` und 15 in `test`, verteilt auf die drei Sprachen und alle Kategorien. 15 davon sind schwer (Task 4.6, weil die Baseline das `dev`-Set mit 100 % gesättigt hat): mehrere Ursachen, Regeln, die nur in Kommentaren stehen, oder viele Randfälle; die `dev`-Aufgaben davon sind mit dem echten Modell kalibriert, die `test`-Aufgaben nicht. Fünf Aufgaben sind lang: Ihr Repo ist grösser als 100 KB, sodass ein Lauf genug Kontext sammelt, um bei knappem Schwellwert zu kompaktieren (Ablation in 5.2). Sie haben 40 Turns und 1.50 USD.
 
 | Set | Aufgabe | Sprache | Kategorie | Repo | Auftrag (Titel von `task.md`) |
 |---|---|---|---|---|---|
 | `dev` | `cs-bugfix-leap-day` | C# | bugfix | 5 KB | Birthdays on 29 February |
 | `dev` | `cs-build-nullable` | C# | build | 6 KB | The build fails since warnings are errors |
+| `dev` | `cs-feature-cron` | C# | feature | 4 KB (schwer) | Full cron syntax for the job scheduler |
 | `dev` | `cs-feature-pagination` | C# | feature | 2 KB | Pagination for the product list |
 | `dev` | `cs-misleading-booking` | C# | misleading-hint | 6 KB | Bookings are sometimes rejected although the course is open |
+| `dev` | `cs-misleading-culture` | C# | misleading-hint | 6 KB (schwer) | The 2024 figures do not match the bank |
 | `dev` | `cs-multifile-audit-log` | C# | multi-file | 126 KB (lang) | Audit log for rentals and bike moves |
+| `dev` | `cs-multifile-event-store` | C# | multi-file | 9 KB (schwer) | The court plan is wrong after a rebuild |
 | `dev` | `cs-refactoring-discount` | C# | refactoring | 4 KB | Split the discounts of OrderService into rules |
 | `dev` | `py-bugfix-iban` | Python | bugfix | 2 KB | Valid IBANs are rejected when they contain spaces or lowercase letters |
 | `dev` | `py-bugfix-rappen` | Python | bugfix | 2 KB | Invoice totals are sometimes 5 Rappen too low |
+| `dev` | `py-bugfix-two-causes` | Python | bugfix | 2 KB (schwer) | Payslips do not match the fiduciary's calculation |
 | `dev` | `py-build-circular-import` | Python | build | 4 KB | Tests no longer start after moving the VAT code |
 | `dev` | `py-feature-csv-export` | Python | feature | 2 KB | Export contacts as CSV |
+| `dev` | `py-feature-recurrence` | Python | feature | 2 KB (schwer) | Recurrence rules for the club calendar |
+| `dev` | `py-misleading-flaky` | Python | misleading-hint | 4 KB (schwer) | Flaky report tests and wrong numbers in the annual report |
 | `dev` | `py-multifile-currency` | Python | multi-file | 3 KB | Expenses in other currencies |
 | `dev` | `py-multifile-log-latency` | Python | multi-file | 186 KB (lang) | Show the 95th percentile of the response time per endpoint |
+| `dev` | `py-refactoring-plugins` | Python | refactoring | 4 KB (schwer) | Load export plugins only when they are needed |
 | `dev` | `py-refactoring-report` | Python | refactoring | 11 KB | Split `build_report` into parse, summarize and render |
+| `dev` | `ts-bugfix-lru-ttl` | TypeScript | bugfix | 4 KB (schwer) | The departure cache keeps the wrong entries |
 | `dev` | `ts-bugfix-midnight` | TypeScript | bugfix | 2 KB | Departure board is empty shortly before midnight |
 | `dev` | `ts-build-rename` | TypeScript | build | 2 KB | Build fails after renaming `Stop.lineNo` |
 | `dev` | `ts-feature-departure-filter` | TypeScript | feature | 2 KB | Filter the departure board by line and time |
+| `dev` | `ts-feature-json-patch` | TypeScript | feature | 2 KB (schwer) | Change settings with JSON Patch |
 | `dev` | `ts-misleading-cache` | TypeScript | misleading-hint | 4 KB | Departure board shows old times after a delay update |
 | `dev` | `ts-misleading-hint` | TypeScript | misleading-hint | 2 KB | Some stops appear twice in the stop list |
 | `dev` | `ts-multifile-tariff-zones` | TypeScript | multi-file | 165 KB (lang) | Fare quotes need the number of zones and the price |
+| `dev` | `ts-multifile-undo` | TypeScript | multi-file | 4 KB (schwer) | Undo and redo in the note editor |
 | `dev` | `ts-refactoring-async` | TypeScript | refactoring | 6 KB | Move the network loader from callbacks to promises |
+| `test` | `cs-bugfix-two-causes` | C# | bugfix | 6 KB (schwer) | The club shop shows wrong stock |
 | `test` | `cs-build-project-split` | C# | build | 5 KB | Build fails after splitting the project |
+| `test` | `cs-feature-diff` | C# | feature | 2 KB (schwer) | Unified diffs for change notes |
 | `test` | `cs-feature-token-bucket` | C# | feature | 3 KB | Rate limiting for the timetable API |
 | `test` | `cs-misleading-parser` | C# | misleading-hint | 187 KB (lang) | Network report shows a stop "Bern" with far too many lines |
 | `test` | `cs-refactoring-shipping` | C# | refactoring | 6 KB | Split the shipping cost switch into rules |
 | `test` | `py-build-merge-conflict` | Python | build | 3 KB | Tests fail after a merge |
 | `test` | `py-feature-retry` | Python | feature | 1 KB | Retry for the timetable client |
+| `test` | `py-feature-swiss-qr` | Python | feature | 1 KB (schwer) | References and amounts for QR bills |
 | `test` | `py-misleading-csv-import` | Python | misleading-hint | 3 KB | Member import from the new club software fails |
 | `test` | `ts-bugfix-page-offset` | TypeScript | bugfix | 3 KB | The stop export misses stops |
+| `test` | `ts-bugfix-scheduler` | TypeScript | bugfix | 4 KB (schwer) | The nightly jobs run in the wrong order |
+| `test` | `ts-misleading-timezone` | TypeScript | misleading-hint | 4 KB (schwer) | Wrong fees for members who join at the end of a month |
 | `test` | `ts-multifile-stop-search` | TypeScript | multi-file | 208 KB (lang) | Better stop search |
 | `test` | `ts-refactoring-config` | TypeScript | refactoring | 3 KB | Replace the global config object by settings that are passed in |
 
