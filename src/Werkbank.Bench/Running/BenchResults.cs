@@ -24,6 +24,15 @@ public sealed record BenchRunInfo
 
     public required int CompactThresholdTokens { get; init; }
 
+    /// <summary>Name of the variant, also at the end of the run ID, e.g. <c>whole-file</c>; null for none.</summary>
+    public string? Label { get; init; }
+
+    /// <summary>Tools the ablation left out (plan.md, section 8).</summary>
+    public IReadOnlyList<string> DisabledTools { get; init; } = [];
+
+    /// <summary>Cache breakpoints were set; missing in older runs: true.</summary>
+    public bool PromptCaching { get; init; } = true;
+
     public required string SdkVersion { get; init; }
 
     public string? WerkbankCommit { get; init; }
@@ -46,7 +55,8 @@ public sealed record BenchRunInfo
     /// <summary>Runs with the same configuration can be compared.</summary>
     public bool SameConfiguration(BenchRunInfo other) =>
         other.Suite == Suite && other.Set == Set && other.Model == Model && other.Effort == Effort
-        && other.Compaction == Compaction && other.CompactThresholdTokens == CompactThresholdTokens;
+        && other.Compaction == Compaction && other.CompactThresholdTokens == CompactThresholdTokens
+        && other.DisabledTools.SequenceEqual(DisabledTools, StringComparer.Ordinal) && other.PromptCaching == PromptCaching;
 }
 
 /// <summary><c>result.json</c>: one task in one repetition (spec AK-9.3).</summary>

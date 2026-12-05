@@ -188,6 +188,35 @@ public sealed class BenchReportTests
     }
 
     [Fact]
+    public void An_ablation_is_named_in_the_configuration_and_the_differences()
+    {
+        var reference = ResultFolder.Info("a");
+        var wholeFile = reference with { RunId = "b", Label = "whole-file", DisabledTools = ["edit_file"] };
+        var noCache = reference with { RunId = "c", PromptCaching = false };
+
+        Assert.Equal("–", BenchReport.Ablation(reference));
+        Assert.Equal("Ablation ohne edit_file", BenchReport.Differences(reference, wholeFile));
+        Assert.Equal("Ablation ohne Caching", BenchReport.Differences(reference, noCache));
+        Assert.False(reference.SameConfiguration(wholeFile));
+        Assert.False(reference.SameConfiguration(noCache));
+
+        var markdown = BenchReport.Build([new ReportRun(wholeFile, [ResultFolder.Result("py-one", 1, true)])], "chart.svg", DateTimeOffset.UnixEpoch);
+        Assert.Contains("| ohne edit_file |", markdown, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_cost_without_caching_puts_every_input_token_at_the_base_price()
+    {
+        var price = Core.Llm.Costs.ModelPricing.Default.PriceOf("claude-sonnet-5-5")!;
+        var results = new[] { ResultFolder.Result("py-one", 1, true), ResultFolder.Result("py-one", 2, true) };
+
+        var cost = BenchReport.WithoutCaching("claude-sonnet-5-5", results);
+
+        Assert.Equal(2 * (((5_000 * price.Input) + (500 * price.Output)) / 1_000_000m), cost);
+        Assert.Null(BenchReport.WithoutCaching("unknown-model", results));
+    }
+
+    [Fact]
     public void Differences_name_every_changed_setting()
     {
         var reference = ResultFolder.Info("a");

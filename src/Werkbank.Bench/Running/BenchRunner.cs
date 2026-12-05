@@ -24,14 +24,22 @@ public sealed class BenchRunner(BenchContext context, WerkbankSettings settings,
     private static readonly TimeSpan GitTimeout = TimeSpan.FromSeconds(60);
 
     /// <param name="budgetUsd">No new run starts once the runs so far cost this much.</param>
-    public async Task<BenchRunInfo> RunAsync(BenchPlan plan, decimal? budgetUsd, CancellationToken cancellationToken)
+    /// <param name="label">Name of the variant at the end of the run ID; only lowercase letters, digits and hyphens.</param>
+    public async Task<BenchRunInfo> RunAsync(BenchPlan plan, decimal? budgetUsd, CancellationToken cancellationToken, string? label = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
+        if (label is not null && !IsLabel(label))
+        {
+            throw new ArgumentException($"Ungültiges Label «{label}»: nur Kleinbuchstaben, Ziffern und Bindestriche.", nameof(label));
+        }
 
         var started = context.Time.GetUtcNow();
         var info = new BenchRunInfo
         {
-            RunId = $"{started.UtcDateTime:yyyyMMdd-HHmmss}-{plan.Suite}-{plan.Set}",
+            RunId = $"{started.UtcDateTime:yyyyMMdd-HHmmss}-{plan.Suite}-{plan.Set}" + (label is null ? "" : "-" + label),
+            Label = label,
+            DisabledTools = [.. settings.DisabledTools.Order(StringComparer.Ordinal)],
+            PromptCaching = settings.PromptCaching,
             Suite = plan.Suite,
             Set = plan.Set,
             Tasks = [.. plan.Tasks.Select(task => task.Id)],
@@ -238,6 +246,10 @@ public sealed class BenchRunner(BenchContext context, WerkbankSettings settings,
     private static string Reason(TaskRunResult result) =>
         result.HiddenFailed.Count > 0 ? $"{result.HiddenFailed.Count} versteckte Tests rot" :
         result.VisibleBroken.Count > 0 ? $"{result.VisibleBroken.Count} sichtbare Tests kaputt" : result.Status;
+
+    /// <summary>A label for the run ID: 1 to 40 lowercase letters, digits and hyphens.</summary>
+    internal static bool IsLabel(string label) =>
+        label.Length is > 0 and <= 40 && label.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-');
 
     internal static string Cost(decimal? usd) => usd is { } value ? string.Create(CultureInfo.InvariantCulture, $"{value:0.00} USD") : "– USD";
 }

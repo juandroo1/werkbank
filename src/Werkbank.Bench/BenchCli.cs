@@ -95,6 +95,14 @@ public static class BenchCli
             }
         });
         var dryRun = new Option<bool>("--dry-run") { Description = "Nur Läufe und Kosten schätzen; startet weder Modell noch Sandbox." };
+        var label = new Option<string?>("--label") { Description = "Name der Variante am Ende der Lauf-ID, z. B. whole-file (Kleinbuchstaben, Ziffern, Bindestriche)." };
+        label.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<string?>() is { } value && !BenchRunner.IsLabel(value))
+            {
+                result.AddError("--label: nur Kleinbuchstaben, Ziffern und Bindestriche, höchstens 40 Zeichen.");
+            }
+        });
         var resultsDir = new Option<string>("--results-dir") { Description = "Ordner für die Ergebnisse.", DefaultValueFactory = _ => Path.Join("bench", "results") };
         var runTask = new Option<string?>("--task") { Description = "Nur diese Aufgabe (ID)." };
         var runSet = new Option<string>("--set") { Description = "Aufgaben-Set.", DefaultValueFactory = _ => "dev" };
@@ -111,6 +119,7 @@ public static class BenchCli
             repeats,
             budget,
             dryRun,
+            label,
             resultsDir,
             runTasksDir,
         };
@@ -137,7 +146,8 @@ public static class BenchCli
                     result.GetValue(repeats),
                     result.GetValue(budget),
                     result.GetValue(dryRun),
-                    result.GetRequiredValue(resultsDir)),
+                    result.GetRequiredValue(resultsDir),
+                    result.GetValue(label)),
                 token);
         });
         root.Subcommands.Add(run);
@@ -212,7 +222,7 @@ public static class BenchCli
         return await parseResult.InvokeAsync(new InvocationConfiguration { Output = output, Error = error }, cancellationToken);
     }
 
-    private sealed record RunOptions(string TasksDir, string Suite, string Set, string? Task, int? Repeats, decimal? Budget, bool DryRun, string ResultsDir);
+    private sealed record RunOptions(string TasksDir, string Suite, string Set, string? Task, int? Repeats, decimal? Budget, bool DryRun, string ResultsDir, string? Label = null);
 
     private static async Task<int> RunBenchAsync(BenchContext context, WerkbankSettings settings, RunOptions options, CancellationToken cancellationToken)
     {
@@ -263,7 +273,7 @@ public static class BenchCli
         }
 
         var runner = new BenchRunner(context, settings, Path.GetFullPath(options.ResultsDir), BenchContext.WorkRoot(settings));
-        var info = await runner.RunAsync(plan, options.Budget, cancellationToken);
+        var info = await runner.RunAsync(plan, options.Budget, cancellationToken, options.Label);
         var runs = BenchResults.Load(options.ResultsDir);
         var current = runs.FirstOrDefault(entry => entry.Info.RunId == info.RunId).Results ?? [];
         foreach (var line in BenchSummary.Table(info, current, BenchSummary.Previous(info, runs)))

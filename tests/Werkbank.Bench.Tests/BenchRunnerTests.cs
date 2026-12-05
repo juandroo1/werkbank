@@ -209,6 +209,35 @@ public sealed class BenchRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task An_ablation_is_named_in_the_run_id_and_stored_in_run_json()
+    {
+        bench.Environment["WERKBANK_DISABLED_TOOLS"] = "edit_file";
+        bench.Environment["WERKBANK_PROMPT_CACHING"] = "false";
+        bench.Scripts.Enqueue(BenchFixture.Fix());
+
+        await bench.RunAsync("run", "--suite", "smoke", "--label", "whole-file");
+
+        var (info, results) = Run();
+        Assert.EndsWith("-smoke-dev-whole-file", info.RunId, StringComparison.Ordinal);
+        Assert.Equal("whole-file", info.Label);
+        Assert.Equal(["edit_file"], info.DisabledTools);
+        Assert.False(info.PromptCaching);
+        Assert.Single(results);
+    }
+
+    [Theory]
+    [InlineData("Whole_File")]
+    [InlineData("")]
+    public async Task A_label_with_other_characters_is_refused(string label)
+    {
+        var exit = await bench.RunAsync("run", "--suite", "smoke", "--label", label);
+
+        Assert.NotEqual(0, exit);
+        Assert.Contains("--label", bench.Error.ToString(), StringComparison.Ordinal);
+        Assert.False(Directory.Exists(bench.Results) && Directory.GetDirectories(bench.Results).Length > 0);
+    }
+
+    [Fact]
     public async Task A_second_run_is_compared_with_the_first()
     {
         await bench.RunAsync("run", "--suite", "smoke");
