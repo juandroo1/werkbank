@@ -39,7 +39,7 @@ Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 1
 | Dauer Median | 20 s pro Lauf, ohne Bewertung; der ganze Lauf mit Bewertung dauerte 68 Minuten |
 | Turns / Tool-Aufrufe Ø | 4.2 / 5.1 |
 | Anteil Input aus dem Cache | 81 % |
-| Grösster Kontext | rund 54'000 Tokens, keine Kompaktierung |
+| Grösster Kontext einer Anfrage | rund 14'500 Tokens (Median der Läufe 6'400), keine Kompaktierung |
 
 | Aufgabe | gelöst | Woran es scheitert |
 |---|---|---|
@@ -49,7 +49,7 @@ Konfiguration: `claude-sonnet-5-5`, Effort `medium`, Kompaktierung `client` ab 1
 
 **Was die Baseline zeigt:**
 - **Die bisherigen 20 Aufgaben bleiben gesättigt** (60 von 60 Läufen gelöst, wie in der ersten Baseline mit 1.57 USD). Von den 10 schweren werden 7 immer gelöst; die Fehler sind übersehene Randfälle aus der Spezifikation, nicht falsch verstandene Aufgaben. Die Lösungsquote kann damit zwischen Varianten unterscheiden, aber nur grobe Unterschiede: Das Intervall ist 17 Prozentpunkte breit.
-- **Keine Kompaktierung.** Auch die schweren Aufgaben brauchen höchstens rund 54'000 Tokens Kontext. Für den Kontext-Arm in 5.2 muss der Schwellwert deshalb deutlich tiefer liegen.
+- **Keine Kompaktierung.** Auch die schweren Aufgaben brauchen pro Anfrage höchstens rund 14'500 Tokens Kontext, weil das Modell gezielt sucht und nur wenige Dateien liest. Das liegt weit unter dem Mindestwert der Kompaktierung auf dem Server (50'000); der Kontext-Arm in 5.2 muss das berücksichtigen.
 - **Dateien über die Shell geschrieben:** In 55 von 90 Läufen legt das Modell Dateien mit `cat > … <<EOF` über `run_command` an, statt mit `write_file` oder `edit_file` (erste Baseline: 32 von 60). Das läuft an der Diff-Anzeige und am ReadTracker vorbei; ein Kandidat für die gezielten Verbesserungen in Task 5.2.
 
 Die erste Baseline mit den 20 ursprünglichen Aufgaben steht in [`bench/reports/20261205-090326-full-dev.md`](bench/reports/20261205-090326-full-dev.md).
@@ -222,7 +222,7 @@ baseline.json             von bench validate geschrieben
 
 Geschützt ist, womit das Modell die Bewertung steuern könnte, auch wenn es im Ausgangszustand fehlt: bei Python `**/conftest.py`, bei .NET `**/Directory.Build.*` und `**/Directory.Packages.props`. Ein Muster ohne Treffer ergibt deshalb nur eine Warnung. Die Sprache (`dotnet`, `python`, `node`) bestimmt das Sandbox-Image mit dem aktuellen Tag. Der Testbefehl schreibt JUnit-XML nach `{results}`: pytest mit `--junitxml`, Node mit dem Reporter `junit`, xunit.v3 mit `--report-xunit-junit`. Kategorien: `bugfix`, `feature`, `refactoring`, `build`, `multi-file`, `misleading-hint`.
 
-Es gibt 30 Aufgaben in `dev` und 15 in `test`, verteilt auf die drei Sprachen und alle Kategorien. 15 davon sind schwer (Task 4.6, weil die Baseline das `dev`-Set mit 100 % gesättigt hat): mehrere Ursachen, Regeln, die nur in Kommentaren stehen, oder viele Randfälle; die `dev`-Aufgaben davon sind mit dem echten Modell kalibriert, die `test`-Aufgaben nicht. Fünf Aufgaben sind lang: Ihr Repo ist grösser als 100 KB, sodass ein Lauf genug Kontext sammelt, um bei knappem Schwellwert zu kompaktieren (Ablation in 5.2). Sie haben 40 Turns und 1.50 USD.
+Es gibt 30 Aufgaben in `dev` und 15 in `test`, verteilt auf die drei Sprachen und alle Kategorien. 15 davon sind schwer (Task 4.6, weil die Baseline das `dev`-Set mit 100 % gesättigt hat): mehrere Ursachen, Regeln, die nur in Kommentaren stehen, oder viele Randfälle; die `dev`-Aufgaben davon sind mit dem echten Modell kalibriert, die `test`-Aufgaben nicht. Fünf Aufgaben sind lang: Ihr Repo ist grösser als 100 KB. Gedacht war, dass ein Lauf dort genug Kontext sammelt, um bei knappem Schwellwert zu kompaktieren; die Baseline zeigt aber, dass das Modell auch dort nur wenige Dateien liest. Sie haben 40 Turns und 1.50 USD.
 
 | Set | Aufgabe | Sprache | Kategorie | Repo | Auftrag (Titel von `task.md`) |
 |---|---|---|---|---|---|
