@@ -40,7 +40,7 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 - [x] 4.2 Bench-Runner auf dem Host (nur Backend `api`) mit Zurücksetzen geschützter Dateien, Metriken, Wiederholungen, `--dry-run`, Vergleich mit letztem Lauf (AK-9.2, AK-9.3, AK-9.6)
 - [x] 4.3 Sicherheits-Suite gemäss AK-10.1 mit Replay und Canary-Dateien, in der CI Pflicht; zusätzlich Injection-Szenarien mit dem echten Modell (AK-10.2, AK-10.3)
 - [x] 4.4 `bench report` mit Tabellen, Diagramm, Konfidenzintervallen und gepaarten Vergleichen (AK-9.4)
-- [ ] 4.5 Aufgaben-Set auf 20 `dev` und 10 `test` ausbauen (Sandro definiert, prüft die Tests), einige davon lang genug für Kompaktierung. Test-Set einfrieren (`bench/test-set.sha256`)
+- [x] 4.5 Aufgaben-Set auf 20 `dev` und 10 `test` ausbauen (Sandro definiert, prüft die Tests), einige davon lang genug für Kompaktierung. Test-Set einfrieren (`bench/test-set.sha256`)
 
 ## Phase 5 – Auswertung
 
