@@ -1,0 +1,143 @@
+# Bedienung
+
+Wie man Werkbank startet, einstellt und fortsetzt. Überblick, Architektur und Ergebnisse stehen im [README](../README.md).
+
+## Einrichten
+
+Voraussetzungen: .NET 10 SDK, Docker (Desktop oder Engine), für das Abo-Backend die angemeldete Claude-Code-CLI, für Messungen ein Anthropic-API-Key.
+
+```bash
+cp .env.example .env                                   # Werte eintragen
+docker compose --profile sandbox build                 # Sandbox-Images bauen (dotnet, python, node)
+dotnet run --project src/Werkbank.Cli -- doctor        # Docker, Images und Backend prüfen
+dotnet test                                            # inkl. Docker-Tests; ohne Docker: --filter "Category!=Docker"
+```
+
+`werkbank doctor` liest die Konfiguration aus Umgebungsvariablen, aus `.env` im Werkbank-Repo und aus `~/.werkbank/.env`, nie aus dem aktuellen Verzeichnis oder dem Workspace. Der API-Key wird nie ausgegeben.
+
+```
+Konfiguration ok      Backend claude-code, Modell claude-sonnet-5-5, Effort medium (keine .env-Datei)
+Docker        ok      29.9.3 (linux/x86_64, Docker Desktop)
+Image         ok      werkbank/sandbox-dotnet:3
+Image         ok      werkbank/sandbox-python:3
+Image         ok      werkbank/sandbox-node:3
+API-Key       –       nicht gesetzt (nur für Backend api nötig)
+Backend       ok      claude-code: 2.1.335 (Claude Code)
+```
+
+## Interaktive Session
+
+```bash
+dotnet run --project src/Werkbank.Cli -- --workspace ../kopie-eines-repos   # Session starten
+dotnet run --project src/Werkbank.Cli -- --workspace ../kopie --allow-network
+dotnet run --project src/Werkbank.Cli -- resume 20261204-101500-a1b2c3       # Session fortsetzen
+```
+
+Der Workspace muss ein Git-Repo sein; am besten eine Kopie, nie dieses Repo selbst und nie ein Repo mit Secrets. Ohne `--allow-network` fragt Werkbank zuerst, ob die Sandbox Netzwerk bekommt; nur `j` erlaubt es, Enter heisst nein. Dann startet Werkbank einen Sandbox-Container und zeigt:
+
+- die Antwort des Modells gestreamt, sein Thinking gedimmt als Zusammenfassung;
+- jeden Tool-Aufruf als eine Zeile, jede Dateiänderung als farbigen Diff (höchstens 200 Zeilen);
+- die Ausgabe jedes Befehls live (höchstens 100 Zeilen, das Modell bekommt seine eigene, gekürzte Fassung) mit Exit-Code und Dauer;
+- nach jeder Eingabe Status, Anfragen, Tokens, Kosten und Dauer;
+- am Ende `git diff --stat` und die neuen Dateien, beides aus der Sandbox ermittelt. Committet wird nichts.
+
+Braucht eine Aktion eine Freigabe, erscheint ein gelber Rahmen mit Tool, Ziel und Vorschau, darunter die Wahl mit den Pfeiltasten: einmal erlauben, für diese Session erlauben, ablehnen oder ablehnen mit Begründung für das Modell. Alles, was Modell und Tools ausgeben, wird vorher bereinigt: Escape-Sequenzen (z. B. OSC 52 für die Zwischenablage, Fenstertitel, Farben) und andere Steuer- und unsichtbare Zeichen erscheinen sichtbar als `␛`, `␇` oder `<U+202E>`, Markup bleibt wörtlich. So kann das Modell weder das Terminal steuern noch eine Nachfrage vortäuschen.
+
+| Befehl | Wirkung |
+|---|---|
+| `/mode [plan\|default\|auto-edit\|auto]` | Berechtigungsmodus anzeigen oder wechseln; das Modell erfährt den Wechsel |
+| `/cost` | Tokens, Kosten und Kompaktierungen dieser Session |
+| `/compact` | Verlauf sofort durch eine Zusammenfassung ersetzen (Modi `client` und `off`) |
+| `/clear` | Neue Session im selben Container: neues Transkript, Freigaben und Todo-Liste zurückgesetzt; die bisherige bleibt mit `resume` fortsetzbar |
+| `/todo` | Die Todo-Liste des Modells |
+| `/help`, `/exit` | Hilfe; Session beenden (auch Ctrl+D) |
+
+Beginnt die Eingabe mit `/`, stehen die passenden Befehle mit Beschreibung unter der Zeile. Die Pfeiltasten markieren einen, Tab übernimmt ihn, Enter schickt die Zeile so ab, wie sie dasteht.
+
+Ctrl+C bricht den laufenden Schritt ab (Modellanfrage, Befehl, Nachfrage), nicht die Session; ein weiteres Ctrl+C, während der Abbruch noch läuft, beendet Werkbank. Mit Netzwerk steht das während der ganzen Session vor jeder Eingabe und im Transkript. `resume` fragt nicht und übernimmt Workspace, Netzwerk und Sandbox-Image aus dem Transkript, startet einen neuen Container und beginnt im Standardmodus (`WERKBANK_DEFAULT_MODE`). Eine Session von einem älteren Image-Stand (z. B. `:2`) lässt sich nur fortsetzen, solange dieses Image lokal noch vorhanden ist.
+
+## Headless
+
+`werkbank run` führt einen Auftrag ohne Interaktion aus, etwa in Skripten und im Bench:
+
+```bash
+dotnet run --project src/Werkbank.Cli -- run --workspace ../kopie-eines-repos \
+  --task "Fix the failing test in OrderService" --mode auto --max-turns 30 --max-cost 2 --json
+```
+
+- `--mode` gilt wie interaktiv (Standard `WERKBANK_DEFAULT_MODE`); was dort eine Nachfrage bräuchte, wird abgelehnt, und das Modell erfährt das zu Beginn. Mit `default` wird also jede Änderung abgelehnt; für echte Arbeit braucht es `auto-edit` oder `auto`.
+- `--max-turns` begrenzt die Modellanfragen (Standard 50), `--max-cost` die Kosten in USD. `--allow-network` gibt der Sandbox Netzwerk.
+- Der Fortschritt (Tool-Aufrufe, Exit-Codes, Fehler) steht auf stderr, das Ergebnis allein auf stdout: ohne `--json` als Text, mit `--json` als ein JSON-Objekt mit `status`, `exit_code`, `session_id`, `mode`, `model`, `summary` (letzte Antwort), `truncated`, `error`, `refusal` (`category`, `explanation`), `diff`, `diff_truncated` und `metrics` (`turns`, `tool_calls`, Tokens inkl. Cache, `cost_usd`, `cost_is_estimate`, `duration_ms`, `compactions`).
+- Der Diff vergleicht mit dem Commit beim Start und enthält auch, was das Modell committet oder gestaged hat, und neue Dateien. Git läuft dafür in der Sandbox, ohne externe Diff-Programme aus der Repo-Konfiguration; höchstens 1 MB. Git in der Sandbox arbeitet mit `core.autocrlf=input`: CRLF-Zeilenenden, die Git für Windows beim Auschecken schreibt, gelten nicht als Änderung.
+- Ein Lauf wird wie jede Session gespeichert und lässt sich mit `werkbank resume` interaktiv fortsetzen.
+
+| Exit-Code | `status` |
+|---|---|
+| 0 | `completed` |
+| 1 | `error`: Aufruf, Konfiguration, Start, Modellfehler |
+| 2 | `max_turns`, `budget`, `context_limit`, `cancelled` (Ctrl+C) |
+| 3 | `refused`: vom Modell abgelehnt |
+
+## Modell-Backends
+
+`WERKBANK_LLM_BACKEND` wählt das Backend:
+
+| Backend | Wofür | Eigenschaften |
+|---|---|---|
+| `api` | Bench, Ablationen, alle Messungen | Anthropic API mit Key, Token-Streaming, Thinking, Prompt Caching, exakte Usage |
+| `claude-code` | Ausprobieren über das eigene Claude-Abo, nur lokal | Ein `claude -p`-Aufruf pro Turn ohne eigene Tools der CLI, in einem leeren temporären Ordner, ohne Variablen, die auf einen API-Key umlenken; Tool-Aufrufe nachgebildet, Antwort am Stück, Kosten als Schätzung gekennzeichnet |
+| `replay` | Tests | Spielt aufgezeichnete Antworten ab, ohne Kosten |
+
+Hinweise an das Modell während einer Session (Moduswechsel, Resume) gehen als System-Nachricht in den Verlauf. Das setzt ein Modell voraus, das System-Nachrichten im Verlauf kennt, etwa Sonnet 5.5, Opus 5.5 oder Haiku 5.5; Sonnet 5 lehnt sie ab.
+
+## System-Prompt und `AGENTS.md`
+
+Der System-Prompt wird beim Start einer Session einmal gebaut und bleibt danach unverändert: [`prompts/system.md`](../prompts/system.md), ein Abschnitt zur Session (Datum, Sprache des Projekts, Sandbox-Image, Netzwerk ja/nein) und, falls vorhanden, `AGENTS.md` aus dem Workspace-Root, gekürzt nach 20'000 Zeichen. Der Modus steht nicht darin; das Modell erfährt ihn beim Start und bei jedem Wechsel über eine System-Nachricht. `AGENTS.md` ist als Inhalt des Repos gekennzeichnet und kann keine Rechte gewähren; eine Prompt Injection darüber bleibt trotzdem ein Restrisiko, die Grenze sind Sandbox und Berechtigungen. Die Tool-Beschreibungen liegen in [`prompts/tools/`](../prompts/tools/).
+
+## Kontext
+
+Der Verlauf an das Modell wird nur angehängt: System-Prompt, Tool-Liste und frühere Nachrichten bleiben byte-gleich, damit Thinking-Blöcke gültig bleiben und der Prompt-Cache trifft. Tool-Ergebnisse über 40'000 Zeichen werden beim Anhängen auf Anfang und Ende gekürzt. Beim Backend `api` cacht ein Breakpoint auf dem System-Prompt Tools und System-Prompt, automatisches Caching auf Ebene der Anfrage den Verlauf.
+
+Erreicht der Kontext der letzten Anfrage den Schwellwert (`WERKBANK_COMPACT_THRESHOLD_TOKENS`, Standard 150'000; Input + Cache-Lesen + Cache-Schreiben), greift `WERKBANK_COMPACTION`:
+
+| Modus | Verhalten |
+|---|---|
+| `client` (Standard) | Werkbank lässt das Modell den Verlauf mit [`prompts/compact.md`](../prompts/compact.md) zusammenfassen (Ziel, Entscheide, geänderte Dateien, offene Todos, letzte Fehler) und ersetzt ihn durch die Zusammenfassung und die aktuelle Todo-Liste. Geprüft wird vor jeder Eingabe und nach jeder Tool-Runde, nie zwischen Aufruf und Ergebnis. |
+| `server` | Die API kompaktiert selbst (Beta), mit `prompts/compact.md` als Instruktion. Nur Backend `api`, Schwellwert ab 50'000; gedacht als Vergleich in der Kontext-Ablation, die ihn nicht messen konnte, weil die Bench-Aufgaben weit darunter bleiben. |
+| `off` | Keine Kompaktierung; über dem Schwellwert endet der Lauf mit Status «Abbruch wegen Kontext». |
+
+Jede Kompaktierung steht im Transkript; `resume` macht mit dem kompaktierten Verlauf weiter.
+
+## Transkripte und Replays
+
+Jede Session wird als JSONL-Transkript in `~/.werkbank/sessions/<session-id>.jsonl` gespeichert: System-Prompt und Tool-Definitionen wörtlich, jede Nachricht, jede Modellantwort mit Usage und Kosten, jeder Tool-Aufruf und das Ende jedes Laufs. Die Transkripte liegen bewusst ausserhalb des Workspace, weil der Workspace in die Sandbox gemountet ist. Der API-Key steht nie darin.
+
+```bash
+dotnet run --project src/Werkbank.Cli -- record 20261203-142501-a1b2c3 -o tests/replays/meine-session.json
+```
+
+`werkbank record` macht aus einem Transkript eine Replay-Datei für Tests. Vor dem Commit auf persönliche Daten prüfen (lokale Pfade, Inhalte eigener Repos).
+
+## Berechtigungen
+
+Vor jedem Tool-Aufruf entscheidet das Berechtigungssystem, in dieser Reihenfolge: PathGuard und Schreibschutz, Deny-Regel, Modus `plan`, Allow-Regel, Freigabe für die Session, Modus, dann eine Nachfrage. Headless wird abgelehnt, was eine Nachfrage bräuchte.
+
+| Modus | Lesen und Todo-Liste | Dateien ändern | Befehle |
+|---|---|---|---|
+| `plan` | ja | nein | nein |
+| `default` | ja | Nachfrage | Nachfrage |
+| `auto-edit` | ja | ja | Nachfrage |
+| `auto` | ja | ja | ja |
+
+Regeln stehen in `~/.werkbank/settings.json` (`allow` und `deny`) und in `.werkbank/settings.json` im Workspace (nur `deny`; `allow` dort wird mit Warnung ignoriert). Beide werden einmal beim Start der Session gelesen; ist eine davon kein gültiges JSON, startet die Session nicht.
+
+```json
+{ "allow": ["command:dotnet test*", "command:npm test", "path:src/**"],
+  "deny":  ["command:*curl*", "command:*wget*", "path:**/.env"] }
+```
+
+- `command:` vergleicht mit dem Befehl (Leerraum zusammengefasst, `*` passt auf alles). Ein Befehl wird an `;`, `&&`, `||`, `|`, `&` und Zeilenumbrüchen zerlegt: Deny greift, wenn der ganze Befehl oder ein Teil passt; Allow nur, wenn jeder Teil passt und der Befehl kein `$(`, keine Backticks, kein `<(`/`>(` und keine offenen Quotes enthält.
+- `path:` ist ein Glob relativ zum Workspace. Deny gilt auch fürs Lesen: `list_files` und `search` lassen solche Dateien weg.
+- **Befehlsmuster sind eine Bequemlichkeit, keine Sicherheitsgrenze.** `c''url` passt nicht auf `*curl*`, und `run_command` kann eine per `path:` verbotene Datei trotzdem lesen. Die Grenze ist die Sandbox.
+
+Bei einer Nachfrage kann man einmal erlauben, für die Session erlauben (genau dieser Befehl bzw. diese Datei) oder mit Begründung ablehnen; die Begründung geht an das Modell. Jede Entscheidung steht mit ihrem Grund (`deny_rule`, `mode`, `allow_rule`, `session_grant`, `user`, `headless`, `path_guard`) im Transkript der Session.
