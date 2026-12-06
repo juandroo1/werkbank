@@ -97,6 +97,7 @@ src/
   Werkbank.Cli/         Terminal-UI, Slash-Befehle, Headless-Modus, doctor
   Werkbank.Bench/       Task-Runner, versteckte Tests, Sicherheits-Suite, Report
 prompts/                System-Prompt und Tool-Beschreibungen
+docs/                   Bedienung (usage.md) und Bench im Detail (bench.md); das README ist die Übersicht
 sandbox/<sprache>/      Dockerfile und smoke/ (Smoke-Projekt, Vorlage für Bench-Repos)
 tests/
   Werkbank.*.Tests/

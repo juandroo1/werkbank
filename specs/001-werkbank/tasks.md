@@ -52,6 +52,6 @@ Immer nur einen Task gleichzeitig bearbeiten. Ein Task ist erst erledigt, wenn d
 
 ## Phase 6 – Portfolio
 
-- [ ] 6.1 README: Architektur, Ablauf eines Turns, Bedrohungsmodell mit Restrisiken und Grenzen von Docker Desktop, Sicherheits-Suite, Ergebnistabellen mit Konfidenzintervallen und Diagramm, Begründung bei verfehlten Zielen, Erkenntnisse zum Harness-Design, bekannte Grenzen, Hinweis auf den SDD-Workflow
+- [x] 6.1 README: Architektur, Ablauf eines Turns, Bedrohungsmodell mit Restrisiken und Grenzen von Docker Desktop, Sicherheits-Suite, Ergebnistabellen mit Konfidenzintervallen und Diagramm, Begründung bei verfehlten Zielen, Erkenntnisse zum Harness-Design, bekannte Grenzen, Hinweis auf den SDD-Workflow
 - [ ] 6.2 Terminal-Aufnahme (z. B. asciinema oder GIF) einer Session mit Nachfrage und Diff
 - [ ] 6.3 Veröffentlichung als `dotnet tool` (NuGet oder GitHub Packages)
