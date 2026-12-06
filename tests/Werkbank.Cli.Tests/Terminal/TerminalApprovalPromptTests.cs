@@ -5,6 +5,8 @@ using Spectre.Console.Testing;
 using Werkbank.Cli.Terminal;
 using Werkbank.Core.Llm;
 using Werkbank.Permissions;
+using Werkbank.Tools.Files;
+using Werkbank.Tools.Paths;
 
 namespace Werkbank.Cli.Tests.Terminal;
 
@@ -72,7 +74,7 @@ public sealed class TerminalApprovalPromptTests
     public async Task An_edit_shows_old_and_new_text()
     {
         console.Input.PushKey(ConsoleKey.Enter);
-        var call = Call("edit_file", """{"path":"src/App.cs","old_string":"return 1;","new_string":"return 2;\n// [red]x[/]"}""");
+        var call = Call("edit_file", """{"path":"src/App.cs","old_text":"return 1;","new_text":"return 2;\n// [red]x[/]"}""");
 
         await Prompt.AskAsync(new ApprovalRequest(call, ToolKind.Edit, "src/App.cs"), Token);
 
@@ -81,6 +83,29 @@ public sealed class TerminalApprovalPromptTests
         Assert.Contains("- return 1;", console.Output, StringComparison.Ordinal);
         Assert.Contains("+ return 2;", console.Output, StringComparison.Ordinal);
         Assert.Contains("+ // [red]x[/]", console.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_edit_preview_reads_the_fields_of_the_real_tool_schema()
+    {
+        console.Input.PushKey(ConsoleKey.Enter);
+        var root = Directory.CreateTempSubdirectory("werkbank-approval-");
+        try
+        {
+            var schema = new EditFileTool(new PathGuard(root.FullName), new ReadTracker()).Definition.InputSchema;
+            var required = schema.GetProperty("required").EnumerateArray().Select(item => item.GetString()!).ToList();
+            var input = required.ToDictionary(name => name, name => name == "path" ? "src/App.cs" : name.ToUpperInvariant());
+            var call = new ToolUseBlock("toolu_1", "edit_file", JsonSerializer.SerializeToElement(input));
+
+            await Prompt.AskAsync(new ApprovalRequest(call, ToolKind.Edit, "src/App.cs"), Token);
+
+            Assert.Contains("- OLD_TEXT", console.Output, StringComparison.Ordinal);
+            Assert.Contains("+ NEW_TEXT", console.Output, StringComparison.Ordinal);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     [Fact]

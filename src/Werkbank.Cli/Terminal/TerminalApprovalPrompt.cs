@@ -89,8 +89,8 @@ public sealed class TerminalApprovalPrompt(IAnsiConsole console, SessionView vie
         switch (call.Name)
         {
             case "edit_file":
-                Preview(rows, Get(call.Input, "old_string"), "- ", new Style(Color.Red));
-                Preview(rows, Get(call.Input, "new_string"), "+ ", new Style(Color.Green));
+                Preview(rows, Get(call.Input, "old_text"), "- ", new Style(Color.Red));
+                Preview(rows, Get(call.Input, "new_text"), "+ ", new Style(Color.Green));
                 break;
             case "write_file" when Get(call.Input, "content") is { } content:
                 var lines = content.Split('\n').Length - (content.EndsWith('\n') ? 1 : 0);
