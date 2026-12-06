@@ -1,0 +1,143 @@
+diff --git a/src/api.ts b/src/api.ts
+index de8be59..c0aff25 100755
+--- a/src/api.ts
++++ b/src/api.ts
+@@ -1,13 +1,10 @@
+ import type { Stop } from "./data.ts";
+ import { rank } from "./rank.ts";
+-import { prefixMatches, type SearchIndex } from "./searchIndex.ts";
++import { findMatches, type SearchIndex } from "./searchIndex.ts";
+ 
+ /** The stops for the search field of the app, best first. */
+ export function searchStops(index: SearchIndex, query: string, limit = 10): Stop[] {
+-  if (query.trim() === "") {
+-    return [];
+-  }
+-  return rank(prefixMatches(index, query))
++  return rank(findMatches(index, query))
+     .slice(0, limit)
+-    .map((entry) => entry.stop);
++    .map((m) => m.entry.stop);
+ }
+diff --git a/src/normalize.ts b/src/normalize.ts
+index 92fe032..f08bee2 100755
+--- a/src/normalize.ts
++++ b/src/normalize.ts
+@@ -1,4 +1,10 @@
+ /** The form of names and queries that the search compares. */
+ export function normalize(text: string): string {
+-  return text.trim().toLowerCase();
++  return text
++    .normalize("NFD")
++    .replace(/\p{M}/gu, "")
++    .toLowerCase()
++    .replace(/[,.\-/()]/g, " ")
++    .replace(/\s+/g, " ")
++    .trim();
+ }
+diff --git a/src/rank.ts b/src/rank.ts
+index 9fd7ca3..947814d 100755
+--- a/src/rank.ts
++++ b/src/rank.ts
+@@ -1,8 +1,23 @@
+-import type { IndexedStop } from "./searchIndex.ts";
++import type { Match } from "./searchIndex.ts";
+ 
+-/** Stops with more lines first, then by name. */
+-export function rank(matches: readonly IndexedStop[]): IndexedStop[] {
++/** Code point order. */
++function cmp(a: string, b: string): number {
++  const x = [...a];
++  const y = [...b];
++  for (let i = 0; i < x.length && i < y.length; i++) {
++    const d = x[i].codePointAt(0)! - y[i].codePointAt(0)!;
++    if (d !== 0) return d;
++  }
++  return x.length - y.length;
++}
++
++/** Exact first, then prefix, then typo; more lines first, then name, then id. */
++export function rank(matches: readonly Match[]): Match[] {
+   return [...matches].sort(
+-    (a, b) => b.stop.lines.length - a.stop.lines.length || a.key.localeCompare(b.key) || a.stop.id.localeCompare(b.stop.id),
++    (a, b) =>
++      a.tier - b.tier ||
++      b.entry.stop.lines.length - a.entry.stop.lines.length ||
++      cmp(a.entry.key, b.entry.key) ||
++      cmp(a.entry.stop.id, b.entry.stop.id),
+   );
+ }
+diff --git a/src/searchIndex.ts b/src/searchIndex.ts
+index d547780..a5418ae 100755
+--- a/src/searchIndex.ts
++++ b/src/searchIndex.ts
+@@ -5,18 +5,65 @@ export interface IndexedStop {
+   stop: Stop;
+   /** The normalized name. */
+   key: string;
++  /** The words of the normalized name. */
++  words: string[];
+ }
+ 
+ export interface SearchIndex {
+   entries: IndexedStop[];
+ }
+ 
++export interface Match {
++  entry: IndexedStop;
++  /** 0 = exact name, 1 = all words by prefix, 2 = needed a typo. */
++  tier: number;
++}
++
+ export function buildIndex(stops: readonly Stop[]): SearchIndex {
+-  return { entries: stops.map((stop) => ({ stop, key: normalize(stop.name) })) };
++  return {
++    entries: stops.map((stop) => {
++      const key = normalize(stop.name);
++      return { stop, key, words: key === "" ? [] : key.split(" ") };
++    }),
++  };
++}
++
++/** True if a and b differ by one insert, delete, replace or adjacent swap. */
++function oneEdit(a: string[], b: string[]): boolean {
++  if (Math.abs(a.length - b.length) > 1) return false;
++  let i = 0;
++  while (i < a.length && i < b.length && a[i] === b[i]) i++;
++  if (i === a.length && i === b.length) return false;
++  const eq = (x: string[], y: string[]) => x.length === y.length && x.every((c, k) => c === y[k]);
++  if (a.length === b.length) {
++    if (eq(a.slice(i + 1), b.slice(i + 1))) return true;
++    return a[i] === b[i + 1] && a[i + 1] === b[i] && eq(a.slice(i + 2), b.slice(i + 2));
++  }
++  const [longer, shorter] = a.length > b.length ? [a, b] : [b, a];
++  return eq(longer.slice(i + 1), shorter.slice(i));
+ }
+ 
+-/** Stops whose normalized name starts with the normalized query. */
+-export function prefixMatches(index: SearchIndex, query: string): IndexedStop[] {
++/** Stops matching the query, with the quality of the match. */
++export function findMatches(index: SearchIndex, query: string): Match[] {
+   const wanted = normalize(query);
+-  return index.entries.filter((entry) => entry.key.startsWith(wanted));
++  if (wanted === "") return [];
++  const qwords = wanted.split(" ");
++  const result: Match[] = [];
++  for (const entry of index.entries) {
++    let typo = false;
++    let ok = true;
++    for (const q of qwords) {
++      if (entry.words.some((w) => w.startsWith(q))) continue;
++      const qc = [...q];
++      if (qc.length >= 4 && entry.words.some((w) => oneEdit(qc, [...w]))) {
++        typo = true;
++        continue;
++      }
++      ok = false;
++      break;
++    }
++    if (!ok) continue;
++    result.push({ entry, tier: entry.key === wanted ? 0 : typo ? 2 : 1 });
++  }
++  return result;
+ }

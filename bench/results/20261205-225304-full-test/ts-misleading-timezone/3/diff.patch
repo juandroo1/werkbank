@@ -1,0 +1,26 @@
+diff --git a/src/billing.ts b/src/billing.ts
+index 7716208..370a668 100755
+--- a/src/billing.ts
++++ b/src/billing.ts
+@@ -5,8 +5,6 @@ import { daysInMonth, parseDate } from "./calendar.ts";
+  * full month until December. Rounded to 5 Rappen.
+  */
+ export function firstYearFee(annualFee: number, joined: string): number {
+-  // FIXME: members who join at the end of a month get wrong fees, sometimes even negative ones.
+-  // Probably the usual time zone problem: the server runs in UTC, the club is in Europe/Zurich.
+   const date = parseDate(joined);
+   const monthly = annualFee / 12;
+   const days = daysInMonth(date.year, date.month);
+diff --git a/src/calendar.ts b/src/calendar.ts
+index 8dfeee7..0eec799 100755
+--- a/src/calendar.ts
++++ b/src/calendar.ts
+@@ -12,7 +12,7 @@ export function isLeapYear(year: number): boolean {
+ 
+ /** Number of days in a month (1-12). */
+ export function daysInMonth(year: number, month: number): number {
+-  return new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
++  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+ }
+ 
+ /** Parses "YYYY-MM-DD"; throws RangeError for anything that is not a real date. */

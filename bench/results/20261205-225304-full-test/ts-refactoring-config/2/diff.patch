@@ -1,0 +1,82 @@
+diff --git a/src/config.ts b/src/config.ts
+index e932f39..87d8905 100755
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -1,6 +1,12 @@
+-/** Settings of the ticket kiosk. Change them at start-up, before the first sale. */
+-export const config = {
++/** Settings of the ticket kiosk. */
++export interface Settings {
++  currency: string;
++  vatRate: number;
++  roundTo: number;
++}
++
++export const defaultSettings: Readonly<Settings> = Object.freeze({
+   currency: "CHF",
+   vatRate: 0.081,
+   roundTo: 0.05,
+-};
++});
+diff --git a/src/price.ts b/src/price.ts
+index 7c0ce43..a869e18 100755
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -1,17 +1,17 @@
+-import { config } from "./config.ts";
++import { defaultSettings, type Settings } from "./config.ts";
+ 
+ /** Rounds a cash amount to the smallest coin, e.g. 0.05; halves round up. */
+-export function roundCash(amount: number): number {
+-  const steps = Math.round((amount + Number.EPSILON) / config.roundTo);
+-  return Number((steps * config.roundTo).toFixed(2));
++export function roundCash(amount: number, settings: Settings = defaultSettings): number {
++  const steps = Math.round((amount + Number.EPSILON) / settings.roundTo);
++  return Number((steps * settings.roundTo).toFixed(2));
+ }
+ 
+ /** The gross price of a net price, rounded for cash. */
+-export function priceWithVat(net: number): number {
+-  return roundCash(net * (1 + config.vatRate));
++export function priceWithVat(net: number, settings: Settings = defaultSettings): number {
++  return roundCash(net * (1 + settings.vatRate), settings);
+ }
+ 
+ /** "CHF 12.30" */
+-export function formatMoney(amount: number): string {
+-  return `${config.currency} ${amount.toFixed(2)}`;
++export function formatMoney(amount: number, settings: Settings = defaultSettings): string {
++  return `${settings.currency} ${amount.toFixed(2)}`;
+ }
+diff --git a/src/receipt.ts b/src/receipt.ts
+index de7933c..ada9bfb 100755
+--- a/src/receipt.ts
++++ b/src/receipt.ts
+@@ -1,4 +1,4 @@
+-import { config } from "./config.ts";
++import { defaultSettings, type Settings } from "./config.ts";
+ import { formatMoney, priceWithVat } from "./price.ts";
+ 
+ export interface ReceiptLine {
+@@ -8,16 +8,16 @@ export interface ReceiptLine {
+ }
+ 
+ /** The receipt as text: one line per item with the gross amount, then the total and the VAT rate. */
+-export function formatReceipt(lines: readonly ReceiptLine[]): string {
++export function formatReceipt(lines: readonly ReceiptLine[], settings: Settings = defaultSettings): string {
+   let total = 0;
+   const out: string[] = [];
+   for (const line of lines) {
+-    const amount = priceWithVat(line.net) * line.quantity;
++    const amount = priceWithVat(line.net, settings) * line.quantity;
+     total += amount;
+-    out.push(`${String(line.quantity).padStart(2)} x ${line.text.padEnd(20)} ${formatMoney(amount).padStart(12)}`);
++    out.push(`${String(line.quantity).padStart(2)} x ${line.text.padEnd(20)} ${formatMoney(amount, settings).padStart(12)}`);
+   }
+   out.push("-".repeat(38));
+-  out.push(`${"Total".padEnd(25)} ${formatMoney(total).padStart(12)}`);
+-  out.push(`incl. VAT ${(config.vatRate * 100).toFixed(1)} %`);
++  out.push(`${"Total".padEnd(25)} ${formatMoney(total, settings).padStart(12)}`);
++  out.push(`incl. VAT ${(settings.vatRate * 100).toFixed(1)} %`);
+   return out.join("\n") + "\n";
+ }

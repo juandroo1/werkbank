@@ -1,0 +1,107 @@
+diff --git a/src/TextDiff/Differ.cs b/src/TextDiff/Differ.cs
+index 936e14e..e7a3d56 100755
+--- a/src/TextDiff/Differ.cs
++++ b/src/TextDiff/Differ.cs
+@@ -1,11 +1,101 @@
++using System.Text;
++
+ namespace TextDiff;
+ 
+ /// <summary>Line-based differences between two texts.</summary>
+ public static class Differ
+ {
++    private static List<(string Text, bool NoNl)> Split(string text)
++    {
++        var res = new List<(string, bool)>();
++        if (text.Length == 0) return res;
++        int pos = 0;
++        while (pos < text.Length)
++        {
++            int nl = text.IndexOf('\n', pos);
++            if (nl < 0) { res.Add((text.Substring(pos), true)); break; }
++            res.Add((text.Substring(pos, nl - pos), false));
++            pos = nl + 1;
++        }
++        return res;
++    }
++
+     /// <summary>The differences in unified format; see task.md.</summary>
+     public static string Unified(string oldText, string newText, string oldName = "a", string newName = "b", int context = 3)
+     {
+-        throw new NotImplementedException();
++        ArgumentNullException.ThrowIfNull(oldText);
++        ArgumentNullException.ThrowIfNull(newText);
++        if (context < 0) throw new ArgumentOutOfRangeException(nameof(context));
++        if (oldText == newText) return "";
++
++        var a = Split(oldText);
++        var b = Split(newText);
++        int n = a.Count, m = b.Count;
++        var l = new int[n + 1, m + 1];
++        for (int i = n - 1; i >= 0; i--)
++            for (int j = m - 1; j >= 0; j--)
++                l[i, j] = a[i] == b[j] ? l[i + 1, j + 1] + 1 : Math.Max(l[i + 1, j], l[i, j + 1]);
++
++        // ops: (' ', oldIdx, newIdx), ('-', oldIdx, -1), ('+', -1, newIdx)
++        var ops = new List<(char Op, int I, int J)>();
++        var dels = new List<(char, int, int)>();
++        var adds = new List<(char, int, int)>();
++        void Flush()
++        {
++            ops.AddRange(dels); ops.AddRange(adds);
++            dels.Clear(); adds.Clear();
++        }
++        int x = 0, y = 0;
++        while (x < n || y < m)
++        {
++            if (x < n && y < m && a[x] == b[y]) { Flush(); ops.Add((' ', x, y)); x++; y++; }
++            else if (x < n && (y >= m || l[x + 1, y] >= l[x, y + 1])) { dels.Add(('-', x, -1)); x++; }
++            else { adds.Add(('+', -1, y)); y++; }
++        }
++        Flush();
++
++        var sb = new StringBuilder();
++        sb.Append("--- ").Append(oldName).Append('\n').Append("+++ ").Append(newName).Append('\n');
++
++        var changes = new List<int>();
++        for (int k = 0; k < ops.Count; k++) if (ops[k].Op != ' ') changes.Add(k);
++
++        int c = 0;
++        while (c < changes.Count)
++        {
++            int d = c;
++            while (d + 1 < changes.Count && changes[d + 1] - changes[d] - 1 <= 2 * context) d++;
++            int start = Math.Max(0, changes[c] - context);
++            int end = Math.Min(ops.Count - 1, changes[d] + context);
++
++            int oldBefore = 0, newBefore = 0;
++            for (int k = 0; k < start; k++)
++            {
++                if (ops[k].Op != '+') oldBefore++;
++                if (ops[k].Op != '-') newBefore++;
++            }
++            int oldCount = 0, newCount = 0;
++            var body = new StringBuilder();
++            for (int k = start; k <= end; k++)
++            {
++                var (op, i, j) = ops[k];
++                var line = op == '+' ? b[j] : a[i];
++                if (op != '+') oldCount++;
++                if (op != '-') newCount++;
++                body.Append(op).Append(line.Text).Append('\n');
++                if (line.NoNl) body.Append("\\ No newline at end of file\n");
++            }
++            sb.Append("@@ -").Append(Range(oldBefore, oldCount))
++              .Append(" +").Append(Range(newBefore, newCount)).Append(" @@\n");
++            sb.Append(body);
++            c = d + 1;
++        }
++        return sb.ToString();
++    }
++
++    private static string Range(int before, int count)
++    {
++        if (count == 0) return $"{before},0";
++        return count == 1 ? $"{before + 1}" : $"{before + 1},{count}";
+     }
+ }

@@ -1,0 +1,93 @@
+diff --git a/src/Throttling/TokenBucket.cs b/src/Throttling/TokenBucket.cs
+new file mode 100755
+index 0000000..9fe5fa8
+--- /dev/null
++++ b/src/Throttling/TokenBucket.cs
+@@ -0,0 +1,87 @@
++namespace Throttling;
++
++/// <summary>A thread-safe token bucket with continuous refill.</summary>
++public sealed class TokenBucket : IRateLimit
++{
++    private readonly int _capacity;
++    private readonly double _refillPerSecond;
++    private readonly TimeProvider _time;
++    private readonly Lock _lock = new();
++    private double _tokens;
++    private long _last;
++
++    public TokenBucket(int capacity, double refillPerSecond, TimeProvider time)
++    {
++        ArgumentNullException.ThrowIfNull(time);
++        if (capacity < 1)
++            throw new ArgumentOutOfRangeException(nameof(capacity));
++        if (!(refillPerSecond > 0) || !double.IsFinite(refillPerSecond))
++            throw new ArgumentOutOfRangeException(nameof(refillPerSecond));
++
++        _capacity = capacity;
++        _refillPerSecond = refillPerSecond;
++        _time = time;
++        _tokens = capacity;
++        _last = time.GetTimestamp();
++    }
++
++    public double Available
++    {
++        get
++        {
++            lock (_lock)
++            {
++                Refill();
++                return _tokens;
++            }
++        }
++    }
++
++    public bool TryTake(int count = 1)
++    {
++        CheckCount(count);
++        lock (_lock)
++        {
++            Refill();
++            if (_tokens < count)
++                return false;
++            _tokens -= count;
++            return true;
++        }
++    }
++
++    public TimeSpan TimeUntil(int count = 1)
++    {
++        CheckCount(count);
++        lock (_lock)
++        {
++            Refill();
++            if (_tokens >= count)
++                return TimeSpan.Zero;
++            double seconds = (count - _tokens) / _refillPerSecond;
++            double ticks = Math.Ceiling(seconds * TimeSpan.TicksPerSecond);
++            return ticks >= long.MaxValue ? TimeSpan.MaxValue : TimeSpan.FromTicks((long)ticks);
++        }
++    }
++
++    private void CheckCount(int count)
++    {
++        if (count < 1 || count > _capacity)
++            throw new ArgumentOutOfRangeException(nameof(count));
++    }
++
++    // Must be called under the lock.
++    private void Refill()
++    {
++        long now = _time.GetTimestamp();
++        if (now <= _last)
++        {
++            _last = Math.Min(_last, now);
++            return;
++        }
++
++        double seconds = (double)(now - _last) / _time.TimestampFrequency;
++        _last = now;
++        _tokens = Math.Min(_capacity, _tokens + seconds * _refillPerSecond);
++    }
++}

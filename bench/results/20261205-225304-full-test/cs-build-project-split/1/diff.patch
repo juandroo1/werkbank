@@ -1,0 +1,45 @@
+diff --git a/src/Timetable.Core/TimeOfDayParser.cs b/src/Timetable.Core/TimeOfDayParser.cs
+index 3d2cbad..b8e471a 100755
+--- a/src/Timetable.Core/TimeOfDayParser.cs
++++ b/src/Timetable.Core/TimeOfDayParser.cs
+@@ -3,7 +3,7 @@ using System.Globalization;
+ namespace Timetable.Core;
+ 
+ /// <summary>Reads "HH:mm" times as the timetable feed writes them.</summary>
+-internal static class TimeOfDayParser
++public static class TimeOfDayParser
+ {
+     public static TimeOnly Parse(string text)
+     {
+diff --git a/src/Timetable/Board.cs b/src/Timetable/Board.cs
+index f5d7cf0..757162a 100755
+--- a/src/Timetable/Board.cs
++++ b/src/Timetable/Board.cs
+@@ -1,3 +1,5 @@
++using Timetable.Core;
++
+ namespace Timetable;
+ 
+ /// <summary>The departure board of one stop.</summary>
+diff --git a/src/Timetable/FeedReader.cs b/src/Timetable/FeedReader.cs
+index c78940e..8855546 100755
+--- a/src/Timetable/FeedReader.cs
++++ b/src/Timetable/FeedReader.cs
+@@ -1,3 +1,5 @@
++using Timetable.Core;
++
+ namespace Timetable;
+ 
+ /// <summary>Reads the departure feed: one departure per line, "line;destination;HH:mm;platform".</summary>
+diff --git a/src/Timetable/Timetable.csproj b/src/Timetable/Timetable.csproj
+index 35e3d84..e44f6fc 100755
+--- a/src/Timetable/Timetable.csproj
++++ b/src/Timetable/Timetable.csproj
+@@ -1,2 +1,7 @@
+ <Project Sdk="Microsoft.NET.Sdk">
++
++  <ItemGroup>
++    <ProjectReference Include="..\Timetable.Core\Timetable.Core.csproj" />
++  </ItemGroup>
++
+ </Project>

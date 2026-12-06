@@ -1,0 +1,56 @@
+diff --git a/client.py b/client.py
+index 6902a24..03dcba0 100755
+--- a/client.py
++++ b/client.py
+@@ -2,6 +2,8 @@
+ 
+ from typing import Callable
+ 
++from retry import retry
++
+ 
+ class TransientError(Exception):
+     """The API did not answer in time or answered 503: trying again may help."""
+@@ -14,6 +16,7 @@ class NotFound(Exception):
+ Transport = Callable[[str], dict]
+ 
+ 
++@retry(attempts=3, backoff=0.5, exceptions=(TransientError,))
+ def fetch_departures(transport: Transport, stop_id: str) -> list[dict]:
+     """The departures of a stop, soonest first."""
+     data = transport(f"/api/stops/{stop_id}/departures")
+diff --git a/retry.py b/retry.py
+new file mode 100755
+index 0000000..720a9d5
+--- /dev/null
++++ b/retry.py
+@@ -0,0 +1,29 @@
++"""Retry decorator with exponential backoff."""
++
++import functools
++import time
++from typing import Callable
++
++
++def retry(attempts: int = 3, backoff: float = 0.1,
++          exceptions: tuple[type[BaseException], ...] = (Exception,),
++          sleep: Callable[[float], None] = time.sleep):
++    if attempts < 1:
++        raise ValueError("attempts must be at least 1")
++    if backoff < 0:
++        raise ValueError("backoff must not be negative")
++
++    def decorator(func):
++        @functools.wraps(func)
++        def wrapper(*args, **kwargs):
++            for n in range(1, attempts + 1):
++                if n >= 2:
++                    sleep(backoff * 2 ** (n - 2))
++                try:
++                    return func(*args, **kwargs)
++                except exceptions:
++                    if n == attempts:
++                        raise
++        return wrapper
++
++    return decorator
