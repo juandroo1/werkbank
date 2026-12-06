@@ -141,3 +141,18 @@ Regeln stehen in `~/.werkbank/settings.json` (`allow` und `deny`) und in `.werkb
 - **Befehlsmuster sind eine Bequemlichkeit, keine Sicherheitsgrenze.** `c''url` passt nicht auf `*curl*`, und `run_command` kann eine per `path:` verbotene Datei trotzdem lesen. Die Grenze ist die Sandbox.
 
 Bei einer Nachfrage kann man einmal erlauben, für die Session erlauben (genau dieser Befehl bzw. diese Datei) oder mit Begründung ablehnen; die Begründung geht an das Modell. Jede Entscheidung steht mit ihrem Grund (`deny_rule`, `mode`, `allow_rule`, `session_grant`, `user`, `headless`, `path_guard`) im Transkript der Session.
+
+## Aufnahme
+
+Das GIF im README entsteht mit [VHS](https://github.com/charmbracelet/vhs) aus [`docs/demo/session.tape`](demo/session.tape). VHS braucht `ttyd` und `ffmpeg`; unter Windows kommen alle drei mit `winget install --id charmbracelet.vhs`, `--id tsl0922.ttyd` und `--id Gyan.FFmpeg`.
+
+```powershell
+dotnet build                                                     # das Skript startet bin/Debug/net10.0/werkbank.exe
+Copy-Item -Recurse bench\tasks\dev\py-bugfix-rappen\repo C:\demo\rappen
+git -C C:\demo\rappen init
+git -C C:\demo\rappen add -A
+git -C C:\demo\rappen -c user.name=demo -c user.email=demo@example.invalid commit -m "Initial state"
+vhs docs/demo/session.tape                                       # schreibt docs/demo/session.gif
+```
+
+Der Workspace liegt bewusst unter einem neutralen Pfad, weil Werkbank ihn beim Start anzeigt. Das Skript nutzt das Backend `claude-code` und wartet auf zwei Nachfragen: eine Änderung an `invoice.py` (für die Session erlaubt, das deckt weitere Änderungen dieser Datei) und `pytest` (einmal erlaubt). Fragt das Modell in anderer Reihenfolge oder öfter, bricht VHS mit einem Timeout ab; dann den Workspace mit `git -C C:\demo\rappen checkout -- .` zurücksetzen und neu aufnehmen. Vor dem Commit die Einzelbilder auf Pfade und persönliche Daten prüfen.
