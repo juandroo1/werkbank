@@ -4,7 +4,11 @@
 
 Ein Coding-Agent für das Terminal, geschrieben in .NET und von Grund auf selbst gebaut: Agent-Loop, Tools, Docker-Sandbox, Berechtigungssystem und Kontextverwaltung, direkt auf dem offiziellen Anthropic C#-SDK und ohne Agent-Framework. Ziel ist zu zeigen, wie ein Coding-Agent-Harness innen funktioniert und welche Design-Entscheide wie viel bringen.
 
-> **Status:** Der Agent, Werkbank Bench und die Sicherheits-Suite sind fertig und gemessen (Phasen 0 bis 5 in [`tasks.md`](specs/001-werkbank/tasks.md)). Offen sind eine Terminal-Aufnahme und die Veröffentlichung als `dotnet tool`.
+> **Status:** Der Agent, Werkbank Bench und die Sicherheits-Suite sind fertig und gemessen (Phasen 0 bis 5 in [`tasks.md`](specs/001-werkbank/tasks.md)). Offen ist die Veröffentlichung als `dotnet tool`.
+
+![Aufnahme einer Werkbank-Session](docs/demo/session.gif)
+
+Eine echte Session an einer Kopie der Bench-Aufgabe `py-bugfix-rappen`, 1.5-fach beschleunigt: Das Modell liest den Code, Werkbank fragt vor der Änderung mit Vorschau und vor `pytest` in der Sandbox, zeigt jeden Diff und am Ende `git diff --stat`. Aufgenommen mit dem Abo-Backend `claude-code`, das jede Antwort am Stück liefert; mit `api` wird gestreamt. Skript: [`docs/demo/session.tape`](docs/demo/session.tape).
 
 ## Kurzfassung
 
