@@ -4,7 +4,7 @@
 
 Ein Coding-Agent für das Terminal, geschrieben in .NET und von Grund auf selbst gebaut: Agent-Loop, Tools, Docker-Sandbox, Berechtigungssystem und Kontextverwaltung, direkt auf dem offiziellen Anthropic C#-SDK und ohne Agent-Framework. Ziel ist zu zeigen, wie ein Coding-Agent-Harness innen funktioniert und welche Design-Entscheide wie viel bringen.
 
-> **Status:** Der Agent, Werkbank Bench und die Sicherheits-Suite sind fertig und gemessen (Phasen 0 bis 5 in [`tasks.md`](specs/001-werkbank/tasks.md)). Offen ist die Veröffentlichung als `dotnet tool`.
+> **Status:** Der Agent, Werkbank Bench und die Sicherheits-Suite sind fertig und gemessen. Werkbank gibt es als `dotnet tool` in GitHub Packages. Alle Tasks in [`tasks.md`](specs/001-werkbank/tasks.md) sind erledigt.
 
 ![Aufnahme einer Werkbank-Session](docs/demo/session.gif)
 
@@ -275,6 +275,8 @@ dotnet run --project src/Werkbank.Cli -- --workspace ../kopie-eines-repos   # in
 dotnet run --project src/Werkbank.Bench -- security    # Sicherheits-Suite mit Replay, ohne API-Kosten
 dotnet test                                            # inkl. Docker-Tests; ohne Docker: --filter "Category!=Docker"
 ```
+
+Ohne Entwicklung reicht das installierte Tool: `dotnet tool install -g Werkbank` aus GitHub Packages, das braucht ein GitHub-Token mit `read:packages`. Die Sandbox-Images baut man trotzdem aus dem geklonten Repo. Die Schritte stehen in [`docs/usage.md`](docs/usage.md#als-dotnet-tool-installieren).
 
 Als Workspace immer eine Kopie nehmen, nie ein Repo mit Secrets. Alles Weitere (Headless-Modus, Backends, Berechtigungen, Kontext, Transkripte) steht in [`docs/usage.md`](docs/usage.md), Bench-Aufgaben, Läufe, Report und Szenarien in [`docs/bench.md`](docs/bench.md).
 

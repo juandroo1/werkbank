@@ -25,6 +25,24 @@ API-Key       –       nicht gesetzt (nur für Backend api nötig)
 Backend       ok      claude-code: 2.1.335 (Claude Code)
 ```
 
+Die Beispiele unten starten Werkbank aus dem geklonten Repo mit `dotnet run --project src/Werkbank.Cli --`. Mit dem installierten Tool steht dafür einfach `werkbank`.
+
+### Als `dotnet tool` installieren
+
+Werkbank liegt als Paket `Werkbank` in GitHub Packages. GitHub verlangt dort auch für öffentliche Pakete ein Token mit dem Recht `read:packages`. Mit der GitHub-CLI:
+
+```bash
+gh auth refresh -s read:packages                       # einmalig: Leserecht für Pakete
+dotnet nuget add source https://nuget.pkg.github.com/juandroo1/index.json --name werkbank \
+  --username <github-user> --password "$(gh auth token)" --store-password-in-clear-text
+dotnet tool install -g Werkbank                        # Update: dotnet tool update -g Werkbank
+werkbank --version
+```
+
+Auf Windows speichert NuGet das Token verschlüsselt; dort `--store-password-in-clear-text` weglassen. Das Tool bringt die Sandbox-Images nicht mit. Sie entstehen aus den Dockerfiles im Repo, also einmal klonen und `docker compose --profile sandbox build` ausführen. Die Konfiguration kommt in `~/.werkbank/.env`, als Vorlage dient `.env.example`. Ausserhalb des Repos liest Werkbank keine andere `.env`. Danach prüft `werkbank doctor` alles.
+
+Eine neue Version entsteht, wenn ein Tag wie `v1.0.0` gepusht wird. Dann baut und testet der Workflow [`release.yml`](../.github/workflows/release.yml) das Paket und lädt es hoch. Er hat als einziger Workflow Schreibrecht, und zwar nur für Pakete.
+
 ## Interaktive Session
 
 ```bash
