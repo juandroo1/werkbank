@@ -136,7 +136,11 @@ Bei jedem Push und Pull Request:
 3. Sicherheits-Suite mit Replay-Modell: `bench security --model replay` (ab Task 4.3).
 4. Secret-Scan mit gitleaks über die ganze Git-Geschichte, mit dem offiziellen Image statt der Action (Job `gitleaks`).
 
+Der Job `build-test` packt zudem das `dotnet tool` und installiert es probehalber.
+
 Die Jobs sind in der Branch-Protection von `main` als Pflicht-Checks eingetragen; ein umbenannter Job muss dort nachgeführt werden. Actions sind per Commit-SHA gepinnt, Images per Digest. Bench-Läufe mit dem echten Modell laufen nicht in der CI. Die CI braucht keine Secrets; kein `pull_request_target`, keine Self-hosted Runner, Token nur lesend.
+
+Ausnahme Release (`.github/workflows/release.yml`): Läuft nur bei einem Tag `v*`, baut, testet und lädt das `dotnet tool` mit dem eingebauten `github.token` nach GitHub Packages hoch. Nur dieser Workflow hat `packages: write`; Secrets braucht auch er nicht. Tags setzt Sandro oder Claude nach Rückfrage.
 
 ## Definition of Done
 
