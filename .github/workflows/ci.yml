@@ -56,6 +56,14 @@ jobs:
       - name: Test (without Docker)
         run: dotnet test --no-build --filter "Category!=Docker"
 
+      # The release workflow publishes this package; installing it here catches a broken package before a tag.
+      - name: Pack and install the dotnet tool
+        run: |
+          dotnet pack src/Werkbank.Cli --no-restore -o artifacts/nupkg
+          dotnet tool install Werkbank --tool-path artifacts/tool --add-source artifacts/nupkg
+          artifacts/tool/werkbank --version
+          artifacts/tool/werkbank --help
+
   # Builds the sandbox images and runs the tests that need them (offline smoke projects, user, read-only root).
   sandbox:
     name: sandbox

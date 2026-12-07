@@ -1,0 +1,74 @@
+name: Release
+
+# Publishes the dotnet tool to GitHub Packages when a version tag (v1.2.3) is pushed (plan.md, decision log 2026-12-07).
+# Only people with write access can push tags. The built-in token may write packages and nothing else;
+# no secrets, no pull request trigger, no own runners (CLAUDE.md, section CI).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  publish:
+    name: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Version from the tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Tag $TAG is not a version like v1.2.3" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -warnaserror --no-restore -c Release -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Test (without Docker)
+        run: dotnet test --no-build -c Release --filter "Category!=Docker"
+
+      - name: Pack
+        run: dotnet pack src/Werkbank.Cli --no-build -c Release -o artifacts/nupkg -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Install and run the package
+        run: |
+          dotnet tool install Werkbank --tool-path artifacts/tool --add-source artifacts/nupkg
+          artifacts/tool/werkbank --version
+
+      - name: Publish to GitHub Packages
+        env:
+          TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: >-
+          dotnet nuget push "artifacts/nupkg/*.nupkg"
+          --source "https://nuget.pkg.github.com/$OWNER/index.json"
+          --api-key "$TOKEN"
