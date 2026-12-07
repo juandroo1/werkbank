@@ -78,7 +78,7 @@ public class DoctorCommandTests
         var (exitCode, output) = await RunDoctorAsync(Configuration(), runner);
 
         Assert.Equal(ExitCodes.Error, exitCode);
-        Assert.Contains($"Image         fehlt   {SandboxImages.Node} – bauen mit: docker compose --profile sandbox build", output, StringComparison.Ordinal);
+        Assert.Contains($"Image         fehlt   {SandboxImages.Node} – im geklonten Werkbank-Repo bauen mit: docker compose --profile sandbox build", output, StringComparison.Ordinal);
         Assert.Contains($"Image         ok      {SandboxImages.Dotnet}", output, StringComparison.Ordinal);
     }
 
