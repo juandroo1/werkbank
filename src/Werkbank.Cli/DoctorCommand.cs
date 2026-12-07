@@ -79,7 +79,7 @@ public sealed class DoctorCommand(ConfigurationResult configuration, IProcessRun
             }
             else
             {
-                await output.WriteLineAsync(Line("Image", "fehlt", $"{image} – bauen mit: {SandboxImages.BuildCommand}"));
+                await output.WriteLineAsync(Line("Image", "fehlt", $"{image} – im geklonten Werkbank-Repo bauen mit: {SandboxImages.BuildCommand}"));
                 ok = false;
             }
         }

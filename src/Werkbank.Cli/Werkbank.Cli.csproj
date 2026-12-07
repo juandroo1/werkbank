@@ -6,6 +6,27 @@
     <RootNamespace>Werkbank.Cli</RootNamespace>
   </PropertyGroup>
 
+  <!-- dotnet tool on GitHub Packages (plan.md, decision log 2026-12-07); the release workflow sets Version from the tag. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>werkbank</ToolCommandName>
+    <PackageId>Werkbank</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Sandro Kopp</Authors>
+    <Description>Coding agent for the terminal: reads and edits code, runs commands in a Docker sandbox and asks before risky actions. Built directly on the Anthropic C# SDK, without an agent framework.</Description>
+    <PackageTags>coding-agent;claude;anthropic;cli;docker;sandbox</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/juandroo1/werkbank</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/juandroo1/werkbank</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="PACKAGE.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Spectre.Console" />
     <PackageReference Include="System.CommandLine" />
